@@ -1,6 +1,6 @@
 # Supabase (Postgres, pgvector, Storage, Auth)
 
-- **Estado**: ❌ PENDIENTE DE VERIFICACIÓN — no se pudo leer la documentación oficial el 2026-12-08: la red de la sesión bloquea `supabase.com`.
+- **Estado**: 🟡 PARCIAL — límites de planes verificados 2026-12-08 (supabase.com/pricing); precio exacto y extensiones pendientes.
 - **Doc oficial**: https://supabase.com/docs
 - **Se necesita a partir de la Etapa**: 1
 - **Regla**: nada de esta ficha se usa para codear hasta que tenga versión, endpoints, permisos, límites y fecha de verificación completos (regla 0.2.2).
@@ -24,3 +24,8 @@
 | Precio | _pendiente_ |
 | Fecha de verificación | _pendiente_ |
 | Discrepancias con el PROMPT_MAESTRO | _pendiente_ |
+
+## Verificado 2026-12-08 (fuente: supabase.com/pricing)
+
+- Free: 500 MB DB, 5 GB egress, 1 GB storage (sin backups). **Pro**: 250 GB egress, 100 GB storage, **backups diarios con retención de 7 días**, incluye USD 10/mes de créditos de cómputo (una instancia Micro). Team: backups 14 días.
+- Nota: backups de 7 días en Pro + el dump lógico semanal externo de §22 cubren el requisito.

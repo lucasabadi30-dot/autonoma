@@ -33,8 +33,14 @@
 
 ### Criterios de aceptación de la Etapa 0
 
-- [ ] Cada integración con versión/endpoint/permisos/límites/fecha — **1 de 19** (Anthropic).
+- [ ] Cada integración con versión/endpoint/permisos/límites/fecha — **2 completas** (Anthropic, Remotion), **4 parciales** (Mercado Pago, Meta, Trigger.dev, Supabase), 13 pendientes.
 - [x] Lista de tareas del Dueño ordenada por bloqueo.
 - [x] ADR-0001 creado y discrepancias registradas (las de Anthropic).
 
 **La Etapa 0 NO está cerrada** (sin tag `stage-0-done`).
+
+### Actualización 2026-12-08 (más tarde)
+
+- Environment `autonoma` creado (aprobado por el Dueño) con 20 hosts de documentación; `curl` ya llega (WebFetch todavía no: se usa `curl` + extracción de texto local).
+- Verificado: webhooks de Mercado Pago, versiones de Meta, planes de Trigger.dev, límites de Supabase, licencia de Remotion → ADR-0003.
+- Faltan hosts: `aistudio.google.com`, `developers.openai.com` (docs migradas). Meta renderiza su doc por JS → hace falta Playwright para leerla.

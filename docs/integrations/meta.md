@@ -1,6 +1,6 @@
 # Meta — Marketing API, Conversions API, Pages, Instagram, Ad Library
 
-- **Estado**: ❌ PENDIENTE DE VERIFICACIÓN — no se pudo leer la documentación oficial el 2026-12-08: la red de la sesión bloquea `developers.facebook.com, graph.facebook.com`.
+- **Estado**: 🟡 PARCIAL — versiones verificadas 2026-12-08; resto pendiente (las páginas de docs de Meta se renderizan por JS: leer con navegador headless).
 - **Doc oficial**: https://developers.facebook.com/docs/marketing-api
 - **Se necesita a partir de la Etapa**: 9
 - **Regla**: nada de esta ficha se usa para codear hasta que tenga versión, endpoints, permisos, límites y fecha de verificación completos (regla 0.2.2).
@@ -31,3 +31,7 @@
 | Precio | _pendiente_ |
 | Fecha de verificación | _pendiente_ |
 | Discrepancias con el PROMPT_MAESTRO | _pendiente_ |
+
+## Verificado 2026-12-08 (fuente: `developers.facebook.com/docs/graph-api/changelog/versions`)
+
+- Versiones publicadas listadas: v20.0 … **v27.0**. El documento asume v26.0 → usar **v27.0** si es estable, tras leer su fecha de expiración (pendiente: la tabla de fechas se carga por JS). → ADR-0003 M2.

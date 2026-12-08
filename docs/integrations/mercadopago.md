@@ -1,6 +1,6 @@
 # Mercado Pago (Checkout Pro, Webhooks, Pagos, Reembolsos, Contracargos)
 
-- **Estado**: ❌ PENDIENTE DE VERIFICACIÓN — no se pudo leer la documentación oficial el 2026-12-08: la red de la sesión bloquea `www.mercadopago.com.ar, api.mercadopago.com`.
+- **Estado**: 🟡 PARCIAL — webhooks verificados 2026-12-08; preferencias, pagos, reembolsos y comisiones pendientes.
 - **Doc oficial**: https://www.mercadopago.com.ar/developers/es/docs/checkout-pro
 - **Se necesita a partir de la Etapa**: 7
 - **Regla**: nada de esta ficha se usa para codear hasta que tenga versión, endpoints, permisos, límites y fecha de verificación completos (regla 0.2.2).
@@ -27,3 +27,11 @@
 | Precio | _pendiente_ |
 | Fecha de verificación | _pendiente_ |
 | Discrepancias con el PROMPT_MAESTRO | _pendiente_ |
+
+## Verificado 2026-12-08 (fuente: `.../developers/es/docs/your-integrations/notifications/webhooks`)
+
+- **Firma**: header `x-signature: ts=<epoch>,v1=<hex HMAC>`; también `x-request-id`. El secreto se genera al guardar la configuración de Webhooks en "Tus integraciones" (no vence; se puede restablecer).
+- **El SDK oficial Node `mercadopago` trae validador**: `import { WebhookSignatureValidator, InvalidWebhookSignatureError } from 'mercadopago'` → `WebhookSignatureValidator.validate({ xSignature, xRequestId, dataId: req.query['data.id'], secret })`; inválida → responder 401. **Decisión**: usar el helper del SDK (no HMAC a mano). → ADR-0003 M1.
+- **Respuesta**: HTTP 200 o 201 dentro de **22 s**; si no, reintento **cada 15 min**; después del 3er intento se espacia pero sigue enviando.
+- **Tópicos relevantes para Checkout Pro**: `payment` (GET `/v1/payments/[ID]`), `topic_chargebacks_wh` (contracargos y cambios de liberación de dinero; GET `/v1/chargebacks/[ID]`), `topic_claims_integration_wh` (reclamos; GET `/post-purchase/v1/claims/[claim_id]`), `topic_merchant_order_wh`, `stop_delivery_op_wh` (alertas de fraude post-pago → **no entregar**; agregar al diseño), `topic_card_id_wh`.
+- Payload ejemplo: `{ id, live_mode, type: "payment", action: "payment.created", api_version: "v1", data: { id } }`.

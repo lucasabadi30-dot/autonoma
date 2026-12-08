@@ -3,6 +3,8 @@
 | Ficha | Estado | Fecha | Etapa |
 |---|---|---|---|
 | [anthropic](anthropic.md) | ✅ verificada | 2026-12-08 | 2 |
+| [remotion](remotion.md) | ✅ verificada | 2026-12-08 | 8 |
+| [mercadopago](mercadopago.md), [meta](meta.md), [trigger-dev](trigger-dev.md), [supabase](supabase.md) | 🟡 parcial | 2026-12-08 | 1–9 |
 | [supabase](supabase.md), [vercel](vercel.md), [railway-fly](railway-fly.md), [trigger-dev](trigger-dev.md), [observability](observability.md) | ❌ pendiente (red) | — | 1 |
 | [research](research.md) | ❌ pendiente (red) | — | 3 |
 | [legal-ar](legal-ar.md) | ❌ pendiente (red) + abogado | — | 6 |

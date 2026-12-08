@@ -1,6 +1,6 @@
 # Remotion (render de video)
 
-- **Estado**: ❌ PENDIENTE DE VERIFICACIÓN — no se pudo leer la documentación oficial el 2026-12-08: la red de la sesión bloquea `www.remotion.dev`.
+- **Estado**: ✅ VERIFICADO 2026-12-08 (remotion.dev/license)
 - **Doc oficial**: https://www.remotion.dev/license
 - **Se necesita a partir de la Etapa**: 8
 - **Regla**: nada de esta ficha se usa para codear hasta que tenga versión, endpoints, permisos, límites y fecha de verificación completos (regla 0.2.2).
@@ -20,3 +20,8 @@
 | Precio | _pendiente_ |
 | Fecha de verificación | _pendiente_ |
 | Discrepancias con el PROMPT_MAESTRO | _pendiente_ |
+
+## Verificado 2026-12-08
+
+- **Gratis** para individuos y empresas de **hasta 3 personas**, uso comercial ilimitado. ✅ coincide con el documento.
+- Si no califica: Company License — "Remotion for Automators" **USD 0,01 por render, mínimo USD 100/mes** (aplica a render automatizado como el nuestro); "Creators" USD 25/mes por asiento.

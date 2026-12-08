@@ -22,3 +22,6 @@
 | Precio | _pendiente_ |
 | Fecha de verificación | _pendiente_ |
 | Discrepancias con el PROMPT_MAESTRO | _pendiente_ |
+
+## Nota 2026-12-08
+- La doc se mudó: ai.google.dev/gemini-api/docs/pricing → `aistudio.google.com/docs/pricing`; platform.openai.com/docs/models → `developers.openai.com/api/docs/models`. Hay que permitir esos hosts en el environment `autonoma`.

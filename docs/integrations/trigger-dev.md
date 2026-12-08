@@ -1,6 +1,6 @@
 # Trigger.dev v4
 
-- **Estado**: ❌ PENDIENTE DE VERIFICACIÓN — no se pudo leer la documentación oficial el 2026-12-08: la red de la sesión bloquea `trigger.dev`.
+- **Estado**: 🟡 PARCIAL — planes verificados 2026-12-08 (trigger.dev/pricing); build extensions y HTTP entrante pendientes.
 - **Doc oficial**: https://trigger.dev/docs
 - **Se necesita a partir de la Etapa**: 1
 - **Regla**: nada de esta ficha se usa para codear hasta que tenga versión, endpoints, permisos, límites y fecha de verificación completos (regla 0.2.2).
@@ -23,3 +23,13 @@
 | Precio | _pendiente_ |
 | Fecha de verificación | _pendiente_ |
 | Discrepancias con el PROMPT_MAESTRO | _pendiente_ |
+
+## Verificado 2026-12-08 (fuente: trigger.dev/pricing)
+
+- Versión actual mostrada: **Trigger.dev v4.9.4**.
+| Plan | USD/mes | Créditos incluidos | Concurrencia | Schedules | Logs |
+|---|---|---|---|---|---|
+| Free | 0 | 5 | 20 runs | **10** | 1 día |
+| Hobby | 10 | 10 | 50 runs | 100 | 7 días |
+| Pro | 50 | 50 | 200+ (USD 10 / 50 extra) | 1.000+ | 30 días |
+- Los ~13 jobs de §9.2 + jobs de pipeline superan 10 schedules → **mínimo plan Hobby**; recomendado **Pro** en producción (retención de logs 30 días para auditoría). → ADR-0003 M3.
