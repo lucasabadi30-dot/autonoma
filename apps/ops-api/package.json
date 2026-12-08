@@ -1,0 +1,21 @@
+{
+  "name": "@autonoma/ops-api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/server.js",
+    "dev": "node --watch dist/server.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint src",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@autonoma/db": "workspace:*",
+    "@autonoma/shared": "workspace:*",
+    "@hono/node-server": "^2.1.11",
+    "@sentry/node": "^11.24.0",
+    "hono": "^5.0.0"
+  }
+}

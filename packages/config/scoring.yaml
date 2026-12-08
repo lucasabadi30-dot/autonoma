@@ -3,15 +3,16 @@
 approval_threshold: 65
 blocking_risk_flags: [health_claims, finance_investment, regulated]
 dimensions:
-  ar_demand:            {weight: 20, min_evidence: "≥ 2 fuentes AR"}
-  us_market_proof:      {weight: 15, min_evidence: "≥ 3 ejemplos"}
-  local_competition:    {weight: 15, inverse: true, min_evidence: "relevamiento AR"}
-  ars_price_viability:  {weight: 10, min_evidence: "precios comparables"}
-  differentiation:      {weight: 10, min_evidence: "ángulo concreto"}
-  meta_advertisability: {weight: 10, inverse: true, min_evidence: "clasificación compliance"}
-  expected_ad_cost:     {weight: 10, inverse: true, min_evidence: "datos propios o benchmarks citados"}
-  ai_quality_capacity:  {weight: 5}
-  brand_fit:            {weight: 5}
+  ar_demand: { weight: 20, min_evidence: '≥ 2 fuentes AR' }
+  us_market_proof: { weight: 15, min_evidence: '≥ 3 ejemplos' }
+  local_competition: { weight: 15, inverse: true, min_evidence: 'relevamiento AR' }
+  ars_price_viability: { weight: 10, min_evidence: 'precios comparables' }
+  differentiation: { weight: 10, min_evidence: 'ángulo concreto' }
+  meta_advertisability: { weight: 10, inverse: true, min_evidence: 'clasificación compliance' }
+  expected_ad_cost:
+    { weight: 10, inverse: true, min_evidence: 'datos propios o benchmarks citados' }
+  ai_quality_capacity: { weight: 5 }
+  brand_fit: { weight: 5 }
 owner_validation_signal:
   us_min_distinct_advertisers: 3
   us_min_ad_age_days: 90

@@ -3,52 +3,53 @@ import { z } from 'zod';
 const nonNeg = z.number().nonnegative();
 const multiple = z.number().positive();
 
-export const DefaultsSchema = z.strictObject({
-  cadence: z.strictObject({
-    max_parallel_pipelines: z.int().positive(),
-    max_concurrent_tests: z.int().positive(),
-    target_hours_between_launches: z.int().positive(),
-  }),
-  budgets: z.strictObject({
-    global_daily_cap_ars: z.int().nonnegative(),
-    global_monthly_cap_ars: z.int().nonnegative(),
-    owner_approval_threshold_pct_of_monthly: z.number().min(0).max(100),
-  }),
-  test: z.strictObject({
-    template: z.string().min(1),
-    daily_budget_usd_equiv: nonNeg,
-    initial_cap_multiple: multiple,
-    kill_multiple: multiple,
-    extended_cap_multiple: multiple,
-    validated_min_purchases: z.int().positive(),
-    breakeven_basis_min_orders_for_aov: z.int().positive(),
-  }),
-  governor: z.strictObject({
-    max_budget_increase_pct_24h: z.number().min(0).max(100),
-    max_new_campaigns_per_day: z.int().nonnegative(),
-    kill_ad_spend_multiple_of_breakeven_cpa: multiple,
-    kill_adset_spend_multiple_of_breakeven_cpa: multiple,
-    spend_velocity_alert_multiple: multiple,
-    spend_velocity_pause_multiple: multiple,
-    refund_chargeback_rate_pause: z.number().min(0).max(1),
-  }),
-  pricing: z.strictObject({
-    main_price_ars: z.int().positive(),
-    bump_price_ars: z.int().positive(),
-    pack_two_products_price_ars: z.int().positive(),
-    allowed_main_range_ars: z.tuple([z.int().positive(), z.int().positive()]),
-    min_margin_over_variable_cost_pct: z.number().min(0).max(100),
-  }),
-  delivery: z.strictObject({
-    link_expiry_days: z.int().positive(),
-    max_downloads: z.int().positive(),
-    signed_url_ttl_seconds: z.int().positive(),
-    stamp_pdf_with_buyer: z.boolean(),
-  }),
-  media: z.strictObject({ max_usd_per_product: nonNeg }),
-  agents: z.strictObject({ timezone: z.string().min(1) }),
-  scoring: z.strictObject({ approval_threshold: z.number().min(0).max(100) }),
-})
+export const DefaultsSchema = z
+  .strictObject({
+    cadence: z.strictObject({
+      max_parallel_pipelines: z.int().positive(),
+      max_concurrent_tests: z.int().positive(),
+      target_hours_between_launches: z.int().positive(),
+    }),
+    budgets: z.strictObject({
+      global_daily_cap_ars: z.int().nonnegative(),
+      global_monthly_cap_ars: z.int().nonnegative(),
+      owner_approval_threshold_pct_of_monthly: z.number().min(0).max(100),
+    }),
+    test: z.strictObject({
+      template: z.string().min(1),
+      daily_budget_usd_equiv: nonNeg,
+      initial_cap_multiple: multiple,
+      kill_multiple: multiple,
+      extended_cap_multiple: multiple,
+      validated_min_purchases: z.int().positive(),
+      breakeven_basis_min_orders_for_aov: z.int().positive(),
+    }),
+    governor: z.strictObject({
+      max_budget_increase_pct_24h: z.number().min(0).max(100),
+      max_new_campaigns_per_day: z.int().nonnegative(),
+      kill_ad_spend_multiple_of_breakeven_cpa: multiple,
+      kill_adset_spend_multiple_of_breakeven_cpa: multiple,
+      spend_velocity_alert_multiple: multiple,
+      spend_velocity_pause_multiple: multiple,
+      refund_chargeback_rate_pause: z.number().min(0).max(1),
+    }),
+    pricing: z.strictObject({
+      main_price_ars: z.int().positive(),
+      bump_price_ars: z.int().positive(),
+      pack_two_products_price_ars: z.int().positive(),
+      allowed_main_range_ars: z.tuple([z.int().positive(), z.int().positive()]),
+      min_margin_over_variable_cost_pct: z.number().min(0).max(100),
+    }),
+    delivery: z.strictObject({
+      link_expiry_days: z.int().positive(),
+      max_downloads: z.int().positive(),
+      signed_url_ttl_seconds: z.int().positive(),
+      stamp_pdf_with_buyer: z.boolean(),
+    }),
+    media: z.strictObject({ max_usd_per_product: nonNeg }),
+    agents: z.strictObject({ timezone: z.string().min(1) }),
+    scoring: z.strictObject({ approval_threshold: z.number().min(0).max(100) }),
+  })
   .refine((d) => d.pricing.allowed_main_range_ars[0] <= d.pricing.allowed_main_range_ars[1], {
     message: 'pricing.allowed_main_range_ars must be [min, max]',
   })
@@ -58,9 +59,12 @@ export const DefaultsSchema = z.strictObject({
       d.pricing.main_price_ars <= d.pricing.allowed_main_range_ars[1],
     { message: 'pricing.main_price_ars outside allowed_main_range_ars' },
   )
-  .refine((d) => d.governor.spend_velocity_pause_multiple > d.governor.spend_velocity_alert_multiple, {
-    message: 'spend_velocity_pause_multiple must exceed spend_velocity_alert_multiple',
-  })
+  .refine(
+    (d) => d.governor.spend_velocity_pause_multiple > d.governor.spend_velocity_alert_multiple,
+    {
+      message: 'spend_velocity_pause_multiple must exceed spend_velocity_alert_multiple',
+    },
+  )
   .refine((d) => d.test.kill_multiple <= d.test.initial_cap_multiple, {
     message: 'test.kill_multiple must not exceed test.initial_cap_multiple',
   });

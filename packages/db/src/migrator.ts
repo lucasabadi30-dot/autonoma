@@ -65,7 +65,9 @@ async function withLock<T>(sql: Sql, fn: () => Promise<T>): Promise<T> {
   }
 }
 
-export async function appliedMigrations(sql: Sql): Promise<{ version: string; checksum: string }[]> {
+export async function appliedMigrations(
+  sql: Sql,
+): Promise<{ version: string; checksum: string }[]> {
   await ensureTable(sql);
   return sql<{ version: string; checksum: string }[]>`
     select version, checksum from schema_migrations order by version`;

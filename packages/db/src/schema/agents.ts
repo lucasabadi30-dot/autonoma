@@ -1,5 +1,14 @@
 import {
-  bigint, boolean, integer, jsonb, numeric, pgTable, text, uuid, vector, type AnyPgColumn,
+  bigint,
+  boolean,
+  integer,
+  jsonb,
+  numeric,
+  pgTable,
+  text,
+  uuid,
+  vector,
+  type AnyPgColumn,
 } from 'drizzle-orm/pg-core';
 import { idPk, timestamps, tstz } from './_common.js';
 import { products } from './catalog.js';

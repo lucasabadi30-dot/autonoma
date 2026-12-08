@@ -1,6 +1,14 @@
 import { sql } from 'drizzle-orm';
 import {
-  bigint, date, integer, jsonb, numeric, pgTable, primaryKey, text, uuid,
+  bigint,
+  date,
+  integer,
+  jsonb,
+  numeric,
+  pgTable,
+  primaryKey,
+  text,
+  uuid,
 } from 'drizzle-orm/pg-core';
 import { idPk, timestamps, tstz } from './_common.js';
 import { products } from './catalog.js';
@@ -90,36 +98,44 @@ export const ads = pgTable('ads', {
   ...timestamps,
 });
 
-export const adInsightsDaily = pgTable('ad_insights_daily', {
-  date: date('date').notNull(),
-  metaAdId: text('meta_ad_id').notNull(),
-  spendCents: bigint('spend_cents', { mode: 'bigint' }).notNull(),
-  impressions: bigint('impressions', { mode: 'bigint' }),
-  reach: bigint('reach', { mode: 'bigint' }),
-  frequency: numeric('frequency'),
-  clicks: bigint('clicks', { mode: 'bigint' }),
-  linkClicks: bigint('link_clicks', { mode: 'bigint' }),
-  ctr: numeric('ctr'),
-  cpmCents: bigint('cpm_cents', { mode: 'bigint' }),
-  cpcCents: bigint('cpc_cents', { mode: 'bigint' }),
-  purchases: integer('purchases'),
-  purchaseValueCents: bigint('purchase_value_cents', { mode: 'bigint' }),
-  addToCart: integer('add_to_cart'),
-  initiateCheckout: integer('initiate_checkout'),
-  video3sViews: bigint('video_3s_views', { mode: 'bigint' }),
-  thruplays: bigint('thruplays', { mode: 'bigint' }),
-  raw: jsonb('raw').notNull(),
-  syncedAt: tstz('synced_at').notNull(),
-  ...timestamps,
-}, (t) => [primaryKey({ columns: [t.date, t.metaAdId] })]);
+export const adInsightsDaily = pgTable(
+  'ad_insights_daily',
+  {
+    date: date('date').notNull(),
+    metaAdId: text('meta_ad_id').notNull(),
+    spendCents: bigint('spend_cents', { mode: 'bigint' }).notNull(),
+    impressions: bigint('impressions', { mode: 'bigint' }),
+    reach: bigint('reach', { mode: 'bigint' }),
+    frequency: numeric('frequency'),
+    clicks: bigint('clicks', { mode: 'bigint' }),
+    linkClicks: bigint('link_clicks', { mode: 'bigint' }),
+    ctr: numeric('ctr'),
+    cpmCents: bigint('cpm_cents', { mode: 'bigint' }),
+    cpcCents: bigint('cpc_cents', { mode: 'bigint' }),
+    purchases: integer('purchases'),
+    purchaseValueCents: bigint('purchase_value_cents', { mode: 'bigint' }),
+    addToCart: integer('add_to_cart'),
+    initiateCheckout: integer('initiate_checkout'),
+    video3sViews: bigint('video_3s_views', { mode: 'bigint' }),
+    thruplays: bigint('thruplays', { mode: 'bigint' }),
+    raw: jsonb('raw').notNull(),
+    syncedAt: tstz('synced_at').notNull(),
+    ...timestamps,
+  },
+  (t) => [primaryKey({ columns: [t.date, t.metaAdId] })],
+);
 
 export const spendLedger = pgTable('spend_ledger', {
   id: idPk(),
   date: date('date').notNull(),
   scope: text('scope').notNull(),
   scopeId: uuid('scope_id'),
-  committedCents: bigint('committed_cents', { mode: 'bigint' }).notNull().default(sql`0`),
-  actualCents: bigint('actual_cents', { mode: 'bigint' }).notNull().default(sql`0`),
+  committedCents: bigint('committed_cents', { mode: 'bigint' })
+    .notNull()
+    .default(sql`0`),
+  actualCents: bigint('actual_cents', { mode: 'bigint' })
+    .notNull()
+    .default(sql`0`),
   currency: text('currency').notNull(),
   ...timestamps,
 });

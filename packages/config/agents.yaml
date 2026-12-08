@@ -6,68 +6,74 @@ timezone: America/Argentina/Buenos_Aires
 agents:
   ceo:
     model: strategic
-    triggers: [{cron: "10 7 * * *"}, {event: critical_alert}]
+    triggers: [{ cron: '10 7 * * *' }, { event: critical_alert }]
     web: false
     budget_usd_per_session: 3
   market-researcher:
     model: writer
     deep_dive_model: strategic
-    triggers: [{cron: "20 3 * * *", market: US}, {cron: "20 5 * * *", market: AR}]
+    triggers: [{ cron: '20 3 * * *', market: US }, { cron: '20 5 * * *', market: AR }]
     web: true
     budget_usd_per_session: 4
   opportunity-analyst:
     model: strategic
-    triggers: [{event: research_run_finished}]
+    triggers: [{ event: research_run_finished }]
     web: limited
     budget_usd_per_session: 3
   product-architect:
     model: strategic
-    triggers: [{event: pipeline}]
+    triggers: [{ event: pipeline }]
     web: true
     budget_usd_per_session: 3
   content-writer:
     model: writer
-    triggers: [{event: pipeline}]
+    triggers: [{ event: pipeline }]
     web: true
     budget_usd_per_session: 6
   fact-checker:
     model: writer
-    triggers: [{event: pipeline}]
+    triggers: [{ event: pipeline }]
     web: true
     budget_usd_per_session: 4
   compliance-reviewer:
     model: checker
     escalation_model: writer
-    triggers: [{event: pipeline}]
+    triggers: [{ event: pipeline }]
     web: false
     budget_usd_per_session: 1
   brand-designer:
     model: strategic
-    triggers: [{event: pipeline}]
+    triggers: [{ event: pipeline }]
     web: false
     budget_usd_per_session: 4
   page-builder:
     model: writer
-    triggers: [{event: pipeline}]
+    triggers: [{ event: pipeline }]
     web: false
     budget_usd_per_session: 3
   creative-director:
     model: strategic
-    triggers: [{event: pipeline}, {cron: "50 4 * * 2"}]
+    triggers: [{ event: pipeline }, { cron: '50 4 * * 2' }]
     web: false
     budget_usd_per_session: 8
   media-buyer:
     model: strategic
-    triggers: [{cron: "40 9 * * *"}, {cron: "40 15 * * *"}, {cron: "40 21 * * *"}, {event: product_ready}]
+    triggers:
+      [
+        { cron: '40 9 * * *' },
+        { cron: '40 15 * * *' },
+        { cron: '40 21 * * *' },
+        { event: product_ready },
+      ]
     web: false
     budget_usd_per_session: 2
   finance-analyst:
     model: writer
-    triggers: [{cron: "30 6 * * *"}, {cron: "50 6 * * 1"}]
+    triggers: [{ cron: '30 6 * * *' }, { cron: '50 6 * * 1' }]
     web: false
     budget_usd_per_session: 1
   learning-analyst:
     model: strategic
-    triggers: [{cron: "10 4 * * 1"}, {event: test_closed}]
+    triggers: [{ cron: '10 4 * * 1' }, { event: test_closed }]
     web: false
     budget_usd_per_session: 3

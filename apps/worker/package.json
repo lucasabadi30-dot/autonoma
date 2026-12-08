@@ -1,0 +1,23 @@
+{
+  "name": "@autonoma/worker",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json --noEmit",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint src",
+    "test": "vitest run",
+    "dev": "trigger dev",
+    "deploy:staging": "trigger deploy --env staging"
+  },
+  "dependencies": {
+    "@autonoma/shared": "workspace:*",
+    "@sentry/node": "11.24.0",
+    "@trigger.dev/sdk": "4.9.4"
+  },
+  "devDependencies": {
+    "@trigger.dev/build": "4.9.4",
+    "trigger.dev": "4.9.4"
+  }
+}

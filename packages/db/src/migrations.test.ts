@@ -27,7 +27,11 @@ run('migrations (real Postgres)', () => {
     await admin.unsafe(`create database ${dbName}`);
     const url = new URL(ADMIN_URL!);
     url.pathname = `/${dbName}`;
-    sql = postgres(url.toString(), { max: 2, onnotice: () => {}, types: { bigint: postgres.BigInt } });
+    sql = postgres(url.toString(), {
+      max: 2,
+      onnotice: () => {},
+      types: { bigint: postgres.BigInt },
+    });
   });
 
   afterAll(async () => {
@@ -59,7 +63,10 @@ run('migrations (real Postgres)', () => {
       const cols = await sql<{ column_name: string }[]>`
         select column_name from information_schema.columns
         where table_schema = 'public' and table_name = ${cfg.name} order by column_name`;
-      expect(cols.map((c) => c.column_name), cfg.name).toEqual(cfg.columns.map((c) => c.name).sort());
+      expect(
+        cols.map((c) => c.column_name),
+        cfg.name,
+      ).toEqual(cfg.columns.map((c) => c.name).sort());
     }
   });
 
@@ -84,13 +91,18 @@ run('migrations (real Postgres)', () => {
     const views = await sql<{ matviewname: string }[]>`
       select matviewname from pg_matviews where schemaname = 'public' order by 1`;
     expect(views.map((v) => v.matviewname)).toEqual([
-      'v_campaign_health', 'v_cash_overview', 'v_funnel', 'v_product_pnl',
+      'v_campaign_health',
+      'v_cash_overview',
+      'v_funnel',
+      'v_product_pnl',
     ]);
     await sql`refresh materialized view concurrently v_product_pnl`;
   });
 
   it('enforces key constraints from §6', async () => {
-    await expect(sql`insert into kill_switch (id) values (2)`).rejects.toThrow(/kill_switch_single_row_chk/);
+    await expect(sql`insert into kill_switch (id) values (2)`).rejects.toThrow(
+      /kill_switch_single_row_chk/,
+    );
     await expect(
       sql`insert into budget_policies (id, scope, period, cap_cents, created_by)
           values (${newId()}, 'galaxy', 'day', 0, 't')`,
@@ -105,7 +117,9 @@ run('migrations (real Postgres)', () => {
     await sql`delete from audit_log where idempotency_key = ${key}`;
     // citext: emails are case-insensitive unique
     await sql`insert into customers (id, email) values (${newId()}, 'Ana@Example.com')`;
-    await expect(sql`insert into customers (id, email) values (${newId()}, 'ana@example.com')`).rejects.toThrow();
+    await expect(
+      sql`insert into customers (id, email) values (${newId()}, 'ana@example.com')`,
+    ).rejects.toThrow();
     await sql`delete from customers`;
   });
 
@@ -129,7 +143,8 @@ run('migrations (real Postgres)', () => {
     const reverted = await migrateDown(sql, all.length);
     expect(reverted).toHaveLength(all.length);
     expect(await publicTables()).toEqual([]);
-    const fns = await sql`select proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+    const fns =
+      await sql`select proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
                           where n.nspname = 'public' and proname = 'set_updated_at'`;
     expect(fns).toHaveLength(0);
     expect(await migrateUp(sql)).toHaveLength(all.length);

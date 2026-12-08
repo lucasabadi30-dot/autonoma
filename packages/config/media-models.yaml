@@ -6,12 +6,12 @@ image:
     provider: openai
     model: gpt-image-2.6-flare
     fallback: gpt-image-2.5-flare
-    usd_per_mtok: {in: 8, out: 30, cached: 2}
+    usd_per_mtok: { in: 8, out: 30, cached: 2 }
     verified: true
   edit:
     provider: openai
     model: gpt-image-2.6-sunburst
-    usd_per_mtok: {in: 8, out: 30, cached: 2}
+    usd_per_mtok: { in: 8, out: 30, cached: 2 }
     verified: true
   photo:
     provider: google
@@ -22,14 +22,15 @@ image:
     model: null
     verified: false
 video:
-  cheap_draft: {provider: google, model: veo-3.1-lite, usd_per_sec: 0.05, res: 720p, verified: false}
-  standard:    {provider: google, model: veo-3.1-fast, usd_per_sec: 0.10, res: 720p, verified: false}
-  premium:     {provider: google, model: veo-3.1, usd_per_sec: 0.40, verified: false}
-  alt:         {provider: higgsfield, model: null, verified: false}
+  cheap_draft:
+    { provider: google, model: veo-3.1-lite, usd_per_sec: 0.05, res: 720p, verified: false }
+  standard: { provider: google, model: veo-3.1-fast, usd_per_sec: 0.10, res: 720p, verified: false }
+  premium: { provider: google, model: veo-3.1, usd_per_sec: 0.40, verified: false }
+  alt: { provider: higgsfield, model: null, verified: false }
 tts:
   default:
     provider: elevenlabs
     model: eleven_v4_turbo
     usd_per_1k_chars: null
-    voice: null             # rioplatense, elegida y fijada por marca
+    voice: null # rioplatense, elegida y fijada por marca
     verified: false

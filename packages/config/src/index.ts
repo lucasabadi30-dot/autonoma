@@ -3,8 +3,16 @@ import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
 import type { z } from 'zod';
 import {
-  AgentsSchema, DefaultsSchema, MediaModelsSchema, ModelsSchema, ScoringSchema,
-  type AgentsConfig, type Defaults, type MediaModels, type Models, type Scoring,
+  AgentsSchema,
+  DefaultsSchema,
+  MediaModelsSchema,
+  ModelsSchema,
+  ScoringSchema,
+  type AgentsConfig,
+  type Defaults,
+  type MediaModels,
+  type Models,
+  type Scoring,
 } from './schemas.js';
 
 export * from './schemas.js';
@@ -13,10 +21,14 @@ export * from './schemas.js';
 export const CONFIG_DIR = fileURLToPath(new URL('..', import.meta.url));
 
 function load<S extends z.ZodType>(file: string, schema: S, dir: string): z.infer<S> {
-  const raw: unknown = parse(readFileSync(new URL(file, `file://${dir.endsWith('/') ? dir : `${dir}/`}`), 'utf8'));
+  const raw: unknown = parse(
+    readFileSync(new URL(file, `file://${dir.endsWith('/') ? dir : `${dir}/`}`), 'utf8'),
+  );
   const result = schema.safeParse(raw);
   if (!result.success) {
-    throw new Error(`Invalid ${file}: ${result.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ')}`);
+    throw new Error(
+      `Invalid ${file}: ${result.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ')}`,
+    );
   }
   return result.data;
 }
@@ -38,7 +50,9 @@ export function loadConfig(dir = CONFIG_DIR): AppConfig {
     scoring: load('scoring.yaml', ScoringSchema, dir),
   };
   if (cfg.scoring.approval_threshold !== cfg.defaults.scoring.approval_threshold) {
-    throw new Error('scoring.yaml approval_threshold differs from defaults.yaml scoring.approval_threshold');
+    throw new Error(
+      'scoring.yaml approval_threshold differs from defaults.yaml scoring.approval_threshold',
+    );
   }
   if (cfg.agents.timezone !== cfg.defaults.agents.timezone) {
     throw new Error('agents.yaml timezone differs from defaults.yaml agents.timezone');

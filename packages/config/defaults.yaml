@@ -6,7 +6,7 @@ cadence:
   max_concurrent_tests: 6
   target_hours_between_launches: 48
 budgets:
-  global_daily_cap_ars: 0            # 0 = no gastar (lo define el Dueño)
+  global_daily_cap_ars: 0 # 0 = no gastar (lo define el Dueño)
   global_monthly_cap_ars: 0
   owner_approval_threshold_pct_of_monthly: 20
 test:

@@ -1,6 +1,13 @@
 import { sql } from 'drizzle-orm';
 import {
-  bigint, jsonb, numeric, pgTable, text, uuid, vector, type AnyPgColumn,
+  bigint,
+  jsonb,
+  numeric,
+  pgTable,
+  text,
+  uuid,
+  vector,
+  type AnyPgColumn,
 } from 'drizzle-orm/pg-core';
 import { idPk, timestamps, tstz } from './_common.js';
 
@@ -37,7 +44,10 @@ export const researchFindings = pgTable('research_findings', {
   market: text('market').notNull(),
   title: text('title').notNull(),
   data: jsonb('data').notNull(),
-  sourceIds: uuid('source_ids').array().notNull().default(sql`'{}'`),
+  sourceIds: uuid('source_ids')
+    .array()
+    .notNull()
+    .default(sql`'{}'`),
   embedding: vector('embedding', { dimensions: 1024 }),
   ...timestamps,
 });
@@ -63,10 +73,16 @@ export const opportunities = pgTable('opportunities', {
   priceHypothesisCents: bigint('price_hypothesis_cents', { mode: 'bigint' }),
   scores: jsonb('scores').notNull(),
   totalScore: numeric('total_score', { precision: 5, scale: 2 }).notNull(),
-  riskFlags: text('risk_flags').array().notNull().default(sql`'{}'`),
+  riskFlags: text('risk_flags')
+    .array()
+    .notNull()
+    .default(sql`'{}'`),
   status: text('status').notNull().default('scored'),
   decidedBy: text('decided_by'),
   decisionReason: text('decision_reason'),
-  sourceIds: uuid('source_ids').array().notNull().default(sql`'{}'`),
+  sourceIds: uuid('source_ids')
+    .array()
+    .notNull()
+    .default(sql`'{}'`),
   ...timestamps,
 });

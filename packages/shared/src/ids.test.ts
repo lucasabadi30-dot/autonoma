@@ -13,7 +13,9 @@ describe('ids', () => {
   it('generates 32-byte base64url tokens and hashes them', () => {
     const t = newSecretToken();
     expect(Buffer.from(t, 'base64url')).toHaveLength(32);
-    expect(sha256Hex('abc')).toBe('ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
+    expect(sha256Hex('abc')).toBe(
+      'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad',
+    );
   });
   it('generates readable public codes', () => {
     expect(newPublicCode()).toMatch(/^AUT-[A-HJ-NP-Z2-9]{6}$/);

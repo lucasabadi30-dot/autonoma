@@ -32,6 +32,7 @@ export function newCorrelationId(): string {
 export function maskEmail(email: string): string {
   const [user = '', domain = ''] = email.split('@');
   if (!domain) return '***';
-  const masked = user.length <= 2 ? '*'.repeat(user.length) : `${user[0]}***${user[user.length - 1]}`;
+  const masked =
+    user.length <= 2 ? '*'.repeat(user.length) : `${user[0]}***${user[user.length - 1]}`;
   return `${masked}@${domain}`;
 }

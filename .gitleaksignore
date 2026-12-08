@@ -1,0 +1,5 @@
+# Falsos positivos revisados 2026-12-08: lista de nombres de variables vacías en PROMPT_MAESTRO §24.1 (sin valores).
+docs/PROMPT_MAESTRO.md:generic-api-key:1363
+docs/PROMPT_MAESTRO.md:generic-api-key:1365
+e3750261029e9384e2180ba8ba1ec36310250f1f:docs/PROMPT_MAESTRO.md:generic-api-key:1363
+e3750261029e9384e2180ba8ba1ec36310250f1f:docs/PROMPT_MAESTRO.md:generic-api-key:1365

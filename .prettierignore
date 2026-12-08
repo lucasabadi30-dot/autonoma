@@ -1,5 +1,7 @@
 pnpm-lock.yaml
-docs/PROMPT_MAESTRO.md
-packages/db/migrations/meta
+docs/
 .next
 dist
+.turbo
+*.tsbuildinfo
+next-env.d.ts

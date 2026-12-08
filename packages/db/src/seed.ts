@@ -11,14 +11,36 @@ import { newId } from '@autonoma/shared';
  * - budget_policies: global day/month caps at 0 = no ad spend allowed.
  */
 export const TAX_RULE_PLACEHOLDERS = [
-  { code: 'iibb_caba', kind: 'percentage', rate: '0.030000', appliesTo: 'gross_revenue',
-    notes: 'needs_accountant_review: jurisdicción y alícuota de IIBB a confirmar (OWNER_TODO #3)' },
-  { code: 'iva_servicios_digitales', kind: 'percentage', rate: '0.210000', appliesTo: 'meta_ad_spend',
-    notes: 'needs_accountant_review: IVA 21% sobre servicios digitales del exterior; no recuperable para monotributo' },
-  { code: 'percepcion_rg_5617', kind: 'percentage', rate: null, appliesTo: 'meta_ad_spend',
-    notes: 'needs_accountant_review: percepción sobre pagos en moneda extranjera; alícuota y si aplica a la pauta' },
-  { code: 'monotributo_mensual', kind: 'fixed', rate: null, appliesTo: 'monthly_fixed',
-    notes: 'needs_accountant_review: cuota mensual según categoría del Dueño' },
+  {
+    code: 'iibb_caba',
+    kind: 'percentage',
+    rate: '0.030000',
+    appliesTo: 'gross_revenue',
+    notes: 'needs_accountant_review: jurisdicción y alícuota de IIBB a confirmar (OWNER_TODO #3)',
+  },
+  {
+    code: 'iva_servicios_digitales',
+    kind: 'percentage',
+    rate: '0.210000',
+    appliesTo: 'meta_ad_spend',
+    notes:
+      'needs_accountant_review: IVA 21% sobre servicios digitales del exterior; no recuperable para monotributo',
+  },
+  {
+    code: 'percepcion_rg_5617',
+    kind: 'percentage',
+    rate: null,
+    appliesTo: 'meta_ad_spend',
+    notes:
+      'needs_accountant_review: percepción sobre pagos en moneda extranjera; alícuota y si aplica a la pauta',
+  },
+  {
+    code: 'monotributo_mensual',
+    kind: 'fixed',
+    rate: null,
+    appliesTo: 'monthly_fixed',
+    notes: 'needs_accountant_review: cuota mensual según categoría del Dueño',
+  },
 ] as const;
 
 export async function seed(sql: Sql): Promise<void> {

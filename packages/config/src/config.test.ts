@@ -25,7 +25,10 @@ describe('config', () => {
     const cfg = loadConfig();
     const raw = readFileSync(join(CONFIG_DIR, 'models.yaml'), 'utf8');
     expect(raw).not.toMatch(/^\s*(temperature|top_p|top_k)\s*:/m);
-    expect(resolveModel(cfg.models, 'strategic')).toEqual({ model: 'claude-opus-5-5', effort: 'high' });
+    expect(resolveModel(cfg.models, 'strategic')).toEqual({
+      model: 'claude-opus-5-5',
+      effort: 'high',
+    });
     expect(resolveModel(cfg.models, 'checker')).toEqual({ model: 'claude-haiku-5-5' });
   });
 
@@ -35,17 +38,23 @@ describe('config', () => {
   });
 
   it('rejects a main price outside the allowed range', () => {
-    const dir = copyConfigWith('defaults.yaml', (s) => s.replace('main_price_ars: 19900', 'main_price_ars: 99900'));
+    const dir = copyConfigWith('defaults.yaml', (s) =>
+      s.replace('main_price_ars: 19900', 'main_price_ars: 99900'),
+    );
     expect(() => loadConfig(dir)).toThrow(/outside allowed_main_range_ars/);
   });
 
   it('rejects agent crons on minute :00', () => {
-    const dir = copyConfigWith('agents.yaml', (s) => s.replace('"10 7 * * *"', '"0 7 * * *"'));
+    const dir = copyConfigWith('agents.yaml', (s) =>
+      s.replace(/(['"])10 7 \* \* \*\1/, "'0 7 * * *'"),
+    );
     expect(() => loadConfig(dir)).toThrow(/minute :00/);
   });
 
   it('rejects unknown keys (typos)', () => {
-    const dir = copyConfigWith('defaults.yaml', (s) => s.replace('max_downloads: 20', 'max_downloadz: 20'));
+    const dir = copyConfigWith('defaults.yaml', (s) =>
+      s.replace('max_downloads: 20', 'max_downloadz: 20'),
+    );
     expect(() => loadConfig(dir)).toThrow(/Invalid defaults.yaml/);
   });
 
