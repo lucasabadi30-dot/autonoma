@@ -1,2 +1,5 @@
-/** @autonoma/integration-anthropic — esqueleto (Etapa 1). Se implementa en la Etapa 2. */
-export const PACKAGE_NAME = '@autonoma/integration-anthropic';
+export * from './types.js';
+export * from './money.js';
+export * from './submit.js';
+export { ManagedAgentRunner, type StartManagedSession } from './managed.js';
+export { runWithAgentSdk, type SdkRunOptions } from './sdk.js';

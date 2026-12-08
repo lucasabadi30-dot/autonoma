@@ -2,7 +2,7 @@
 
 - **Estado**: ✅ VERIFICADO (parcial: lo listado abajo) — 2026-12-08
 - **Fuentes**: referencia oficial empaquetada de Claude API (skill `claude-api`, caché 2026-11-03) y `https://code.claude.com/docs/en/agent-sdk/overview`, `.../agent-sdk/typescript.md` (leídas en vivo 2026-12-08).
-- **Pendiente de lectura en vivo** (al iniciar Etapa 2): `platform.claude.com/docs/en/managed-agents/*` (vaults, scheduled-deployments, webhooks, budgets), `cli-sdks-libraries/cli/apply.md`, `about-claude/pricing.md`. El host `platform.claude.com` responde desde la sesión.
+- Lectura en vivo de `managed-agents/*` hecha el 2026-12-08 (ver sección final).
 - **Usado en**: Etapas 2, 3–12 (todos los agentes), 11 (costos IA).
 
 ## Versiones y headers
@@ -46,9 +46,18 @@
 
 - Paquete `@anthropic-ai/claude-agent-sdk`; `query()`; opciones `mcpServers: Record<string, McpServerConfig>`, `allowedTools`, `disallowedTools`, `permissionMode`, **`maxBudgetUsd`** (estimación del lado cliente, puede pasarse: dejar margen).
 - Requiere autenticación por **API key** (Anthropic no permite login de claude.ai en productos de terceros).
-- Pendiente: forma exacta de `McpServerConfig` HTTP con headers y campos de costo en `SDKResultMessage` (leer offset > 100000 de `typescript.md` en Etapa 2).
+- ✅ Resuelto el 2026-12-08 (ver sección final).
 
 ## Permisos / límites a pedir al Dueño
 
 - API key de un workspace de **staging** y otro de **producción** (Console). Créditos cargados. Límites de gasto del workspace configurados en Console como tope de última instancia.
 - Alta del endpoint de webhooks en Console (por workspace) y copia del secreto `whsec_`.
+
+## Verificado 2026-12-08 — inicio de Etapa 2 (docs `managed-agents/*.md` + tipos de `@anthropic-ai/sdk` 1.18.0 y `@anthropic-ai/claude-agent-sdk` 0.3.337)
+
+- **MCP en Managed Agents**: servidor remoto con transporte **Streamable HTTP** (SSE sólo como fallback); `mcp_servers: [{type: "url", name, url}]` en el agente; credencial por vault con `mcp_server_url` normalizado. Si el servidor no responde o rechaza la credencial, la sesión arranca igual y emite `session.error` con `mcp_connection_failed_error` / `mcp_authentication_failed_error`.
+- **Sesión**: `client.beta.sessions.create({ agent, environment_id, vault_ids, budget, initial_events: [{type: "user.message", content: [{type: "text", text}]}] })`. `budget = {type: "limit", max_list_cost: {amount: "<centavos USD>", currency: "USD"}}`; sólo al crear; puede pasarse un poco (se controla entre requests).
+- **Costo real por sesión**: `session.usage` = `{input_tokens, output_tokens, cache_read_input_tokens, cache_creation{ephemeral_5m_input_tokens, ephemeral_1h_input_tokens}, list_cost{amount: "<centavos>", currency}, active_seconds, server_tool_use{web_search_requests, web_fetch_requests}}`. Se lee al quedar `idle`; también llega un evento `session.usage` justo antes de cada idle. → `agent_runs.cost_usd_micros = list_cost.amount × 10.000`.
+- **Eventos de herramientas MCP**: `agent.mcp_tool_use {id, name, input, mcp_server_name, evaluated_permission}` y `agent.mcp_tool_result {mcp_tool_use_id, content, is_error}`. Listado con `client.beta.sessions.events.list(sessionId)`.
+- **Webhooks**: `client.beta.webhooks.unwrap(body, {headers, key?})` → `{id, created_at, type: "event", data: {type, id, organization_id, workspace_id}}`. Tipos relevantes confirmados: `session.status_idled`, `session.status_terminated`, `session.budget_reached`, `session.requires_action`, `deployment_run.succeeded|failed`, `deployment.paused`, `vault_credential.refresh_failed`.
+- **Agent SDK (plan B)** — resuelve los pendientes: `McpHttpServerConfig = {type: "http", url, headers?, tools?, timeout?}`; resultado final `SDKResultMessage` con `total_cost_usd`, `num_turns`, `duration_ms`, `is_error`, `stop_reason` y `modelUsage` por modelo (`inputTokens`, `outputTokens`, `cacheReadInputTokens`, `cacheCreationInputTokens`); opciones `maxBudgetUsd` (corta con `error_max_budget_usd`), `effort`, `allowedTools`, `permissionMode`, `maxTurns`.
