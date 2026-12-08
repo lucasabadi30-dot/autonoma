@@ -52,7 +52,7 @@ jobs:
           psql -h localhost -U postgres -c 'create database ci_ephemeral'
           pnpm --filter @autonoma/db db:migrate
           pnpm --filter @autonoma/db db:seed
-          pnpm --filter @autonoma/db exec node dist/cli/migrate.js down 4
+          pnpm --filter @autonoma/db exec node dist/cli/migrate.js down 999
           pnpm --filter @autonoma/db db:migrate
 
   secrets-scan:

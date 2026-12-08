@@ -3,6 +3,7 @@ import {
   bigint,
   boolean,
   check,
+  index,
   integer,
   jsonb,
   pgTable,
@@ -128,4 +129,24 @@ export const killSwitch = pgTable(
     ...timestamps,
   },
   (t) => [check('kill_switch_single_row_chk', sql`${t.id} = 1`)],
+);
+
+// ADR-0005: per-agent Ops API tokens. Only an HMAC of the token is stored.
+export const agentTokens = pgTable(
+  'agent_tokens',
+  {
+    id: idPk(),
+    agent: text('agent').notNull(),
+    tokenHash: text('token_hash').notNull().unique(),
+    scopes: text('scopes').array().notNull(),
+    active: boolean('active').notNull().default(true),
+    note: text('note'),
+    lastUsedAt: tstz('last_used_at'),
+    revokedAt: tstz('revoked_at'),
+    ...timestamps,
+  },
+  (t) => [
+    index('agent_tokens_agent_idx').on(t.agent),
+    check('agent_tokens_revoked_chk', sql`${t.active} or ${t.revokedAt} is not null`),
+  ],
 );
