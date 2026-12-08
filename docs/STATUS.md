@@ -29,7 +29,7 @@
   (idem developers.facebook.com, trigger.dev, ai.google.dev, www.remotion.dev)
   ```
   → OWNER_TODO #2.
-- Sin repositorio remoto: commits sólo locales en un contenedor efímero → OWNER_TODO #1.
+- ~~Sin repositorio remoto~~ → resuelto: `lucasabadi30-dot/autonoma`, push verificado (`git ls-remote` → `refs/heads/main` = `5b1055e`).
 
 ### Criterios de aceptación de la Etapa 0
 

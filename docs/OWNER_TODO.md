@@ -4,8 +4,8 @@
 
 ## 🔴 Bloquean YA (Etapa 0 → 1)
 
-- [ ] **1. Repositorio GitHub privado** (`autonoma`) y conectarlo a esta sesión de Claude Code. Sin esto el trabajo vive en un contenedor efímero y se pierde.
-- [ ] **2. Red de la sesión**: permitir los hosts de documentación (Mercado Pago, Meta, Google, Trigger.dev, Supabase, Vercel, Resend, ARCA, etc.) para terminar la verificación de la Etapa 0. Claude te lo propone como un environment nuevo; sólo tenés que aprobarlo.
+- [x] **1. Repositorio GitHub privado** — `lucasabadi30-dot/autonoma`, conectado y con push verificado (2026-12-08).
+- [x] **2. Red de la sesión** — environment `autonoma` aprobado (2026-12-08). Pendiente sumar `aistudio.google.com` y `developers.openai.com`.
 - [ ] **3. Situación fiscal** (responder aunque sea "todavía no"): ¿estás inscripto en ARCA? ¿monotributo u otra figura? ¿jurisdicción de IIBB? Define si la facturación (Etapa 7) se construye ya contra homologación o queda en `not_required` con alerta.
 
 ## 🟠 Bloquean la Etapa 1 (infraestructura)
