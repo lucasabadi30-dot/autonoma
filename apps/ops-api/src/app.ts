@@ -1,10 +1,18 @@
 import { Hono } from 'hono';
+import type { Logger } from 'pino';
+import type { Sql } from 'postgres';
 import { newCorrelationId } from '@autonoma/shared';
+import { parseBearer, verifyAgentToken } from './ops/auth.js';
+import { createOpsMcpHandler, toAuthInfo } from './mcp/handler.js';
+import { toolMap } from './ops/tools/index.js';
+import type { ToolDef } from './ops/types.js';
 import { BUILD } from './version.js';
 
-export interface HealthDeps {
+export interface AppDeps {
   /** Returns true when the database answers; omitted when no DB is configured. */
   checkDb?: () => Promise<boolean>;
+  /** Ops API (MCP). Omitted → /mcp answers 503. */
+  ops?: { sql: Sql; tokenSalt: string; log: Logger; tools?: readonly ToolDef[] };
 }
 
 const DB_TIMEOUT_MS = 2_000;
@@ -21,11 +29,14 @@ async function withTimeout(p: Promise<boolean>, ms: number): Promise<boolean> {
   }
 }
 
-export function createApp(deps: HealthDeps = {}) {
-  const app = new Hono();
+type Env = { Variables: { correlationId: string } };
+
+export function createApp(deps: AppDeps = {}) {
+  const app = new Hono<Env>();
 
   app.use('*', async (c, next) => {
     const id = c.req.header('x-correlation-id') ?? newCorrelationId();
+    c.set('correlationId', id);
     c.header('x-correlation-id', id);
     await next();
   });
@@ -42,6 +53,22 @@ export function createApp(deps: HealthDeps = {}) {
       ok ? 200 : 503,
     );
   });
+
+  if (deps.ops) {
+    const ops = deps.ops;
+    const mcp = createOpsMcpHandler({ sql: ops.sql, log: ops.log, tools: toolMap(ops.tools) });
+    app.all('/mcp', async (c) => {
+      const token = parseBearer(c.req.header('authorization'));
+      const identity = token ? await verifyAgentToken(ops.sql, ops.tokenSalt, token) : null;
+      if (!identity) {
+        c.header('www-authenticate', 'Bearer realm="autonoma-ops"');
+        return c.json({ error: 'unauthorized' }, 401);
+      }
+      return mcp.fetch(c.req.raw, { authInfo: toAuthInfo(identity, c.get('correlationId')) });
+    });
+  } else {
+    app.all('/mcp', (c) => c.json({ error: 'ops_api_not_configured' }, 503));
+  }
 
   app.notFound((c) => c.json({ error: 'not_found' }, 404));
   return app;
