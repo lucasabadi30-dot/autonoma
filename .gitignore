@@ -1,0 +1,11 @@
+node_modules/
+.env
+.env.*
+!.env.example
+.turbo/
+.next/
+dist/
+coverage/
+*.pem
+*.key
+.DS_Store
