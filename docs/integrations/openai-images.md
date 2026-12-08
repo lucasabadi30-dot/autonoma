@@ -1,6 +1,6 @@
 # OpenAI Images API
 
-- **Estado**: ❌ PENDIENTE DE VERIFICACIÓN — no se pudo leer la documentación oficial el 2026-12-08: la red de la sesión bloquea `platform.openai.com`.
+- **Estado**: ✅ VERIFICADO — 2026-12-08
 - **Doc oficial**: https://platform.openai.com/docs/guides/image-generation
 - **Se necesita a partir de la Etapa**: 8
 - **Regla**: nada de esta ficha se usa para codear hasta que tenga versión, endpoints, permisos, límites y fecha de verificación completos (regla 0.2.2).
@@ -23,3 +23,8 @@
 
 ## Nota 2026-12-08
 - La doc se mudó: ai.google.dev/gemini-api/docs/pricing → `aistudio.google.com/docs/pricing`; platform.openai.com/docs/models → `developers.openai.com/api/docs/models`. Hay que permitir esos hosts en el environment `autonoma`.
+
+## Verificado 2026-12-08 (developers.openai.com)
+
+- Modelos de imagen vigentes: **`gpt-image-2.5-sunburst`** (edición precisa), **`gpt-image-2.5-flare`** (rápido), y en precios **`gpt-image-2.6-sunburst` / `gpt-image-2.6-flare`** (USD 8 input / 30 output / 2 cached por MTok de imagen).
+- Se usan desde la Images API o la Responses API. → `media-models.yaml`: `image.text_heavy` = `gpt-image-2.6-flare` (fallback 2.5); recordar que el texto final se compone en HTML (§10.8).

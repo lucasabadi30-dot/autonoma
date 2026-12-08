@@ -1,6 +1,6 @@
 # Vercel (storefront, dashboard, dominios)
 
-- **Estado**: ❌ PENDIENTE DE VERIFICACIÓN — no se pudo leer la documentación oficial el 2026-12-08: la red de la sesión bloquea `vercel.com`.
+- **Estado**: ✅ VERIFICADO — 2026-12-08
 - **Doc oficial**: https://vercel.com/docs
 - **Se necesita a partir de la Etapa**: 1
 - **Regla**: nada de esta ficha se usa para codear hasta que tenga versión, endpoints, permisos, límites y fecha de verificación completos (regla 0.2.2).
@@ -20,3 +20,9 @@
 | Precio | _pendiente_ |
 | Fecha de verificación | _pendiente_ |
 | Discrepancias con el PROMPT_MAESTRO | _pendiente_ |
+
+## Verificado 2026-12-08
+
+- Planes Hobby / **Pro** (USD 20 de uso incluido, colaboración en equipo) / Enterprise. Hobby es no comercial → **Pro** obligatorio.
+- **Dominios por proyecto**: Hobby 50; Pro "ilimitado" (límite blando 100.000). ✅ multimarca por dominio en un proyecto.
+- API: `POST /v10/projects/{idOrName}/domains` ("Add a domain to a project") para alta de subdominios por marca.

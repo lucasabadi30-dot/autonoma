@@ -1,6 +1,6 @@
 # Normativa AR — Botón de arrepentimiento, Ley 24.240, Ley 25.326, CCyC arts. 1110/1116
 
-- **Estado**: ❌ PENDIENTE DE VERIFICACIÓN — no se pudo leer la documentación oficial el 2026-12-08: la red de la sesión bloquea `www.argentina.gob.ar, servicios.infoleg.gob.ar`.
+- **Estado**: ❌ PENDIENTE — la URL del botón de arrepentimiento da 404; buscar la vigente en Etapa 6. Revisión de abogado obligatoria igual.
 - **Doc oficial**: https://www.argentina.gob.ar/produccion/defensadelconsumidor/boton-de-arrepentimiento
 - **Se necesita a partir de la Etapa**: 6
 - **Regla**: nada de esta ficha se usa para codear hasta que tenga versión, endpoints, permisos, límites y fecha de verificación completos (regla 0.2.2).

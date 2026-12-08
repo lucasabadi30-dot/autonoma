@@ -1,6 +1,6 @@
 # Google Gemini API (Veo 3.1, Imagen / Gemini image)
 
-- **Estado**: ❌ PENDIENTE DE VERIFICACIÓN — no se pudo leer la documentación oficial el 2026-12-08: la red de la sesión bloquea `ai.google.dev`.
+- **Estado**: ❌ PENDIENTE — la página de precios (`aistudio.google.com/docs/pricing`) carga vacía aun con navegador headless; reintentar en Etapa 8.
 - **Doc oficial**: https://ai.google.dev/gemini-api/docs
 - **Se necesita a partir de la Etapa**: 8
 - **Regla**: nada de esta ficha se usa para codear hasta que tenga versión, endpoints, permisos, límites y fecha de verificación completos (regla 0.2.2).

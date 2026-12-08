@@ -1,16 +1,18 @@
 # Integraciones — índice de verificación
 
-| Ficha | Estado | Fecha | Etapa |
-|---|---|---|---|
-| [anthropic](anthropic.md) | ✅ verificada | 2026-12-08 | 2 |
-| [remotion](remotion.md) | ✅ verificada | 2026-12-08 | 8 |
-| [mercadopago](mercadopago.md), [meta](meta.md), [trigger-dev](trigger-dev.md), [supabase](supabase.md) | 🟡 parcial | 2026-12-08 | 1–9 |
-| [supabase](supabase.md), [vercel](vercel.md), [railway-fly](railway-fly.md), [trigger-dev](trigger-dev.md), [observability](observability.md) | ❌ pendiente (red) | — | 1 |
-| [research](research.md) | ❌ pendiente (red) | — | 3 |
-| [legal-ar](legal-ar.md) | ❌ pendiente (red) + abogado | — | 6 |
-| [mercadopago](mercadopago.md), [resend](resend.md), [arca](arca.md) | ❌ pendiente (red) | — | 7 |
-| [google-gemini-veo](google-gemini-veo.md), [openai-images](openai-images.md), [fal](fal.md), [higgsfield](higgsfield.md), [elevenlabs](elevenlabs.md), [remotion](remotion.md) | ❌ pendiente (red) | — | 8 |
-| [meta](meta.md) | ❌ pendiente (red) | — | 9 |
-| [fx-bcra](fx-bcra.md) | ❌ pendiente (red) | — | 11 |
+| Ficha | Estado | Etapa |
+|---|---|---|
+| [anthropic](anthropic.md) | ✅ | 2 |
+| [supabase](supabase.md) · [vercel](vercel.md) · [railway-fly](railway-fly.md) · [trigger-dev](trigger-dev.md) | ✅ | 1 |
+| [observability](observability.md) | 🟡 (Sentry ✅) | 1 |
+| [research](research.md) | 🟡 (Trends, MeLi ✅) | 3 |
+| [legal-ar](legal-ar.md) | ❌ + abogado | 6 |
+| [mercadopago](mercadopago.md) · [arca](arca.md) | 🟡 | 7 |
+| [resend](resend.md) | ✅ | 7 |
+| [openai-images](openai-images.md) · [remotion](remotion.md) | ✅ | 8 |
+| [elevenlabs](elevenlabs.md) · [higgsfield](higgsfield.md) | 🟡 | 8 |
+| [google-gemini-veo](google-gemini-veo.md) · [fal](fal.md) | ❌ | 8 |
+| [meta](meta.md) | 🟡 (versión, acceso, CAPI, Ad Library ✅) | 9 |
+| [fx-bcra](fx-bcra.md) | ✅ (llamada real) | 11 |
 
-`ENV.md` (dónde vive cada variable) se completa en la Etapa 1.
+Regla: ningún adaptador se implementa con su ficha en 🟡 o ❌ (ADR-0004). `ENV.md` se completa en la Etapa 1.

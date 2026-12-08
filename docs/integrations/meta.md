@@ -1,6 +1,6 @@
 # Meta — Marketing API, Conversions API, Pages, Instagram, Ad Library
 
-- **Estado**: 🟡 PARCIAL — versiones verificadas 2026-12-08; resto pendiente (las páginas de docs de Meta se renderizan por JS: leer con navegador headless).
+- **Estado**: 🟡 PARCIAL — versión, acceso, CAPI y Ad Library verificados; endpoints de campañas pendientes de leer en Etapa 9.
 - **Doc oficial**: https://developers.facebook.com/docs/marketing-api
 - **Se necesita a partir de la Etapa**: 9
 - **Regla**: nada de esta ficha se usa para codear hasta que tenga versión, endpoints, permisos, límites y fecha de verificación completos (regla 0.2.2).
@@ -35,3 +35,22 @@
 ## Verificado 2026-12-08 (fuente: `developers.facebook.com/docs/graph-api/changelog/versions`)
 
 - Versiones publicadas listadas: v20.0 … **v27.0**. El documento asume v26.0 → usar **v27.0** si es estable, tras leer su fecha de expiración (pendiente: la tabla de fechas se carga por JS). → ADR-0003 M2.
+
+## Corrección 2026-12-08
+
+- ⚠️ La nota anterior ("existe v27.0") era **incorrecta**: salió de texto suelto del HTML. La tabla oficial renderizada (es y en) dice:
+
+| Versión | Lanzamiento | Caducidad |
+|---|---|---|
+| **v26.0** (última) | 29/07/2026 | por determinar |
+| v25.0 | 18/02/2026 | 29/07/2028 |
+| v24.0 | 08/10/2025 | 18/02/2028 |
+| v23.0 | 29/05/2025 | 08/10/2027 |
+
+→ `META_API_VERSION=v26.0`. ✅ coincide con el PROMPT_MAESTRO.
+
+## Verificado 2026-12-08
+
+- **Acceso**: "Si tu app solo administra tu cuenta publicitaria, el **acceso estándar** a `ads_read` y `ads_management` es suficiente"; acceso avanzado sólo para cuentas de terceros. ✅ coincide. (La doc de Marketing API se mudó a `developers.facebook.com/documentation/ads-commerce/...`.)
+- **CAPI**: parámetros `event_time`, `event_id`, `action_source`, `event_source_url`, `user_data`, `test_event_code`. `client_ip_address`, `client_user_agent`, `fbc`, `fbp` **sin hash**; email (`em`) con hash. ✅
+- **Ad Library API**: devuelve anuncios sobre temas sociales/elecciones/política de cualquier país (7 años) y **anuncios de cualquier tipo entregados en UK/UE (último año)**. ✅ coincide: no sirve para anuncios comerciales sólo-EE.UU. o sólo-AR.

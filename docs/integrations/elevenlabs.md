@@ -1,6 +1,6 @@
 # ElevenLabs (TTS)
 
-- **Estado**: ❌ PENDIENTE DE VERIFICACIÓN — no se pudo leer la documentación oficial el 2026-12-08: la red de la sesión bloquea `elevenlabs.io`.
+- **Estado**: 🟡 PARCIAL — modelos verificados; precio exacto por 1K caracteres pendiente (tabla dinámica).
 - **Doc oficial**: https://elevenlabs.io/docs
 - **Se necesita a partir de la Etapa**: 8
 - **Regla**: nada de esta ficha se usa para codear hasta que tenga versión, endpoints, permisos, límites y fecha de verificación completos (regla 0.2.2).
@@ -20,3 +20,7 @@
 | Precio | _pendiente_ |
 | Fecha de verificación | _pendiente_ |
 | Discrepancias con el PROMPT_MAESTRO | _pendiente_ |
+
+## Verificado 2026-12-08
+
+- Modelos: **Eleven v4 Turbo** (90+ idiomas), Eleven v3 (y "v3 Conversational" de baja latencia), Multilingual v2, Flash v2.5 (70+ idiomas). El precio se expresa por 1K caracteres por modelo.

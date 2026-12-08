@@ -1,6 +1,6 @@
 # Higgsfield API
 
-- **Estado**: ❌ PENDIENTE DE VERIFICACIÓN — no se pudo leer la documentación oficial el 2026-12-08: la red de la sesión bloquea `docs.higgsfield.ai, cloud.higgsfield.ai`.
+- **Estado**: 🟡 PARCIAL — auth y modelo de integración verificados; precios pendientes.
 - **Doc oficial**: https://docs.higgsfield.ai
 - **Se necesita a partir de la Etapa**: 8
 - **Regla**: nada de esta ficha se usa para codear hasta que tenga versión, endpoints, permisos, límites y fecha de verificación completos (regla 0.2.2).
@@ -20,3 +20,8 @@
 | Precio | _pendiente_ |
 | Fecha de verificación | _pendiente_ |
 | Discrepancias con el PROMPT_MAESTRO | _pendiente_ |
+
+## Verificado 2026-12-08 (docs.higgsfield.ai)
+
+- Auth: header **`Authorization: Key ${HF_API_KEY_ID}:${HF_API_KEY_SECRET}`** ✅ coincide con `HIGGSFIELD_KEY_ID/SECRET`.
+- Flujo: enviar request a un endpoint de modelo → **polling** o **webhook** al terminar.

@@ -6,7 +6,7 @@
 
 - [x] **1. Repositorio GitHub privado** — `lucasabadi30-dot/autonoma`, conectado y con push verificado (2026-12-08).
 - [x] **2. Red de la sesión** — environment `autonoma` aprobado (2026-12-08). Pendiente sumar `aistudio.google.com` y `developers.openai.com`.
-- [ ] **3. Situación fiscal** (responder aunque sea "todavía no"): ¿estás inscripto en ARCA? ¿monotributo u otra figura? ¿jurisdicción de IIBB? Define si la facturación (Etapa 7) se construye ya contra homologación o queda en `not_required` con alerta.
+- [x] **3. Situación fiscal** — monotributo (2026-12-08) → Factura C. Pendiente con tu contador: jurisdicción de IIBB y Concepto de facturación.
 
 ## 🟠 Bloquean la Etapa 1 (infraestructura)
 

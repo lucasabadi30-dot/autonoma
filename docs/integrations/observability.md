@@ -1,6 +1,6 @@
 # Sentry, uptime monitor, Telegram bot
 
-- **Estado**: ❌ PENDIENTE DE VERIFICACIÓN — no se pudo leer la documentación oficial el 2026-12-08: la red de la sesión bloquea `sentry.io, betterstack.com, core.telegram.org`.
+- **Estado**: 🟡 PARCIAL — Sentry verificado; uptime y Telegram pendientes.
 - **Doc oficial**: https://docs.sentry.io
 - **Se necesita a partir de la Etapa**: 1
 - **Regla**: nada de esta ficha se usa para codear hasta que tenga versión, endpoints, permisos, límites y fecha de verificación completos (regla 0.2.2).
@@ -20,3 +20,7 @@
 | Precio | _pendiente_ |
 | Fecha de verificación | _pendiente_ |
 | Discrepancias con el PROMPT_MAESTRO | _pendiente_ |
+
+## Verificado 2026-12-08
+
+- Sentry Next.js: paquete **`@sentry/nextjs`**, instalación con `npx @sentry/wizard@latest -i nextjs` (crea config client/server/edge, `instrumentation`, `withSentryConfig`).

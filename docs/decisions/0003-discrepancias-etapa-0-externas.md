@@ -1,10 +1,17 @@
-# ADR-0003 — Discrepancias de integraciones externas (Etapa 0, parcial)
+# ADR-0003 — Discrepancias y decisiones de integraciones externas (Etapa 0)
 
-- **Fecha**: 2026-12-08 · **Estado**: Aceptada · se amplía a medida que se verifican fichas.
+- **Fecha**: 2026-12-08 · **Estado**: Aceptada · Detalle y fuentes en cada ficha de `docs/integrations/`.
 
 | # | El PROMPT_MAESTRO dice | Documentación oficial | Decisión |
 |---|---|---|---|
-| M1 | Validar `x-signature` con HMAC "o el helper del SDK si existe" | El SDK Node `mercadopago` expone `WebhookSignatureValidator.validate({ xSignature, xRequestId, dataId, secret })` | Usar el helper oficial; responder 401 a firma inválida, 200 en < 1 s (MP espera hasta 22 s y reintenta cada 15 min). Suscribir además `stop_delivery_op_wh` (alerta de fraude) → bloquea/revoca entrega y alerta. |
-| M2 | Meta Marketing API v26.0 al 12/2026 | Ya existe **v27.0** | `META_API_VERSION` apunta a la última estable tras confirmar su fecha de expiración; registrar en `meta.md`. |
-| M3 | "Verificar plan de Trigger.dev" | Free = 10 schedules, logs 1 día | Staging en Hobby (100 schedules); producción en **Pro** (logs 30 días). |
-| M4 | Docs de Gemini/OpenAI en ai.google.dev / platform.openai.com | Migraron a `aistudio.google.com` y `developers.openai.com` | Agregar hosts al environment; actualizar Apéndice C en la próxima versión del prompt (no se edita `PROMPT_MAESTRO.md`). |
+| M1 | Validar `x-signature` con HMAC "o el helper del SDK si existe" | El SDK Node `mercadopago` expone `WebhookSignatureValidator.validate({ xSignature, xRequestId, dataId, secret })` | Usar el helper oficial; 401 a firma inválida; 200 en < 1 s (MP espera hasta 22 s y reintenta cada 15 min). Suscribir además `stop_delivery_op_wh` (alerta de fraude) → no entregar / revocar y alertar. |
+| M2 | Meta Marketing API v26.0 al 12/2026 | ✅ **v26.0 es la última** (29/07/2026, caducidad por determinar). *Corrección: una versión previa de este ADR afirmaba que existía v27.0; era un error de lectura del HTML.* | `META_API_VERSION=v26.0`. |
+| M3 | "Verificar plan de Trigger.dev" | Free = 10 schedules, logs 1 día; sin duración máxima de run (hay que fijar `maxDuration`) | Staging en Hobby; producción en **Pro**. `maxDuration` default 3600 s; tareas de render con override. |
+| M4 | Docs de Gemini/OpenAI en ai.google.dev / platform.openai.com | Migraron a `aistudio.google.com` y `developers.openai.com` | Hosts agregados al environment. Apéndice C queda desactualizado (no se edita el PROMPT_MAESTRO). |
+| M5 | Checkout Pro con **Preferences API** (`POST /checkout/preferences`) | Checkout Pro tiene dos modalidades: Preferences API y **Orders API** (`POST /v1/orders`, `type: online`, `processing_mode: manual`, devuelve `checkout_url`; ciclo completo crear/consultar/cancelar/reembolsar; webhook tópico `order`). MP marca la Payments API como "legacy" y publica guía de migración a Orders | **Implementar `PaymentProvider` sobre Orders API** (dirección actual de MP, un solo recurso para estado y reembolso). La regla "nunca confiar en el body" se mantiene: el webhook dispara `GET /v1/orders/{id}`. Preferences API queda como implementación alternativa si el SDK Node no soporta Orders al llegar a la Etapa 7 (se verifica ahí). En la tabla `payments`, `provider_payment_id` guarda el id de la transacción y se agrega `provider_order_id`. |
+| M6 | Ejemplo de CPA con USD a ARS 1.700 | BCRA oficial 04/12/2026: **ARS 1.621** por USD | Sin impacto de diseño: los cálculos leen `fx_rates`. El ejemplo sólo se usa en tests. |
+| M7 | Adaptador Mercado Libre "verificar endpoints" | `/items?ids=` y `/users?ids=` deprecados → `/items/bulk?ids=`, `/users/bulk?ids=` | El adaptador usa sólo endpoints bulk y `/sites/MLA/search`. |
+| M8 | Vercel Pro, Railway o Fly | Vercel Hobby es no comercial; Pro admite dominios ilimitados por proyecto (límite blando 100.000). Railway Hobby USD 5/mes, Pro USD 20/mes | Vercel **Pro**; ops-api en **Railway** (Hobby en staging, Pro en prod). |
+| M9 | `image.text_heavy: "<gpt-image vigente>"` | Vigentes: `gpt-image-2.6-sunburst` / `gpt-image-2.6-flare` (y 2.5) | `media-models.yaml` con `gpt-image-2.6-flare` (y `-sunburst` para edición); precio por MTok de imagen. |
+| M10 | ARCA WSFEv1 Factura C | Confirmado para monotributo. Hay adecuaciones por **RG 5.616/2024**; TA de WSAA válido 12 h | Leer los manuales RG 5.616 antes de la Etapa 7; cachear TA hasta vencer. |
+| M11 | Google Trends API alpha | Sigue en alfa por solicitud | `TrendsProvider` arranca deshabilitado con alerta hasta tener acceso (o SerpApi). |

@@ -1,6 +1,6 @@
 # Investigación — Google Trends, SerpApi, Mercado Libre, Reddit, TikTok
 
-- **Estado**: ❌ PENDIENTE DE VERIFICACIÓN — no se pudo leer la documentación oficial el 2026-12-08: la red de la sesión bloquea `developers.google.com, serpapi.com, developers.mercadolibre.com.ar`.
+- **Estado**: 🟡 PARCIAL — Trends y Mercado Libre verificados; SerpApi pendiente (host no habilitado).
 - **Doc oficial**: https://developers.mercadolibre.com.ar
 - **Se necesita a partir de la Etapa**: 3
 - **Regla**: nada de esta ficha se usa para codear hasta que tenga versión, endpoints, permisos, límites y fecha de verificación completos (regla 0.2.2).
@@ -23,3 +23,8 @@
 | Precio | _pendiente_ |
 | Fecha de verificación | _pendiente_ |
 | Discrepancias con el PROMPT_MAESTRO | _pendiente_ |
+
+## Verificado 2026-12-08
+
+- **Google Trends API**: sigue en **alfa con solicitud de acceso** ("Apply for the alpha"), 5 años de datos. ✅ → tarea humana #17.
+- **Mercado Libre**: búsquedas `/sites/MLA/search` (p. ej. por `nickname`/`sellerid`), categorías y atributos documentados. Aviso de deprecación: `/items?ids=` y `/users?ids=` → usar **`/items/bulk?ids=`** y **`/users/bulk?ids=`** (migrar antes del 25/10/2026; ya pasó → usar sólo bulk).

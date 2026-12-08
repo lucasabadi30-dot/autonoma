@@ -1,6 +1,6 @@
 # Resend (email transaccional + webhooks)
 
-- **Estado**: ❌ PENDIENTE DE VERIFICACIÓN — no se pudo leer la documentación oficial el 2026-12-08: la red de la sesión bloquea `resend.com`.
+- **Estado**: ✅ VERIFICADO (webhooks y planes) — 2026-12-08
 - **Doc oficial**: https://resend.com/docs
 - **Se necesita a partir de la Etapa**: 7
 - **Regla**: nada de esta ficha se usa para codear hasta que tenga versión, endpoints, permisos, límites y fecha de verificación completos (regla 0.2.2).
@@ -21,3 +21,8 @@
 | Precio | _pendiente_ |
 | Fecha de verificación | _pendiente_ |
 | Discrepancias con el PROMPT_MAESTRO | _pendiente_ |
+
+## Verificado 2026-12-08
+
+- Webhooks firmados con **Svix**: headers `svix-id`, `svix-timestamp`, `svix-signature`; el SDK verifica con el signing secret (también devuelto por la API de webhooks). → `RESEND_WEBHOOK_SECRET` OK.
+- Planes: Free, Pro, Scale, Enterprise. Add-on de dominios: USD 20/mes por +100 dominios (Pro/Scale) → con 1 dominio de envío por marca alcanza el plan base al principio.

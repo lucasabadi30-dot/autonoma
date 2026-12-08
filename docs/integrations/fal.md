@@ -1,6 +1,6 @@
 # fal.ai
 
-- **Estado**: ❌ PENDIENTE DE VERIFICACIÓN — no se pudo leer la documentación oficial el 2026-12-08: la red de la sesión bloquea `fal.ai`.
+- **Estado**: ❌ PENDIENTE — `docs.fal.ai` redirige a `fal.ai/docs`, host no habilitado; se habilita en Etapa 8.
 - **Doc oficial**: https://docs.fal.ai
 - **Se necesita a partir de la Etapa**: 8
 - **Regla**: nada de esta ficha se usa para codear hasta que tenga versión, endpoints, permisos, límites y fecha de verificación completos (regla 0.2.2).
