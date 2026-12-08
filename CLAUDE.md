@@ -24,8 +24,21 @@ Sistema que opera una empresa digital casi autónoma de productos digitales (e-b
 
 ## Comandos
 
-_Se completan en la Etapa 1 (`pnpm install`, `pnpm test`, `pnpm lint`, `pnpm typecheck`, migraciones)._
+```bash
+corepack enable && pnpm install          # Node 22, pnpm 10 (packageManager)
+pnpm build | pnpm lint | pnpm typecheck  # turbo en todo el monorepo
+pnpm format:check                        # prettier (docs/ excluido)
+TEST_DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres pnpm test
+DATABASE_URL=... pnpm --filter @autonoma/db db:migrate   # up | db:rollback (down 1) | db:seed
+```
+
+- Tests de DB: Postgres con pgvector (local: `apt install postgresql-16-pgvector`; CI: `pgvector/pgvector:pg17`). Sin `TEST_DATABASE_URL` se saltean, salvo en CI (fallan).
+- Cambiar esquema: editar `packages/db/src/schema`, generar DDL con drizzle-kit a un dir temporal, crear migración `NNNN_*.up.sql` + `.down.sql` (ver `packages/db/README.md`). Nunca editar una migración aplicada.
+- Config: `packages/config/*.yaml`, validados con zod al cargar (`loadConfig`).
+- Turbo filtra variables de entorno: si un task necesita una nueva, declararla en `turbo.json`.
+- Sentry: `dataCollection` mínimo compartido (`@autonoma/shared/sentry`); sólo se activa con DSN.
+- Escaneo de secretos: gitleaks v8.30.1 en CI sobre todo el historial; falsos positivos revisados en `.gitleaksignore`.
 
 ## Estado
 
-Etapa 0 en curso — ver `docs/STATUS.md`.
+Etapa 0 cerrada con excepciones; Etapa 1 con la parte local completa y despliegues a staging bloqueados por cuentas del Dueño — ver `docs/STATUS.md`.
