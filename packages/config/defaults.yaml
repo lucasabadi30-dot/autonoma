@@ -1,0 +1,44 @@
+# Defaults de configuración (PROMPT_MAESTRO Apéndice B). Valores editables en
+# runtime vía la tabla `settings` (el seed copia estos valores). Montos en ARS
+# enteros (no centavos) por legibilidad; el código convierte a centavos.
+cadence:
+  max_parallel_pipelines: 2
+  max_concurrent_tests: 6
+  target_hours_between_launches: 48
+budgets:
+  global_daily_cap_ars: 0            # 0 = no gastar (lo define el Dueño)
+  global_monthly_cap_ars: 0
+  owner_approval_threshold_pct_of_monthly: 20
+test:
+  template: test_cbo_3x3
+  daily_budget_usd_equiv: 10
+  initial_cap_multiple: 3
+  kill_multiple: 2.5
+  extended_cap_multiple: 6
+  validated_min_purchases: 3
+  breakeven_basis_min_orders_for_aov: 30
+governor:
+  max_budget_increase_pct_24h: 30
+  max_new_campaigns_per_day: 2
+  kill_ad_spend_multiple_of_breakeven_cpa: 1.5
+  kill_adset_spend_multiple_of_breakeven_cpa: 2.0
+  spend_velocity_alert_multiple: 2.5
+  spend_velocity_pause_multiple: 4.0
+  refund_chargeback_rate_pause: 0.08
+pricing:
+  main_price_ars: 19900
+  bump_price_ars: 5000
+  pack_two_products_price_ars: 29900
+  allowed_main_range_ars: [14900, 34900]
+  min_margin_over_variable_cost_pct: 60
+delivery:
+  link_expiry_days: 365
+  max_downloads: 20
+  signed_url_ttl_seconds: 600
+  stamp_pdf_with_buyer: true
+media:
+  max_usd_per_product: 40
+agents:
+  timezone: America/Argentina/Buenos_Aires
+scoring:
+  approval_threshold: 65

@@ -1,3 +1,4 @@
+import { sql } from 'drizzle-orm';
 import {
   bigint, date, integer, jsonb, numeric, pgTable, primaryKey, text, uuid,
 } from 'drizzle-orm/pg-core';
@@ -117,8 +118,8 @@ export const spendLedger = pgTable('spend_ledger', {
   date: date('date').notNull(),
   scope: text('scope').notNull(),
   scopeId: uuid('scope_id'),
-  committedCents: bigint('committed_cents', { mode: 'bigint' }).notNull().default(0n),
-  actualCents: bigint('actual_cents', { mode: 'bigint' }).notNull().default(0n),
+  committedCents: bigint('committed_cents', { mode: 'bigint' }).notNull().default(sql`0`),
+  actualCents: bigint('actual_cents', { mode: 'bigint' }).notNull().default(sql`0`),
   currency: text('currency').notNull(),
   ...timestamps,
 });

@@ -1,0 +1,35 @@
+# Registro de modelos de medios (PROMPT_MAESTRO §10.8, ADR-0003 M9).
+# `verified: false` = la ficha de integración todavía no confirmó id/precio;
+# el adaptador se niega a usar un alias no verificado (ADR-0004).
+image:
+  text_heavy:
+    provider: openai
+    model: gpt-image-2.6-flare
+    fallback: gpt-image-2.5-flare
+    usd_per_mtok: {in: 8, out: 30, cached: 2}
+    verified: true
+  edit:
+    provider: openai
+    model: gpt-image-2.6-sunburst
+    usd_per_mtok: {in: 8, out: 30, cached: 2}
+    verified: true
+  photo:
+    provider: google
+    model: null
+    verified: false
+  alt:
+    provider: fal
+    model: null
+    verified: false
+video:
+  cheap_draft: {provider: google, model: veo-3.1-lite, usd_per_sec: 0.05, res: 720p, verified: false}
+  standard:    {provider: google, model: veo-3.1-fast, usd_per_sec: 0.10, res: 720p, verified: false}
+  premium:     {provider: google, model: veo-3.1, usd_per_sec: 0.40, verified: false}
+  alt:         {provider: higgsfield, model: null, verified: false}
+tts:
+  default:
+    provider: elevenlabs
+    model: eleven_v4_turbo
+    usd_per_1k_chars: null
+    voice: null             # rioplatense, elegida y fijada por marca
+    verified: false

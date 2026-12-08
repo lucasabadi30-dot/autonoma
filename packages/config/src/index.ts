@@ -1,0 +1,59 @@
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { parse } from 'yaml';
+import type { z } from 'zod';
+import {
+  AgentsSchema, DefaultsSchema, MediaModelsSchema, ModelsSchema, ScoringSchema,
+  type AgentsConfig, type Defaults, type MediaModels, type Models, type Scoring,
+} from './schemas.js';
+
+export * from './schemas.js';
+
+/** Directory holding the YAML files (package root). */
+export const CONFIG_DIR = fileURLToPath(new URL('..', import.meta.url));
+
+function load<S extends z.ZodType>(file: string, schema: S, dir: string): z.infer<S> {
+  const raw: unknown = parse(readFileSync(new URL(file, `file://${dir.endsWith('/') ? dir : `${dir}/`}`), 'utf8'));
+  const result = schema.safeParse(raw);
+  if (!result.success) {
+    throw new Error(`Invalid ${file}: ${result.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ')}`);
+  }
+  return result.data;
+}
+
+export interface AppConfig {
+  defaults: Defaults;
+  models: Models;
+  mediaModels: MediaModels;
+  agents: AgentsConfig;
+  scoring: Scoring;
+}
+
+export function loadConfig(dir = CONFIG_DIR): AppConfig {
+  const cfg: AppConfig = {
+    defaults: load('defaults.yaml', DefaultsSchema, dir),
+    models: load('models.yaml', ModelsSchema, dir),
+    mediaModels: load('media-models.yaml', MediaModelsSchema, dir),
+    agents: load('agents.yaml', AgentsSchema, dir),
+    scoring: load('scoring.yaml', ScoringSchema, dir),
+  };
+  if (cfg.scoring.approval_threshold !== cfg.defaults.scoring.approval_threshold) {
+    throw new Error('scoring.yaml approval_threshold differs from defaults.yaml scoring.approval_threshold');
+  }
+  if (cfg.agents.timezone !== cfg.defaults.agents.timezone) {
+    throw new Error('agents.yaml timezone differs from defaults.yaml agents.timezone');
+  }
+  return cfg;
+}
+
+/** Resolve an LLM alias to the request fields the Anthropic adapter may send. */
+export function resolveModel(models: Models, alias: 'strategic' | 'writer' | 'checker') {
+  const entry = models.llm[alias];
+  if (!entry) throw new Error(`Unknown model alias ${alias}`);
+  return { model: entry.model, ...(entry.effort ? { effort: entry.effort } : {}) };
+}
+
+/** Flatten defaults into settings rows: one key per top-level section. */
+export function defaultsAsSettings(defaults: Defaults): { key: string; value: unknown }[] {
+  return Object.entries(defaults).map(([key, value]) => ({ key, value }));
+}
