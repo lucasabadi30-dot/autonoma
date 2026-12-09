@@ -4,6 +4,11 @@
 
 > Claves y contraseñas: nunca por chat ni en este archivo. Cuando una cuenta esté lista, avisá "ya está X" y se cargan por formulario seguro o en los secretos de cada servicio.
 
+## ℹ️ Para mirar (no son tareas)
+
+- **Panel de oportunidades** (Etapa 3): `https://autonoma-dashboard-beige.vercel.app/oportunidades`. Usuario: cualquiera. Contraseña: Vercel → proyecto `autonoma-dashboard` → Settings → Environment Variables → `DASHBOARD_PASSWORD`. La genera el deploy y nunca pasa por el chat.
+- **Gasto de IA**: cada corrida queda en `agent_runs` con tokens y costo. El tope mensual lo pone el límite del workspace `staging` en Claude Console. El costo diario de la investigación es de hasta USD 5,5 (ADR-0009); con los datos de los primeros 3 días se ajusta la frecuencia.
+
 ## 📦 Lote único para cerrar staging (Etapas 1–2) — pedido 2026-12-09 (A–E hechos el mismo día)
 
 Todo va como **secreto del environment `staging`** de GitHub (<https://github.com/lucasabadi30-dot/autonoma/settings/environments>); Claude automatiza el resto desde GitHub Actions (crear servicios, variables, dominios, deploys, agentes).
