@@ -72,6 +72,7 @@ export class ManagedAgentRunner {
         agentName: session.agent?.name ?? null,
         deploymentId: session.deployment_id ?? null,
         metadata: { ...(session.metadata ?? {}) } as Record<string, string>,
+        createdAt: session.created_at ?? null,
       },
     };
   }

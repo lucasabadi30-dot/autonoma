@@ -220,7 +220,8 @@ export async function finalizeSession(
       insert into agent_runs (id, agent, runtime, session_id, deployment_id, trigger, input, status, started_at)
       values (${newId()}, ${owner.agent}, 'managed', ${sessionId}, ${report.session?.deploymentId ?? null},
               ${meta.autonoma_trigger ?? (report.session?.deploymentId ? 'deployment' : 'manual')},
-              ${tx.json({ metadata: meta } as never)}, 'running', now())
+              ${tx.json({ metadata: meta } as never)}, 'running',
+              coalesce(${report.session?.createdAt ?? null}::timestamptz, now()))
       on conflict (session_id) where session_id is not null do nothing`;
     const rows = await tx<AgentRunRow[]>`
       select id, agent, runtime, status, nudged_at from agent_runs

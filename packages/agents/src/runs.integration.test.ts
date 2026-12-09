@@ -32,7 +32,12 @@ function report(sessionId: string, over: Partial<RunReport> = {}): RunReport {
     },
     submit: null,
     error: null,
-    session: { agentName: 'autonoma-staging-smoke', deploymentId: null, metadata: {} },
+    session: {
+      agentName: 'autonoma-staging-smoke',
+      deploymentId: null,
+      metadata: {},
+      createdAt: null,
+    },
     ...over,
   };
 }
@@ -130,6 +135,7 @@ run('agent run lifecycle (real Postgres)', () => {
           agentName: 'autonoma-staging-smoke',
           deploymentId: null,
           metadata: { agent_run_id: agentRunId },
+          createdAt: null,
         },
       }),
     );
@@ -197,6 +203,7 @@ run('agent run lifecycle (real Postgres)', () => {
           agentName: 'autonoma-staging-smoke',
           deploymentId: 'depl_1',
           metadata: {},
+          createdAt: '2026-12-09T08:25:03Z',
         },
       }),
     );
@@ -210,6 +217,7 @@ run('agent run lifecycle (real Postgres)', () => {
       deployment_id: 'depl_1',
       status: 'budget_reached',
       output_valid: false,
+      started_at: new Date('2026-12-09T08:25:03Z'),
     });
     const alerts =
       await db.sql`select code from alerts where context->>'session_id' = ${sessionId}`;
@@ -221,7 +229,9 @@ run('agent run lifecycle (real Postgres)', () => {
       const sessionId = `sesn_${newId()}`;
       managed.reports.set(
         sessionId,
-        report(sessionId, { session: { agentName: name, deploymentId: null, metadata: {} } }),
+        report(sessionId, {
+          session: { agentName: name, deploymentId: null, metadata: {}, createdAt: null },
+        }),
       );
       expect((await finalizeSession({ ...deps, managed }, sessionId)).outcome).toBe('ignored');
       expect(await runRow(sessionId)).toBeUndefined();
@@ -239,7 +249,12 @@ run('agent run lifecycle (real Postgres)', () => {
       missed,
       report(missed, {
         submit: submit('echo_submit_result', 'smoke-dep', payload),
-        session: { agentName: 'autonoma-staging-smoke', deploymentId: 'depl_2', metadata: {} },
+        session: {
+          agentName: 'autonoma-staging-smoke',
+          deploymentId: 'depl_2',
+          metadata: {},
+          createdAt: null,
+        },
       }),
     );
     async function* recent() {

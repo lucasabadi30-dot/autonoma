@@ -33,5 +33,7 @@ export interface RunReport {
     agentName: string | null;
     deploymentId: string | null;
     metadata: Record<string, string>;
+    /** ISO timestamp the session was created (start of an adopted deployment run). */
+    createdAt: string | null;
   };
 }
