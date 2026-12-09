@@ -60,6 +60,9 @@ importers:
 
   apps/ops-api:
     dependencies:
+      '@anthropic-ai/sdk':
+        specifier: 1.18.0
+        version: 1.18.0(zod@4.6.7)
       '@autonoma/config':
         specifier: workspace:*
         version: link:../../packages/config
@@ -78,6 +81,9 @@ importers:
       '@sentry/node':
         specifier: ^11.24.0
         version: 11.24.0(rollup@4.70.1)
+      '@trigger.dev/sdk':
+        specifier: 4.9.4
+        version: 4.9.4(react@19.3.1)(zod@4.6.7)
       hono:
         specifier: ^5.0.0
         version: 5.0.0
@@ -122,6 +128,21 @@ importers:
 
   apps/worker:
     dependencies:
+      '@anthropic-ai/sdk':
+        specifier: 1.18.0
+        version: 1.18.0(zod@4.6.7)
+      '@autonoma/agents':
+        specifier: workspace:*
+        version: link:../../packages/agents
+      '@autonoma/config':
+        specifier: workspace:*
+        version: link:../../packages/config
+      '@autonoma/db':
+        specifier: workspace:*
+        version: link:../../packages/db
+      '@autonoma/integration-anthropic':
+        specifier: workspace:*
+        version: link:../../packages/integrations/anthropic
       '@autonoma/shared':
         specifier: workspace:*
         version: link:../../packages/shared
@@ -131,6 +152,9 @@ importers:
       '@trigger.dev/sdk':
         specifier: 4.9.4
         version: 4.9.4(react@19.3.1)(zod@4.6.7)
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
     devDependencies:
       '@trigger.dev/build':
         specifier: 4.9.4

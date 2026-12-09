@@ -12,12 +12,14 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "1.18.0",
     "@autonoma/config": "workspace:*",
     "@autonoma/db": "workspace:*",
     "@autonoma/shared": "workspace:*",
     "@hono/node-server": "^2.1.11",
     "@modelcontextprotocol/server": "2.5.0",
     "@sentry/node": "^11.24.0",
+    "@trigger.dev/sdk": "4.9.4",
     "hono": "^5.0.0",
     "pino": "^10.4.0",
     "postgres": "^4.2.0",

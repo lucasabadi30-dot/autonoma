@@ -7,12 +7,15 @@ import { createOpsMcpHandler, toAuthInfo } from './mcp/handler.js';
 import { toolMap } from './ops/tools/index.js';
 import type { ToolDef } from './ops/types.js';
 import { BUILD } from './version.js';
+import { handleAnthropicWebhook, type AnthropicWebhookDeps } from './webhooks/anthropic.js';
 
 export interface AppDeps {
   /** Returns true when the database answers; omitted when no DB is configured. */
   checkDb?: () => Promise<boolean>;
   /** Ops API (MCP). Omitted → /mcp answers 503. */
   ops?: { sql: Sql; tokenSalt: string; log: Logger; tools?: readonly ToolDef[] };
+  /** Managed Agents webhooks. Omitted → 503 (the signing key is not configured). */
+  anthropicWebhook?: AnthropicWebhookDeps;
 }
 
 const DB_TIMEOUT_MS = 2_000;
@@ -69,6 +72,17 @@ export function createApp(deps: AppDeps = {}) {
   } else {
     app.all('/mcp', (c) => c.json({ error: 'ops_api_not_configured' }, 503));
   }
+
+  app.post('/internal/anthropic/webhook', async (c) => {
+    if (!deps.anthropicWebhook) return c.json({ error: 'webhook_not_configured' }, 503);
+    const body = await c.req.text();
+    const headers: Record<string, string> = {};
+    c.req.raw.headers.forEach((v, k) => {
+      headers[k] = v;
+    });
+    const res = await handleAnthropicWebhook(deps.anthropicWebhook, body, headers);
+    return c.json(res.body, res.status);
+  });
 
   app.notFound((c) => c.json({ error: 'not_found' }, 404));
   return app;

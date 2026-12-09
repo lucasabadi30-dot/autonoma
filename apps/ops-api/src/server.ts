@@ -3,20 +3,38 @@ import { createSql } from '@autonoma/db';
 import { createLogger } from '@autonoma/shared';
 import { createApp } from './app.js';
 import { initSentry } from './sentry.js';
+import { anthropicVerifier, triggerFinalize } from './webhooks/wiring.js';
 
 const log = createLogger('ops-api');
 const sentry = initSentry();
 const sql = process.env.DATABASE_URL ? createSql() : null;
 const tokenSalt = process.env.OPS_API_TOKEN_SALT;
+const webhookKey = process.env.ANTHROPIC_WEBHOOK_SIGNING_KEY;
 const app = createApp({
   ...(sql ? { checkDb: async () => (await sql`select 1 as ok`).length === 1 } : {}),
   ...(sql && tokenSalt ? { ops: { sql, tokenSalt, log } } : {}),
+  ...(sql && webhookKey
+    ? {
+        anthropicWebhook: {
+          sql,
+          log,
+          verify: anthropicVerifier(webhookKey),
+          enqueueFinalize: process.env.TRIGGER_SECRET_KEY ? triggerFinalize : null,
+        },
+      }
+    : {}),
 });
 const port = Number(process.env.PORT ?? 8080);
 
 const server = serve({ fetch: app.fetch, port }, (info) => {
   log.info(
-    { port: info.port, sentry, db: Boolean(sql), mcp: Boolean(sql && tokenSalt) },
+    {
+      port: info.port,
+      sentry,
+      db: Boolean(sql),
+      mcp: Boolean(sql && tokenSalt),
+      anthropicWebhook: Boolean(sql && webhookKey),
+    },
     'ops-api listening',
   );
 });
