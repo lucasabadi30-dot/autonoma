@@ -157,4 +157,16 @@ describe('product pipeline planner (§9.1)', () => {
     });
     expect(planPipeline(facts({ state: 'offer_set' }))[0]!.kind).toBe('idle');
   });
+
+  it('skips the fact-checker for sections without [[CHECK]] markers', () => {
+    const sections = [
+      { ...sec('ebook/c01-s01', 'written'), checkMarkers: 0 },
+      { ...sec('ebook/c01-s02', 'written'), checkMarkers: 3 },
+    ];
+    expect(planPipeline(facts({ state: 'content_written', sections }))).toEqual([
+      { kind: 'autoverify', sectionKeys: ['ebook/c01-s01'] },
+    ]);
+    const [a] = planPipeline(facts({ state: 'content_written', sections: [sections[1]!] }));
+    expect(a).toMatchObject({ request: { agent: 'fact-checker' } });
+  });
 });

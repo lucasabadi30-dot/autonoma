@@ -47,6 +47,8 @@ export interface SectionFact {
   status: 'pending' | 'written' | 'fact_checked';
   targetWords: number;
   revision: number;
+  /** [[CHECK]] markers left by the writer (0: nothing for the fact-checker to verify). */
+  checkMarkers?: number;
 }
 
 export interface StepRunFact {
@@ -114,6 +116,7 @@ export type PipelineAction =
   | { kind: 'render'; idempotencyKey: string }
   | { kind: 'rubric'; idempotencyKey: string }
   | { kind: 'offers' }
+  | { kind: 'autoverify'; sectionKeys: string[] }
   | { kind: 'fail'; reason: string }
   | { kind: 'wait'; reason: string }
   | { kind: 'idle' };
@@ -265,6 +268,8 @@ export function planPipeline(
       if (pending.length) return batches('write', 0, pending);
       const written = withStatus('written');
       if (!written.length) return [{ kind: 'transition', to: 'fact_checked' }];
+      const unmarked = written.filter((s) => s.checkMarkers === 0);
+      if (unmarked.length) return [{ kind: 'autoverify', sectionKeys: unmarked.map((s) => s.key) }];
       return batches('fact_check', 0, written);
     }
     case 'fact_checked': {
@@ -293,6 +298,8 @@ export function planPipeline(
       const pending = withStatus('pending');
       if (pending.length) return batches('write', round, pending);
       const written = withStatus('written');
+      const unmarked = written.filter((s) => s.checkMarkers === 0);
+      if (unmarked.length) return [{ kind: 'autoverify', sectionKeys: unmarked.map((s) => s.key) }];
       if (written.length) return batches('fact_check', round, written);
       return single('compliance', round + 1);
     }
@@ -349,9 +356,15 @@ export async function loadPipelineFacts(sql: Db, runId: string): Promise<Pipelin
     where r.id = ${runId}`;
   if (!run) return null;
   const sections = await sql<
-    { key: string; status: SectionFact['status']; target_words: number; revision: number }[]
+    {
+      key: string;
+      status: SectionFact['status'];
+      target_words: number;
+      revision: number;
+      check_markers: number;
+    }[]
   >`
-    select s.section_key as key, s.status, s.target_words, s.revision
+    select s.section_key as key, s.status, s.target_words, s.revision, s.check_markers
     from product_sections s join product_components c on c.id = s.component_id
     where c.product_id = ${run.product_id}
     order by s.section_key`;
@@ -367,6 +380,7 @@ export async function loadPipelineFacts(sql: Db, runId: string): Promise<Pipelin
       status: s.status,
       targetWords: s.target_words,
       revision: s.revision,
+      checkMarkers: s.check_markers,
     })),
     runs: runs.flatMap((r) => {
       const step = r.input.step as PipelineStep;
@@ -508,6 +522,17 @@ export async function advancePipeline(deps: AdvanceDeps, runId: string): Promise
             break;
           case 'offers':
             await createDefaultOffers(tx, f.productId, deps.pricing);
+            again = true;
+            break;
+          case 'autoverify':
+            // No [[CHECK]] markers: nothing to verify, so no fact-checker session (cost).
+            // Unsourced claims are still caught by compliance (§8.4-2) and the rubric.
+            await tx`
+              update product_sections s set status = 'fact_checked',
+                fact_report = ${tx.json({ auto: true, reason: 'no [[CHECK]] markers', claims: [] } as never)}
+              from product_components c
+              where c.id = s.component_id and c.product_id = ${f.productId}
+                and s.section_key = any(${a.sectionKeys}) and s.status = 'written' and s.check_markers = 0`;
             again = true;
             break;
           case 'fail':

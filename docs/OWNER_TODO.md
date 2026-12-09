@@ -48,6 +48,8 @@ Webhook de Anthropic (#11) y dominio (#10): no hacen falta para cerrar las Etapa
 
 - [ ] **G. `SUPABASE_SECRET_KEY`** — Supabase → proyecto de staging → Settings → API Keys → *secret key* (`sb_secret_…`). Cargarla como secreto del environment `staging` de GitHub (<https://github.com/lucasabadi30-dot/autonoma/settings/environments>). Sirve para guardar los PDF/XLSX generados en un bucket **privado**. La URL del proyecto se deduce sola de `DATABASE_URL`.
 
+- [ ] **H. Créditos de Anthropic para la Etapa 4** — Estimación por producto (e-book de ~40 páginas útiles + planilla/calendario + bono): **USD 8–12** (arquitecto con Opus, ~5 sesiones de redacción y ~5 de verificación con Sonnet, cumplimiento con Haiku, rúbrica). El criterio pide **2 productos** → ~USD 20, más el ciclo diario de investigación (USD 1,28/día). Con los créditos actuales alcanza para el primero; para el segundo probablemente haga falta cargar ~USD 20 más en <https://console.anthropic.com> → Billing. Claude arranca de a un producto y anota el costo real medido en `docs/STATUS.md` antes de pedir más.
+
 ## 🔑 Cuentas que ya existen (2026-12-09)
 
 Mercado Pago, ARCA (en pausa por pedido del Dueño), Google Cloud, OpenAI, fal/Higgsfield, ElevenLabs y Meta Business con cuenta publicitaria. No se vuelven a pedir: al llegar a cada etapa, Claude arma **un solo lote** con los nombres exactos de los secretos a cargar en GitHub `staging` (nunca por chat).

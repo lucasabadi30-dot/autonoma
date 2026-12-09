@@ -47,7 +47,8 @@ run('product pipeline (real Postgres)', () => {
            values (${newId()}, ${request.agent}, 'managed', ${request.trigger},
                    ${db.sql.json(request.input as never)}, ${status}, now())`;
   const setSections = (productId: string, keys: string[], status: string, revision = 1) =>
-    db.sql`update product_sections s set status = ${status}, revision = ${revision}, markdown = 'texto'
+    db.sql`update product_sections s set status = ${status}, revision = ${revision}, markdown = 'texto',
+             check_markers = ${status === 'written' ? 1 : 0}
            from product_components c
            where c.id = s.component_id and c.product_id = ${productId} and s.section_key = any(${keys})`;
   const state = async (id: string) =>
@@ -248,5 +249,29 @@ run('product pipeline (real Postgres)', () => {
     >`select count(*)::int as n from decisions where kind = 'pipeline_failed'`;
     expect([al!.n, de!.n]).toEqual([1, 1]);
     expect((await advance(b.pipelineRunId)).actions).toEqual(['idle']);
+  });
+
+  it('marks sections without [[CHECK]] as verified without a fact-checker session', async () => {
+    await opportunity('cocina-rapida');
+    const c = await approveOpportunity(db.sql, {
+      opportunityKey: 'cocina-rapida',
+      decidedBy: 'owner',
+      reason: 'Prueba de autoverificación.',
+      maxParallelPipelines: 2,
+    });
+    const comp = newId();
+    await db.sql`update products set outline = '{}'::jsonb where id = ${c.productId}`;
+    await db.sql`update pipeline_runs set state = 'content_written' where id = ${c.pipelineRunId}`;
+    await db.sql`insert into product_components (id, product_id, kind, title, sort_order, spec, component_key, offer_role)
+                 values (${comp}, ${c.productId}, 'ebook', 'Cocina', 0, '{}', 'ebook', 'main')`;
+    await db.sql`insert into product_sections (id, component_id, section_key, chapter_index, section_index, chapter_title,
+                                               brief, target_words, markdown, status, revision, check_markers)
+                 values (${newId()}, ${comp}, 'ebook/c01-s01', 1, 1, 'Capítulo', 'brief', 900, 'texto', 'written', 1, 0)`;
+    const r = await advance(c.pipelineRunId);
+    expect(r.actions).toEqual(['autoverify', 'transition:fact_checked', 'launch']);
+    expect(launched[0]!.request.agent).toBe('compliance-reviewer');
+    const [sec] = await db.sql<{ status: string; auto: boolean }[]>`
+      select status, (fact_report->>'auto')::boolean as auto from product_sections where component_id = ${comp}`;
+    expect(sec).toEqual({ status: 'fact_checked', auto: true });
   });
 });
