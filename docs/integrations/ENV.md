@@ -18,11 +18,12 @@ Columnas: **S** = staging, **P** = producción. "Secreto" = sí → sólo en el 
 | `DATABASE_POOL_MAX` | no | ops-api, worker | Railway / Trigger.dev | default 5 |
 | `TEST_DATABASE_URL` | no | tests de `@autonoma/db` | local / CI (service container) | Nunca apunta a staging ni prod |
 | `ANTHROPIC_API_KEY` | **sí** | worker (AgentRunner), scripts de `ant apply` en CI | Trigger.dev / GitHub Actions | Una por workspace (staging/prod) |
+| `AUTONOMA_ENV` | no | worker, scripts `@autonoma/agents` | Trigger.dev / local | `staging` \| `production`; prefijo de los recursos de Managed Agents (ADR-0006) |
 | `AGENT_RUNTIME` | no | worker | Trigger.dev | `managed` \| `sdk` |
 | `ANTHROPIC_WORKSPACE_ID` | no | worker, CI | Trigger.dev / GitHub Actions | |
 | `ANTHROPIC_WEBHOOK_SIGNING_KEY` | **sí** | ops-api | Railway | ADR-0002 D2/D6 (el SDK la lee con este nombre) |
-| `OPS_API_URL` | no | worker, vault de agentes | Trigger.dev | |
-| `OPS_API_TOKEN_SALT` | **sí** | ops-api | Railway | Hash de tokens de agentes |
+| `OPS_API_URL` | no | worker (runtime sdk), `agents:render`/`agents:provision` | Trigger.dev / local | URL base https de la Ops API; los agentes usan `<url>/mcp` |
+| `OPS_API_TOKEN_SALT` | **sí** | ops-api; worker sólo con `AGENT_RUNTIME=sdk` (tokens efímeros); script `agents:provision` | Railway / Trigger.dev | Hash de tokens de agentes (≥ 32 caracteres) |
 | `PORT` | no | ops-api | Railway la inyecta | |
 | `MP_ACCESS_TOKEN` | **sí** | storefront (server), ops-api, worker | Vercel / Railway / Trigger.dev | Credenciales de prueba en S |
 | `MP_WEBHOOK_SECRET` | **sí** | storefront (endpoint webhook) | Vercel | ADR-0003 M1 |
@@ -43,7 +44,7 @@ Columnas: **S** = staging, **P** = producción. "Secreto" = sí → sólo en el 
 | `SERPAPI_KEY`, `GOOGLE_TRENDS_API_KEY`, `MELI_CLIENT_ID`, `MELI_CLIENT_SECRET` | **sí** | worker / ops-api (research) | Trigger.dev / Railway | Trends: ADR-0003 M11 |
 | `TELEGRAM_BOT_TOKEN` | **sí** | worker, ops-api | Trigger.dev / Railway | Opcional |
 | `TELEGRAM_CHAT_ID`, `OWNER_EMAIL` | no* | worker | Trigger.dev | Dato personal: no se loguea |
-| `TRIGGER_SECRET_KEY` | **sí** | ops-api, storefront (disparar tareas), CI deploy | Railway / Vercel / GitHub Actions | Clave distinta por entorno |
+| `TRIGGER_SECRET_KEY` | **sí** | ops-api (webhook → `agent-session-finalize`), storefront (disparar tareas), CI deploy | Railway / Vercel / GitHub Actions | Clave distinta por entorno; en ops-api, una clave con nombre de acceso **Trigger only** |
 | `TRIGGER_PROJECT_REF` | no | worker (`trigger.config.ts`), CI | GitHub Actions / local | |
 | `WORKER_HEARTBEAT_URL` | no* | worker | Trigger.dev | Push URL del monitor de uptime |
 | `VERCEL_TOKEN` | **sí** | CI (deploy) | GitHub Actions | |

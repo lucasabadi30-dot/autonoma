@@ -1,8 +1,8 @@
 # Agentes de producción (Claude Managed Agents)
 
-- `definitions/*.md`, `environments/*.md`, `deployments/*.md`: recursos para `ant apply`. Cada archivo lleva `type:` en el frontmatter y CI aplica nombrando directorios explícitos (ADR-0002 D8).
-- `prompts/shared/`: bloques comunes (contratos de comportamiento §8.4), inlinados con `@file`.
+- `definitions/<agente>.md` (system prompt) y `deployments/<nombre>.md` (mensaje inicial): **fuentes**. El proyecto `ant apply` se genera en `build/<env>/` con `agents:render` (ADR-0006, reemplaza ADR-0002 D8).
+- `prompts/shared/policies.md`: contrato §8.4, antepuesto a todos los system prompts por el render.
 - `schemas/`: JSON Schemas de la salida de cada agente (`strict: true`; sin `tool_choice` forzado, ADR-0002 D5).
 - Modelos, horarios y presupuestos: `packages/config/agents.yaml` y `models.yaml`.
 
-Se puebla desde la Etapa 2 (`ceo` mínimo y `smoke`).
+Placeholders en prompts: `{{agent}}`, `{{submit_tool}}`, `{{env}}`.

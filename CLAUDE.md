@@ -38,7 +38,9 @@ DATABASE_URL=... pnpm --filter @autonoma/db db:migrate   # up | db:rollback (dow
 - Turbo filtra variables de entorno: si un task necesita una nueva, declararla en `turbo.json`.
 - Sentry: `dataCollection` mínimo compartido (`@autonoma/shared/sentry`); sólo se activa con DSN.
 - Escaneo de secretos: gitleaks v8.30.1 en CI sobre todo el historial; falsos positivos revisados en `.gitleaksignore`.
+- Agentes (ADR-0006): fuentes en `packages/config/agents.yaml` (+ `ops_tools`/`submit_tool`) y `agents/` (prompts); el proyecto `ant apply` se **genera** con `pnpm --filter @autonoma/agents agents:render -- --env <env> --ops-url <url>`; nunca editar `agents/build/` a mano. Agente nuevo = entrada en `agents.yaml` + `agents/definitions/<a>.md` + su `*_submit_result` en ops-api (`UPDATE_SCHEMAS=1` regenera `agents/schemas/`).
+- Tokens de agentes: `agents:provision` (al vault, nunca impresos). Nunca loguear ni devolver un token.
 
 ## Estado
 
-Etapa 0 cerrada con excepciones; Etapa 1 con la parte local completa y despliegues a staging bloqueados por cuentas del Dueño — ver `docs/STATUS.md`.
+Etapa 0 cerrada con excepciones; Etapas 1 y 2 con la parte local completa; falta staging (cuentas del Dueño) — ver `docs/STATUS.md`.

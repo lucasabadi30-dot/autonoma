@@ -66,3 +66,30 @@
 - [x] Ningún secreto en el repo (gitleaks sobre todo el historial en CI).
 
 La Etapa 1 **no se cierra** ni se taguea hasta el smoke en staging.
+
+## Etapa 2 — en curso (parte local completa) — 2026-12-09
+
+Avance local según ADR-0005 (la etapa se cierra recién después de la Etapa 1). Diseño en ADR-0005 y **ADR-0006**.
+
+### Hecho (verificado local)
+
+- **Ops API MCP** (`apps/ops-api`, SDK MCP v2 2.5.0, Streamable HTTP sin estado): auth Bearer por agente (`agent_tokens`, sólo HMAC), `tools/list` filtrado por scope, 403 auditado fuera de scope, `idempotency_key` obligatorio con reproducción idempotente vía `audit_log`, kill switch que deniega herramientas externas (423 `denied: kill_switch`, falla cerrado), errores de entrada 400. Herramientas: `memory_search`, `decision_log`, `alert_raise`, `human_task_create`, `echo_submit_result`, `ceo_submit_result`. JSON Schemas de salida en `agents/schemas/` generados desde zod (test de desincronización).
+- **Scopes por agente** en `agents.yaml` (`ops_tools` + `submit_tool`, tabla §7.2/§8.3) + agente `smoke`.
+- **AgentRunner** (`@autonoma/integration-anthropic`): Managed Agents (sesión con presupuesto en centavos, metadata, lectura de eventos y uso; costo = `list_cost` × 10 000 micros) y Agent SDK (`tools: []`, sólo `mcp__ops__*`, `maxBudgetUsd`).
+- **`@autonoma/agents`**: render del proyecto `ant apply` por entorno (agentes con modelo/effort desde `models.yaml`, toolset MCP con sólo sus herramientas y `always_allow`, entorno de red limitada al host de la Ops API, vault por agente, deployment diario de `smoke` con presupuesto); provisión de tokens al vault (`static_bearer`, rotación sin imprimir el token); ciclo de corridas (`startManagedRun`, `finalizeSession` con validación del submit contra `audit_log` y un único empujón, `reconcileManagedRuns`, `runSdkAgent` con token efímero).
+- **Webhook** `POST /internal/anthropic/webhook` en ops-api: firma verificada con el SDK, encola `agent-session-finalize` (Trigger.dev, idempotente por evento), deduplica en `audit_log`, alerta `deployment_run.failed`.
+- **Worker**: tareas `agent-session-finalize`, `agent-runs-reconcile` (cada 10 min, `7-59/10`) y `agent-run` (managed|sdk); config y prompts empaquetados con `additionalFiles`.
+- **Migraciones** 0005 (`agent_tokens`) y 0006 (`agent_runs`: `nudged_at`, único por `session_id`, checks).
+- Prompts: contrato §8.4 (`agents/prompts/shared/policies.md`), `smoke`, `ceo` mínimo. Runbooks `managed-agents-caido.md` y `modelo-ia-retirado.md`.
+
+### Evidencia
+
+- `pnpm turbo run build lint typecheck test` → 92/92 tareas OK; **76 tests** (shared 11, config 9, db 8, integration-anthropic 8, agents 11, ops-api 21, worker 4, storefront 2, dashboard 2), los de DB contra Postgres 16 + pgvector real.
+- Criterios cubiertos por tests de integración: cliente MCP real llama 2 herramientas y ambas quedan auditadas; token sin scope → 403 auditado; kill switch → `denied` en externas, las internas siguen; corrida validada en `agent_runs` con tokens y costo; sesión de deployment adoptada; empujón único y luego `failed` + alerta; submit no registrado o de otro agente → inválido; mismo flujo con runtime `sdk` y token efímero revocado al terminar; webhook con firma Standard Webhooks real aceptado y firma falsa rechazada.
+
+### Criterios (§23 Etapa 2)
+
+- [ ] Sesión `smoke` por deployment y otra manual completan en Managed Agents, llaman 2 herramientas y quedan validadas en `agent_runs` con tokens y costo — **pendiente de staging** (OWNER_TODO #4, #5, #7, #8, #11): `agents:render` → `ant apply` → `agents:provision` → `agents:run`.
+- [x] Agente sin scope recibe 403 (test).
+- [x] Con kill switch activo, herramientas de escritura externa responden `denied` (test).
+- [ ] Con `AGENT_RUNTIME=sdk` el mismo flujo funciona — probado con runtime simulado; falta la corrida real en staging.
