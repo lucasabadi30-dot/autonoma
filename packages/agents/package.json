@@ -18,7 +18,8 @@
     "test": "vitest run",
     "agents:render": "node dist/cli/render.js",
     "agents:provision": "node dist/cli/provision.js",
-    "agents:run": "node dist/cli/run.js"
+    "agents:run": "node dist/cli/run.js",
+    "agents:archive": "node dist/cli/archive.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.18.0",
