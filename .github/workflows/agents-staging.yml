@@ -1,0 +1,93 @@
+name: agents-staging
+
+# Managed Agents in staging (ADR-0006, ADR-0008). Manual only: it spends API
+# credits. mode=plan prints the ant apply plan; apply creates/updates the
+# resources and uploads claude-lock.json; smoke also provisions tokens and runs
+# the smoke agent (managed and, with sdk=true, the Agent SDK runtime).
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [plan, apply, smoke]
+        default: plan
+      sdk:
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: agents-staging
+  cancel-in-progress: false
+
+jobs:
+  agents:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: staging
+    env:
+      CI: 'true'
+      APP_ENV: staging
+      AUTONOMA_ENV: staging
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      RAILWAY_API_TOKEN: ${{ secrets.RAILWAY_API_TOKEN }}
+      TRIGGER_SECRET_KEY: ${{ secrets.TRIGGER_SECRET_KEY }}
+      RAILWAY_SKIP_DEPLOY: '1'
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.25'
+          cache: false
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm turbo run build --filter=@autonoma/agents...
+      - name: Install ant CLI
+        run: |
+          go install github.com/anthropics/anthropic-cli/v2/cmd/ant@latest
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+      - run: ant --version
+
+      - name: Resolve ops-api URL and token salt (Railway)
+        run: |
+          npm install --global @railway/cli@5.79.0
+          node infra/scripts/railway-ops-api.mjs
+
+      - name: Render the ant apply project
+        run: pnpm --filter @autonoma/agents agents:render -- --env staging --ops-url "$OPS_API_URL"
+
+      - name: ant apply (plan)
+        working-directory: agents/build/staging
+        run: ant apply --dry-run -v agents environments vaults deployments
+
+      - name: ant apply
+        if: inputs.mode != 'plan'
+        working-directory: agents/build/staging
+        run: ant apply --yes agents environments vaults deployments
+
+      - name: Upload rendered project and lock file
+        if: always() && inputs.mode != 'plan'
+        uses: actions/upload-artifact@v5
+        with:
+          name: agents-build-staging
+          path: agents/build/staging
+          if-no-files-found: warn
+
+      - name: Provision ops tokens into vaults
+        if: inputs.mode == 'smoke'
+        run: pnpm --filter @autonoma/agents agents:provision -- --env staging --ops-url "$OPS_API_URL"
+
+      - name: Run smoke (managed)
+        if: inputs.mode == 'smoke'
+        run: pnpm --filter @autonoma/agents agents:run -- --env staging --agent smoke --runtime managed
+
+      - name: Run smoke (Agent SDK)
+        if: inputs.mode == 'smoke' && inputs.sdk
+        run: pnpm --filter @autonoma/agents agents:run -- --env staging --agent smoke --runtime sdk

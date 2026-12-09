@@ -9,6 +9,11 @@ on:
     types: [completed]
     branches: [main]
   workflow_dispatch:
+    inputs:
+      worker:
+        description: Deploy the worker even if its code did not change
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -43,6 +48,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          fetch-depth: 2
       - uses: actions/setup-node@v5
         with:
           node-version-file: .nvmrc
@@ -68,8 +74,21 @@ jobs:
           npm install --global @railway/cli@5.79.0
           node infra/scripts/railway-ops-api.mjs
 
+      # Trigger.dev Free limits deploys per organization: deploy the worker only
+      # when something it bundles changed (or by hand).
+      - name: Detect worker changes
+        id: worker
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.worker }}" = "true" ]; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          elif git diff --quiet HEAD^ HEAD -- apps/worker packages agents/definitions agents/deployments agents/prompts pnpm-lock.yaml; then
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Deploy worker to Trigger.dev
-        if: env.TRIGGER_ACCESS_TOKEN != '' && env.TRIGGER_PROJECT_REF != ''
+        if: steps.worker.outputs.deploy == 'true' && env.TRIGGER_ACCESS_TOKEN != '' && env.TRIGGER_PROJECT_REF != ''
         working-directory: apps/worker
         env:
           TRIGGER_SYNC_ENV: '1'
