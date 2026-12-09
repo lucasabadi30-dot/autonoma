@@ -146,7 +146,7 @@ Corridas manuales de validación (`agents-staging` modo `deployment`, que dispar
 
 ### Criterios (§23 Etapa 3)
 
-- [ ] 3 corridas automáticas consecutivas con ≥ 10 hallazgos con fuentes válidas cada una — pendiente (corridas diarias en staging).
+- [ ] 3 corridas automáticas consecutivas con ≥ 10 hallazgos con fuentes válidas cada una — pendiente. Desde 2026-12-09 la investigación corre **lun, mié y vie** (pedido del Dueño para ahorrar créditos): primeras automáticas vie 11, lun 14 y mié 16.
 - [ ] ≥ 3 oportunidades por corrida con todas las dimensiones puntuadas y justificadas — pendiente.
 - [ ] 0 extractos > 25 palabras — garantizado por validación (test); se verifica en el reporte.
 - [ ] Costo por corrida dentro del presupuesto de sesión — pendiente (medido en `agent_runs`).

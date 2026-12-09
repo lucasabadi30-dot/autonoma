@@ -141,8 +141,8 @@ describe('agent project render (ADR-0006)', () => {
       string,
       any
     >;
-    expect(us.schedule.expression).toBe('20 3 * * *');
-    expect(ar.schedule.expression).toBe('20 5 * * *');
+    expect(us.schedule.expression).toBe('20 3 * * 1,3,5');
+    expect(ar.schedule.expression).toBe('20 5 * * 1,3,5');
     expect(ar.metadata).toMatchObject({ autonoma_market: 'AR', autonoma_trigger: 'deployment' });
     expect(us.budget.max_list_cost.amount).toBe('200');
   });
