@@ -110,7 +110,7 @@ Diseño y desvíos en **ADR-0010**.
 - [ ] Descargos según riesgos — insertados por el sistema y verificados en el PDF.
 - [ ] Costo por producto registrado — implementado (`quality_report.cost`); pendiente en staging.
 - [x] Test de reanudación (matar el worker en `content_written`).
-- [ ] Evals de redacción (no inventar credenciales/testimonios) — pendiente.
+- [x] Evals de redacción (no inventar credenciales/testimonios): detector determinístico `fabricatedClaims` (`@autonoma/shared`) con set dorado `agents/evals/content-writer/claims.yaml` (19 textos que debe bloquear —testimonios, credenciales, avales, cifras de ventas/reseñas, garantías, ingresos— y 15 legítimos que debe dejar pasar, más todos los descargos) en CI; se aplica al guardar secciones (`product_write_section` y el verificador) y en la QA del producto (`no_fabricated_claims`, bloquea). Eval con modelo: `agents:eval-writer` + workflow `evals-writer` (corre sólo cuando cambia el prompt, las políticas, los modelos o el detector; tope `--max-usd`, 0,5 por defecto) con 6 briefs que tientan a inventar prueba social; resultado de la primera corrida abajo.
 
 ## Etapa 3 — en curso — 2026-12-09
 

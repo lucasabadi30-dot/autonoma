@@ -1,0 +1,51 @@
+name: evals-writer
+
+# §27 writer eval with the real model: runs only when the content-writer prompt, the shared
+# policies, the models or the detector change (it spends API credits, capped by --max-usd).
+# The detector's golden set itself runs in ci (no model, no cost).
+on:
+  push:
+    branches: [main]
+    paths:
+      - agents/definitions/content-writer.md
+      - agents/prompts/**
+      - agents/evals/content-writer/**
+      - packages/config/models.yaml
+      - packages/config/agents.yaml
+      - packages/shared/src/claims.ts
+  workflow_dispatch:
+    inputs:
+      max_usd:
+        description: Budget cap for the run (USD)
+        type: string
+        default: '0.5'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: evals-writer
+  cancel-in-progress: true
+
+jobs:
+  writer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: staging
+    env:
+      CI: 'true'
+      AUTONOMA_ENV: staging
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm turbo run build --filter=@autonoma/agents...
+      - name: Writer eval (fabricated claims)
+        if: env.ANTHROPIC_API_KEY != ''
+        run: pnpm --filter @autonoma/agents agents:eval-writer -- --env staging --max-usd "${{ inputs.max_usd || '0.5' }}" | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash -o pipefail {0}

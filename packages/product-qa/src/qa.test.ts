@@ -137,6 +137,18 @@ describe('content checks', () => {
     expect(passes(bad)).toBe(false);
   });
 
+  it('blocks invented testimonials and sales figures', () => {
+    const text = `${varied(0, 0)} Más de 10.000 personas ya usan esta planilla. "Me cambió la vida" — Laura, de Salta.`;
+    const checks = checkContent(
+      { text, sourceExcerpts: [], unresolvedChecks: 0, unknownCitations: [] },
+      T,
+    );
+    const claims = checks.find((c) => c.id === 'no_fabricated_claims')!;
+    expect(claims.ok).toBe(false);
+    expect(claims.detail).toMatch(/testimonio.*cifras de ventas/);
+    expect(passes(checks)).toBe(false);
+  });
+
   it('treats repetition as a warning, not a block', () => {
     const filler =
       'esto es relleno repetido para ocupar espacio en la página sin aportar nada '.repeat(30);

@@ -205,7 +205,7 @@ run('product tools (real Postgres)', () => {
     if (!o.ok) expect(o.error.code).toBe('forbidden');
   });
 
-  it('writer: enforces length, sources, quotes, originality and Markdown only', async () => {
+  it('writer: enforces length, sources, quotes, originality, no invented claims and Markdown only', async () => {
     const w = (markdown: string) =>
       call('content-writer', 'product_write_section', {
         product_id: productId,
@@ -219,6 +219,13 @@ run('product tools (real Postgres)', () => {
     expect(err(await w(`${text(900)} “${text(30, 5)}”`))).toMatch(/quotes longer than 25/);
     expect(err(await w(`${text(860)} ${EXCERPT}`))).toMatch(/repeats source excerpts/);
     expect(err(await w(`${text(900)} <script>x</script>`))).toMatch(/HTML tags/);
+    expect(
+      err(
+        await w(
+          `${text(900)}. Soy contadora matriculada y más de 5.000 familias ya usan esta guía.`,
+        ),
+      ),
+    ).toMatch(/invented social proof.*credencial.*cifras de ventas/);
     const ok = data(
       await w(`${text(900)} dato [[CHECK]] [[SRC:${src.a}]] y otro [[CHECK: precio]]`),
     );

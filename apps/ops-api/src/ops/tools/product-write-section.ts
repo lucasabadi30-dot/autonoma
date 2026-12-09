@@ -3,6 +3,8 @@ import {
   citedSourceIds,
   countCheckMarkers,
   countWords,
+  describeClaims,
+  fabricatedClaims,
   longQuotes,
   MAX_COPIED_RUN_WORDS,
   MAX_QUOTE_WORDS,
@@ -59,6 +61,11 @@ export async function validateSectionText(
     throw new ToolInputError(`section has ${words} words; expected ${lo}–${hi} (target ${target})`);
   if (/<\/?[a-z][^>]*>/i.test(markdown))
     throw new ToolInputError('use Markdown only: HTML tags are not allowed');
+  const claims = fabricatedClaims(markdown);
+  if (claims.length)
+    throw new ToolInputError(
+      `invented social proof or authority is not allowed (§8.4 rule 1): ${describeClaims(claims)}. Rewrite as general advice`,
+    );
   const allowed = new Set([...(await citableSourceIds(ctx, p)), ...extraAllowed]);
   const cited = citedSourceIds(markdown);
   const unknown = cited.filter((id) => !allowed.has(id));

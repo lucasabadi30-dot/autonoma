@@ -1,4 +1,5 @@
 import type { PdfInspection } from './pdf.js';
+import { describeClaims, fabricatedClaims } from '@autonoma/shared';
 import { ngramOverlap, normalizeSpaces, repetitionRatio } from './text.js';
 
 export interface QaCheck {
@@ -145,6 +146,7 @@ export interface ContentFacts {
 export function checkContent(c: ContentFacts, t: QaThresholds): QaCheck[] {
   const overlap = ngramOverlap(c.text, c.sourceExcerpts);
   const rep = repetitionRatio(c.text);
+  const claims = fabricatedClaims(c.text);
   return [
     check(
       'similarity',
@@ -170,6 +172,13 @@ export function checkContent(c: ContentFacts, t: QaThresholds): QaCheck[] {
       rep <= t.max_repetition_ratio,
       `${(rep * 100).toFixed(1)}% de texto repetido (máx ${(t.max_repetition_ratio * 100).toFixed(0)}%)`,
       'warn',
+    ),
+    check(
+      'no_fabricated_claims',
+      claims.length === 0,
+      claims.length
+        ? `prueba social o autoridad inventada: ${describeClaims(claims)}`
+        : 'sin testimonios, credenciales, cifras de ventas ni garantías',
     ),
   ];
 }
