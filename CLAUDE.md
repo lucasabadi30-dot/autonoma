@@ -43,4 +43,4 @@ DATABASE_URL=... pnpm --filter @autonoma/db db:migrate   # up | db:rollback (dow
 
 ## Estado
 
-Etapa 0 cerrada con excepciones; Etapas 1 y 2 con la parte local completa; falta staging (cuentas del Dueño) — ver `docs/STATUS.md`.
+Etapa 0 cerrada con excepciones; Etapa 1 cerrada (staging andando, aprovisionado por `deploy-staging`, ADR-0008); Etapa 2 con la parte local completa, falta la corrida real en staging — ver `docs/STATUS.md`.

@@ -3,7 +3,7 @@
 | Etapa | Estado | Tag |
 |---|---|---|
 | 0 — Preparación y verificación de supuestos | ✅ Cerrada con excepciones documentadas (ADR-0004) | `stage-0-done` |
-| 1 — Infraestructura inicial | 🟡 Parte local completa y en CI; falta despliegue a staging (cuentas del Dueño #4–#10) | — |
+| 1 — Infraestructura inicial | ✅ Cerrada 2026-12-09: los 4 servicios responden `/health` en staging | `stage-1-done` |
 | 2–14 | ⏸️ No iniciadas | — |
 
 ## Etapa 0 — 2026-12-08
@@ -36,7 +36,7 @@
 - [x] Lista de tareas del Dueño ordenada por bloqueo.
 - [x] ADR-0001 y discrepancias registradas.
 
-## Etapa 1 — 2026-12-08
+## Etapa 1 — 2026-12-08 → cerrada 2026-12-09
 
 ### Hecho (verificado)
 
@@ -62,11 +62,16 @@
 
 - [x] `pnpm test` verde (local y CI).
 - [x] Migraciones aplican en DB limpia y son reversibles (test up → down total → up, y CLI en CI).
-- [ ] Los 4 servicios responden `/health` **en staging** — bloqueado por OWNER_TODO #5–#9 (Supabase, Vercel, Railway, Trigger.dev, Sentry). Pasos exactos en `docs/DEPLOY.md`.
+- [x] Los 4 servicios responden `/health` **en staging** — `deploy-staging` corrida `48307577523` (commit `7ef4713`, 2026-12-09 13:00 UTC), todo aprovisionado desde GitHub Actions (ADR-0008):
+  - ops-api (Railway, proyecto `autonoma-staging`): `https://ops-api-production-0213bc43.up.railway.app/health` → `200 {"status":"ok","service":"ops-api","env":"staging","checks":{"db":"ok"}}`.
+  - worker (Trigger.dev `proj_uzvzoyrkfsvzexkdiqra`, versión `20261209.3`, 9 variables sincronizadas): `worker-heartbeat` `COMPLETED` a las 12:13, 12:23, 12:33, 12:43 y 12:53 UTC.
+  - storefront (Vercel): `https://autonoma-storefront.vercel.app/api/health` → `200 {"status":"ok","service":"storefront","commit":"7ef4713…","env":"staging"}`.
+  - dashboard (Vercel): `https://autonoma-dashboard-beige.vercel.app/api/health` → `200 {"status":"ok","service":"dashboard","commit":"7ef4713…","env":"staging"}`.
+  - Sentry (`printel`): proyectos `autonoma-staging-{storefront,dashboard,ops-api,worker}` creados y sus DSN cargados en cada plataforma.
 - [x] CI corre en PR (trigger `pull_request` configurado; verificado en push a `main`).
 - [x] Ningún secreto en el repo (gitleaks sobre todo el historial en CI).
 
-La Etapa 1 **no se cierra** ni se taguea hasta el smoke en staging.
+Etapa 1 **cerrada** con tag `stage-1-done` (local: la sesión no puede pushear tags).
 
 ## Etapa 2 — en curso (parte local completa) — 2026-12-09
 
