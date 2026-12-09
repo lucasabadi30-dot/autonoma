@@ -45,7 +45,7 @@ run('brand tools (real Postgres)', () => {
     trends: { name: 'none', available: false, reason: 'x' },
     adIntel: { meta_ad_library_api: { available: false, reason: 'x' } },
     mercadolibre: async () => [],
-    brands: { assets: store, houseDomain: 'dumora.store', maxActiveBrands: 2 },
+    brands: { assets: store, houseDomain: 'dumoshop.com', maxActiveBrands: 2 },
   };
   const tools = toolMap();
   const agent = 'brand-designer';
@@ -114,7 +114,7 @@ run('brand tools (real Postgres)', () => {
       kit_stored: true,
       kit_files: 14,
       owner_tasks: 3,
-      subdomain: 'cuentas-claras.dumora.store',
+      subdomain: 'cuentas-claras.dumoshop.com',
     });
     const [zip] = [...store.objects.entries()].filter(([k]) => k.endsWith('-kit.zip'));
     expect(zip![0]).toBe(`brands/b/${out.brand_id}/v1/cuentas-claras-kit.zip`);

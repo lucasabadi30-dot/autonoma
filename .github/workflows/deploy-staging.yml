@@ -51,7 +51,7 @@ jobs:
       ANTHROPIC_WEBHOOK_SIGNING_KEY: ${{ secrets.ANTHROPIC_WEBHOOK_SIGNING_KEY }}
       SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
       # Brands live at <slug>.<HOUSE_DOMAIN> (ADR-0011): the Shopify store's domain, DNS by hand.
-      HOUSE_DOMAIN: ${{ vars.HOUSE_DOMAIN || 'dumora.store' }}
+      HOUSE_DOMAIN: ${{ secrets.HOUSE_DOMAIN || vars.HOUSE_DOMAIN || 'dumoshop.com' }}
     steps:
       - uses: actions/checkout@v5
         with:

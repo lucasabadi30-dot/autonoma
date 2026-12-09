@@ -89,12 +89,12 @@ describe('brands view', () => {
           values: null,
         },
       ],
-      'dumora.store',
+      'dumoshop.com',
     );
     expect(page).not.toContain('<img');
     expect(page).not.toContain('<script>');
     expect(page).not.toContain('url(x)');
-    expect(page).toContain('cuentas-claras.dumora.store');
+    expect(page).toContain('cuentas-claras.dumoshop.com');
     expect(page).toContain('href="/marcas/kit?brand=0190a0a0-0000-7000-8000-000000000001"');
     expect(page).toContain('name="meta_page_id"');
     expect(page).toContain('<strong>Páginas</strong>');

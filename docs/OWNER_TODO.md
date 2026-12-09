@@ -38,7 +38,7 @@ Webhook de Anthropic (#11) y dominio (#10): no hacen falta para cerrar las Etapa
   - [x] **8a. Cargar una tarjeta** (hecho 2026-12-09) para habilitar los créditos Free: <https://cloud.trigger.dev/orgs/lucas-bf1c/select-plan/card>. Según Trigger.dev es sólo verificación y no cobra (mensaje del deploy 2026-12-09). Sin esto el deploy del worker falla con "Unlock your Free tier credits to deploy". Lo hace el Dueño: Claude no carga datos de pago.
   - [x] 8b. Nombre del proyecto: el Dueño lo dejó como "Claude Code" (cosmético).
 - [ ] **9. Sentry** ([sentry.io/signup](https://sentry.io/signup/)) — organización y 4 proyectos (storefront, dashboard, ops-api, worker).
-- [x] **10. Dominio de la casa** — ✅ **`dumora.store`** (el de la tienda Shopify; decidido por el Dueño 2026-12-09, no se compra otro). Las marcas van como `<marca>.dumora.store` y el mail como `mail.dumora.store`. Los registros DNS los carga el Dueño **a mano** donde hoy administra `dumora.store` (Shopify → Configuración → Dominios, o el registrador), **sin tocar los registros existentes**. Claude abre una tarea en el panel con el registro exacto cuando la tienda de cada marca esté lista (Etapa 6). Sin Cloudflare (ADR-0011).
+- [x] **10. Dominio de la casa** — ✅ **`dumoshop.com`** (el de la tienda Shopify, DNS en Shopify; decidido por el Dueño 2026-12-09, no se compra otro; secreto `HOUSE_DOMAIN` cargado). Las marcas van como `<marca>.dumoshop.com` y el mail como `mail.dumoshop.com`. Los registros DNS los carga el Dueño **a mano** donde hoy administra `dumoshop.com` (Shopify → Configuración → Dominios, o el registrador), **sin tocar los registros existentes**. Claude abre una tarea en el panel con el registro exacto cuando la tienda de cada marca esté lista (Etapa 6). Sin Cloudflare (ADR-0011).
 
 ## 🟡 Bloquean la Etapa 2 (agentes)
 
@@ -50,38 +50,44 @@ Webhook de Anthropic (#11) y dominio (#10): no hacen falta para cerrar las Etapa
 
 - [ ] **H. Créditos de Anthropic para la Etapa 4** — saldo informado por el Dueño 2026-12-09: **USD 18,80** (alcanza para el primer producto; no cargar hasta que Claude mida su costo real). — Estimación por producto (e-book de ~40 páginas útiles + planilla/calendario + bono): **USD 8–12** (arquitecto con Opus, ~5 sesiones de redacción y ~5 de verificación con Sonnet, cumplimiento con Haiku, rúbrica). El criterio pide **2 productos** → ~USD 20, más la investigación (lun, mié y vie; medido USD 1,28 por ciclo antes de pasar el investigador a Haiku). Con los créditos actuales alcanza para el primero; para el segundo probablemente haga falta cargar ~USD 20 más en <https://console.anthropic.com> → Billing. Claude arranca de a un producto y anota el costo real medido en `docs/STATUS.md` antes de pedir más.
 
+## 💲 Costos a decidir (recomendación de Claude, 2026-12-09)
+
+- **OpenAI, fal y Higgsfield (USD 0)**: no cargar todavía. Recién en la Etapa 8 (creatividades) hacen falta, y alcanza con **uno** para imágenes; Claude pide el monto exacto ahí.
+- **ElevenLabs Starter (USD 6/mes)**: no por ahora. Sólo hace falta para anuncios con voz (Etapa 8) por la licencia comercial.
+- **Anthropic (USD 18,80)**: el primer producto consume ~USD 8–12 y va a bajar de USD 15. Recargar **USD 20** cuando Claude avise con el costo real del primer producto.
+
 ## 🟢 Marcas (Etapa 5) — llegan solas al panel
 
 - Cuando el sistema cree una marca, en **panel → `/marcas`** aparecen 3 tareas con los pasos: Página de Facebook, píxel e Instagram (opcional). Al terminar cada una, pegás el **ID** (número) en el formulario de la misma tarea. Nunca hace falta pegar contraseñas ni tokens. El kit (logo, portada, perfil, guía) se baja desde el mismo panel.
 
 ## 🔑 Cuentas que ya existen (2026-12-09)
 
-Mercado Pago, ARCA (en pausa por pedido del Dueño), Google Cloud, OpenAI, fal/Higgsfield, ElevenLabs y Meta Business con cuenta publicitaria. No se vuelven a pedir: al llegar a cada etapa, Claude arma **un solo lote** con los nombres exactos de los secretos a cargar en GitHub `staging` (nunca por chat).
+Mercado Pago, ARCA (descartado), Google Cloud, OpenAI, fal/Higgsfield, ElevenLabs y Meta Business con cuenta publicitaria. No se vuelven a pedir: al llegar a cada etapa, Claude arma **un solo lote** con los nombres exactos de los secretos a cargar en GitHub `staging` (nunca por chat).
 
 ## 🟡 Bloquean Etapas 6–7 (tienda, pagos, entrega, facturación)
 
-- [ ] **12. Resend** ([resend.com](https://resend.com)) — cuenta y dominio de envío verificado (SPF/DKIM/DMARC).
-- [ ] **13. Mercado Pago** — ✅ cuenta existente (Dueño, 2026-12-09); falta cargar credenciales en la Etapa 7 (lote único con nombres exactos). ([panel de desarrolladores](https://www.mercadopago.com.ar/developers/panel)) — cuenta vendedor verificada; aplicación en "Tus integraciones"; credenciales de **prueba** y de **producción**; Webhooks configurados (URL te la paso en Etapa 7) y secreto de firma; decidir plazo de liberación / costo.
+- [x] **12. Resend** — ✅ `mail.dumoshop.com` **verificado** (DKIM + 2 CNAME de envío; `_dmarc` ya existía con `p=none`). `RESEND_API_KEY` en `staging` (Dueño, 2026-12-09).
+- [x] **13. Mercado Pago** — ✅ **hecho 2026-12-09**: producción activada, app «autonoma» (Checkout Pro), `MP_ACCESS_TOKEN`/`MP_PUBLIC_KEY`/`MP_WEBHOOK_SECRET` en `staging` y `MP_ACCESS_TOKEN`/`MP_PUBLIC_KEY` en `production`; webhook de prueba en `https://autonoma-storefront.vercel.app/api/webhooks/mercadopago` (evento `payment`); liberación a 10 días, comisión 4,39 % + IVA. (Texto original:) cuenta existente (Dueño, 2026-12-09); falta cargar credenciales en la Etapa 7 (lote único con nombres exactos). ([panel de desarrolladores](https://www.mercadopago.com.ar/developers/panel)) — cuenta vendedor verificada; aplicación en "Tus integraciones"; credenciales de **prueba** y de **producción**; Webhooks configurados (URL te la paso en Etapa 7) y secreto de firma; decidir plazo de liberación / costo.
 - [x] **14. ARCA** — ❌ **descartado por el Dueño (2026-12-09): el sistema no usa ARCA.** La facturación electrónica no se automatiza; si corresponde facturar (monotributo), la hace el Dueño por fuera del sistema. La Etapa 7 sale sin integración ARCA (ver ADR cuando se llegue).
 - [ ] **15. Abogado** — revisar términos, privacidad (Ley 25.326 e inscripción de base de datos), política de reembolsos y botón de arrepentimiento (borradores en `docs/legal/`).
-- [ ] **16. Datos del vendedor** para legales: razón social/nombre y CUIT a mostrar.
+- [ ] **16. Datos del vendedor** para legales: nombre y CUIT ✅ informados por el Dueño (2026-12-09; no se copian acá, se cargan como configuración en la Etapa 6). Faltan: **domicilio a mostrar** y **email de contacto público** (puede ser `hola@dumoshop.com` si lo creás; avisá cuál).
 
 ## 🟡 Bloquean Etapa 8 (creatividades)
 
 - [ ] **17. Google Cloud** — ✅ cuenta existente (Dueño, 2026-12-09) ([console.cloud.google.com](https://console.cloud.google.com)) — proyecto con Gemini API (Veo/Imagen) y facturación; solicitar acceso a Google Trends API alpha.
-- [ ] **18. OpenAI** — ✅ cuenta existente (Dueño, 2026-12-09) ([platform.openai.com](https://platform.openai.com)) — API key (imágenes).
-- [ ] **19. fal.ai y/o Higgsfield API** — ✅ cuenta existente (Dueño, 2026-12-09) — clave y saldo.
-- [ ] **20. ElevenLabs** — ✅ cuenta existente (Dueño, 2026-12-09) ([elevenlabs.io](https://elevenlabs.io)) — plan con API.
+- [ ] **18. OpenAI** — `OPENAI_API_KEY` en `staging` ✅; **saldo USD 0, sin medio de pago** (decisión de costo abajo). Cuenta existente (Dueño, 2026-12-09) ([platform.openai.com](https://platform.openai.com)) — API key (imágenes).
+- [ ] **19. fal.ai y/o Higgsfield API** — `FAL_KEY`, `HIGGSFIELD_KEY_ID`/`HIGGSFIELD_KEY_SECRET` en `staging` ✅; **saldo USD 0** en ambos (decisión de costo abajo).
+- [ ] **20. ElevenLabs** — `ELEVENLABS_API_KEY` en `staging` ✅; plan **Free** (10.000 créditos, API sí, **sin licencia comercial**: no sirve para anuncios hasta pasar a Starter). Cuenta existente (Dueño, 2026-12-09) ([elevenlabs.io](https://elevenlabs.io)) — plan con API.
 
 ## 🟡 Bloquean Etapa 9 (Meta Ads)
 
-- [ ] **21. Meta** — ✅ Business Manager y cuenta publicitaria existentes (Dueño, 2026-12-09); falta system user/token en la Etapa 9 ([business.facebook.com](https://business.facebook.com), [developers.facebook.com](https://developers.facebook.com)) — Business Manager (verificación del negocio); cuenta publicitaria en **ARS** con medio de pago y **límite de gasto de la cuenta**; app Business con Marketing API; **system user** con token y activos asignados; 2FA.
+- [ ] **21. Meta** — ✅ **casi todo hecho (Dueño, 2026-12-09)**: app «autonoma» (Marketing API, porfolio dumo.ar), system user «autonoma-staging» con la cuenta publicitaria `act_1086802057735807` «Dumo shop» (**USD**, con medio de pago) y la app; token sin vencimiento (`ads_management`, `ads_read`, `business_management`, `pages_manage_ads`, `pages_read_engagement`, `pages_show_list`) y `META_*` en `staging`. Sin límite de gasto de cuenta: el tope de **USD 20/día** se aplica como presupuesto diario de campaña (lo hace cumplir el Gobernador en código). **Falta: verificación del negocio** (razón social, dirección, teléfono y documentos), sin apuro hasta la Etapa 9. (Texto original:) ([business.facebook.com](https://business.facebook.com), [developers.facebook.com](https://developers.facebook.com)) — Business Manager (verificación del negocio); cuenta publicitaria en **ARS** con medio de pago y **límite de gasto de la cuenta**; app Business con Marketing API; **system user** con token y activos asignados; 2FA.
 - [ ] **22. Por cada marca** (el sistema te genera la tarea con todo listo para descargar): Página de Facebook, píxel/dataset, Instagram profesional (opcional).
 - [ ] **23. Límites financieros iniciales** (en el panel): tope mensual, tope diario, tope por producto, umbral de aprobación. Hasta entonces todo queda en 0 = sin gasto.
 
 ## ⚪ Opcionales / posteriores
 
-- [ ] **24. Telegram bot** para alertas críticas (token + chat id).
-- [ ] **25. Uptime monitor** (Better Stack o UptimeRobot).
-- [ ] **26. SerpApi** (fallback de tendencias), proveedor de inteligencia publicitaria con datos licenciados, app de Mercado Libre.
-- [ ] **27. 2FA** activado en todas las cuentas anteriores.
+- [x] **24. Telegram bot** — ❌ descartado por el Dueño (2026-12-09). Las alertas críticas van por email (Resend) al `OWNER_EMAIL`.
+- [x] **25. Uptime monitor** — ✅ UptimeRobot cada 5 min sobre `/api/health` del storefront y del panel, aviso por email (2026-12-09). El heartbeat del worker es pago: se reemplaza por el chequeo de heartbeat que ya corre en cada deploy y una alerta interna si el cron no late.
+- [ ] **26. Investigación** — `SERPAPI_KEY` ✅ en `staging`. Mercado Libre: no deja crear apps sin permiso de OpenPlatform (queda sin API; el investigador usa la búsqueda pública). Google Trends API alpha: formulario sin completar (opcional: <https://developers.google.com/search/apis/trends>).
+- [ ] **27. 2FA** activado en todas las cuentas anteriores — no revisado; **prioridad: Shopify** (hoy sin 2FA y es la cuenta del dominio).

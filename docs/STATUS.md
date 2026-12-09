@@ -78,7 +78,7 @@ Etapa 1 **cerrada** con tag `stage-1-done` (local: la sesión no puede pushear t
 
 ## Etapa 5 — en curso — 2026-12-09
 
-Diseño y desvíos en **ADR-0011** (regla 13.1 en código, kit sin navegador, subdominios de `dumora.store` con DNS a mano, ARCA descartado).
+Diseño y desvíos en **ADR-0011** (regla 13.1 en código, kit sin navegador, subdominios de `dumoshop.com` con DNS a mano, ARCA descartado).
 
 ### Hecho (verificado local)
 
@@ -115,7 +115,7 @@ Diseño y desvíos en **ADR-0011** (regla 13.1 en código, kit sin navegador, su
     - los IDs se guardan en `brands`;
     - la tarea pasa a `done` y queda en `audit_log`;
     - con Página y píxel cargados, la marca pasa a `active`.
-- **Deploy**: `SUPABASE_SECRET_KEY` y `HOUSE_DOMAIN` (`vars.HOUSE_DOMAIN`, si no está vale `dumora.store`) van a Railway (ops-api) y a Vercel (panel).
+- **Deploy**: `SUPABASE_SECRET_KEY` y `HOUSE_DOMAIN` (`vars.HOUSE_DOMAIN`, si no está vale `dumoshop.com`) van a Railway (ops-api) y a Vercel (panel).
 
 ### Pruebas
 

@@ -1,4 +1,4 @@
-# ADR-0011 — Marcas (Etapa 5): regla 13.1 en código, kit generado sin navegador y subdominios de `dumora.store`
+# ADR-0011 — Marcas (Etapa 5): regla 13.1 en código, kit generado sin navegador y subdominios de `dumoshop.com`
 
 - **Estado**: aceptado — 2026-12-09
 - **Contexto**: Etapa 5 de §23. Para cada producto aprobado hay que decidir si se reutiliza una marca o se crea una (§13.1). Una marca nueva lleva identidad completa (§13.2), un kit descargable desde el panel y tareas del Dueño con campos para `page_id`/`pixel_id`. Criterios: 1 marca creada con su kit, tareas verificables y la regla aplicada y registrada en `decisions`.
@@ -41,9 +41,9 @@
    - Todo va en un ZIP de 14 archivos en el bucket **privado** `brands` (`b/<id>/v1/<slug>-kit.zip`), registrado en `assets`. El panel lo descarga con una URL firmada de 600 s.
    - No se usan modelos de imagen: §13.2 los deja como opcionales.
 4. **Dominio: el de la tienda Shopify, sin comprar otro (pedido del Dueño, 2026-12-09).**
-   - Las marcas arrancan en `<slug>.dumora.store`: §13.2 ya lo permite («subdominio de un dominio de la casa»). Por eso `subdomain = slug`.
-   - `HOUSE_DOMAIN` viene de la variable `vars.HOUSE_DOMAIN` de GitHub; si no está, vale `dumora.store`.
-   - Los registros DNS los carga el Dueño a mano, donde hoy administra `dumora.store`, sin tocar los registros existentes de Shopify. No se usa Cloudflare.
+   - Las marcas arrancan en `<slug>.dumoshop.com`: §13.2 ya lo permite («subdominio de un dominio de la casa»). Por eso `subdomain = slug`.
+   - `HOUSE_DOMAIN` viene de la variable `vars.HOUSE_DOMAIN` de GitHub; si no está, vale `dumoshop.com`.
+   - Los registros DNS los carga el Dueño a mano, donde hoy administra `dumoshop.com`, sin tocar los registros existentes de Shopify. No se usa Cloudflare.
    - La tarea de DNS de cada marca se abre en la Etapa 6, cuando Vercel indique el registro exacto (§14.1).
    - El dominio propio de una marca queda para cuando valide un producto (§13.2).
 5. **Tareas del Dueño con campos.**

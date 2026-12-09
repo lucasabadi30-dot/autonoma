@@ -32,7 +32,7 @@ run('/marcas (real Postgres)', () => {
     db = await createTestDatabase();
     process.env.DATABASE_URL = db.url;
     process.env.DASHBOARD_PASSWORD = PW;
-    process.env.HOUSE_DOMAIN = 'dumora.store';
+    process.env.HOUSE_DOMAIN = 'dumoshop.com';
     await db.sql`
       insert into brands (id, slug, name, status, subdomain, identity, legal_entity)
       values (${brandId}, 'cuentas-claras', 'Cuentas Claras', 'pending_owner_assets', 'cuentas-claras',
@@ -53,7 +53,7 @@ run('/marcas (real Postgres)', () => {
     );
     const body = await res.text();
     expect(res.status).toBe(200);
-    expect(body).toContain('cuentas-claras.dumora.store');
+    expect(body).toContain('cuentas-claras.dumoshop.com');
     expect(body).toContain('name="meta_page_id"');
   });
 
