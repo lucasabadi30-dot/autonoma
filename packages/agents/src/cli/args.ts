@@ -1,8 +1,17 @@
 import { parseArgs } from 'node:util';
 import { AutonomaEnv } from '../names.js';
 
-export function cliArgs(extra: Record<string, { type: 'string' | 'boolean' }> = {}) {
+/** pnpm 10 forwards the `--` separator to the script: drop it before parsing. */
+export function scriptArgv(argv: string[] = process.argv.slice(2)): string[] {
+  return argv[0] === '--' ? argv.slice(1) : argv;
+}
+
+export function cliArgs(
+  extra: Record<string, { type: 'string' | 'boolean' }> = {},
+  argv: string[] = scriptArgv(),
+) {
   const { values } = parseArgs({
+    args: argv,
     options: { env: { type: 'string' }, 'ops-url': { type: 'string' }, ...extra },
     allowPositionals: false,
   });
