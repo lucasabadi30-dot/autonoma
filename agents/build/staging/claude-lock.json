@@ -25,9 +25,9 @@
     "./deployments/smoke-daily.md": {
       "kind": "deployment",
       "id": "depl_01YW4hXWChUbWJHX914cMYez",
-      "hash": "a8af567c4d2ff4da99515dc07cb8c667",
-      "remote_hash": "a8af567c4d2ff4da99515dc07cb8c667",
-      "stamp": "2026-12-09T13:21:32.040291Z"
+      "hash": "85cf3232bad6358468288e0d90374460",
+      "remote_hash": "85cf3232bad6358468288e0d90374460",
+      "stamp": "2026-12-09T13:36:04.711954Z"
     },
     "./environments/cloud-default.yaml": {
       "kind": "environment",
