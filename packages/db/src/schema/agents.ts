@@ -1,5 +1,9 @@
+import { sql } from 'drizzle-orm';
 import {
   bigint,
+  check,
+  index,
+  uniqueIndex,
   boolean,
   integer,
   jsonb,
@@ -14,28 +18,47 @@ import { idPk, timestamps, tstz } from './_common.js';
 import { products } from './catalog.js';
 
 // §6.7 Agentes, decisiones, experimentos, aprendizaje
-export const agentRuns = pgTable('agent_runs', {
-  id: idPk(),
-  agent: text('agent').notNull(),
-  runtime: text('runtime').notNull(),
-  sessionId: text('session_id'),
-  deploymentId: text('deployment_id'),
-  trigger: text('trigger').notNull(),
-  input: jsonb('input').notNull(),
-  output: jsonb('output'),
-  outputValid: boolean('output_valid'),
-  status: text('status').notNull(),
-  inputTokens: bigint('input_tokens', { mode: 'bigint' }),
-  outputTokens: bigint('output_tokens', { mode: 'bigint' }),
-  cacheReadTokens: bigint('cache_read_tokens', { mode: 'bigint' }),
-  webSearches: integer('web_searches'),
-  costUsdMicros: bigint('cost_usd_micros', { mode: 'bigint' }),
-  runtimeMs: bigint('runtime_ms', { mode: 'bigint' }),
-  error: text('error'),
-  startedAt: tstz('started_at'),
-  finishedAt: tstz('finished_at'),
-  ...timestamps,
-});
+export const agentRuns = pgTable(
+  'agent_runs',
+  {
+    id: idPk(),
+    agent: text('agent').notNull(),
+    runtime: text('runtime').notNull(),
+    sessionId: text('session_id'),
+    deploymentId: text('deployment_id'),
+    trigger: text('trigger').notNull(),
+    input: jsonb('input').notNull(),
+    output: jsonb('output'),
+    outputValid: boolean('output_valid'),
+    status: text('status').notNull(),
+    inputTokens: bigint('input_tokens', { mode: 'bigint' }),
+    outputTokens: bigint('output_tokens', { mode: 'bigint' }),
+    cacheReadTokens: bigint('cache_read_tokens', { mode: 'bigint' }),
+    webSearches: integer('web_searches'),
+    costUsdMicros: bigint('cost_usd_micros', { mode: 'bigint' }),
+    runtimeMs: bigint('runtime_ms', { mode: 'bigint' }),
+    error: text('error'),
+    // ADR-0002 D5: when the single corrective nudge for a missing submit was sent.
+    nudgedAt: tstz('nudged_at'),
+    startedAt: tstz('started_at'),
+    finishedAt: tstz('finished_at'),
+    ...timestamps,
+  },
+  (t) => [
+    uniqueIndex('agent_runs_session_id_key')
+      .on(t.sessionId)
+      .where(sql`${t.sessionId} is not null`),
+    index('agent_runs_agent_created_idx').on(t.agent, t.createdAt),
+    index('agent_runs_running_idx')
+      .on(t.status)
+      .where(sql`${t.status} = 'running'`),
+    check('agent_runs_runtime_chk', sql`${t.runtime} in ('managed','sdk')`),
+    check(
+      'agent_runs_status_chk',
+      sql`${t.status} in ('running','succeeded','failed','budget_reached','requires_action')`,
+    ),
+  ],
+);
 
 export const decisions = pgTable('decisions', {
   id: idPk(),
