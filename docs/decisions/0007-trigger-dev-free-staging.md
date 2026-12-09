@@ -20,3 +20,9 @@
 
 - `TRIGGER_SECRET_KEY` de la ops-api de staging es la clave del entorno *Production* de este proyecto.
 - El nombre del proyecto en el dashboard ("claude code") es cosmético; conviene renombrarlo a `autonoma-staging`.
+
+## Adenda — zona horaria de los schedules (2026-12-09)
+
+- Con la tarjeta de verificación cargada, el deploy (versión `20261209.1`) falló con `Invalid IANA timezone: 'America/Argentina/Buenos_Aires'`. Trigger.dev valida contra la lista de ICU (`Intl.supportedValuesOf('timeZone')`), donde la zona figura con su nombre canónico ICU `America/Buenos_Aires` (alias legacy de la misma zona IANA).
+- Decisión: `@autonoma/shared` exporta `SCHEDULE_TZ = 'America/Buenos_Aires'` para los crons de Trigger.dev; `DISPLAY_TZ` sigue para formatear. Un test verifica que `SCHEDULE_TZ` está en la lista ICU y que ambas dan la misma hora local.
+- Los scheduled deployments de Managed Agents usan el `timezone` de `agents.yaml` (`America/Argentina/Buenos_Aires`); si `ant apply` lo rechaza, se usa el mismo criterio.

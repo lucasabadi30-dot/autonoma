@@ -1,5 +1,5 @@
 import { logger, schedules, tasks } from '@trigger.dev/sdk';
-import { DISPLAY_TZ } from '@autonoma/shared';
+import { SCHEDULE_TZ } from '@autonoma/shared';
 import { heartbeat } from '../heartbeat.js';
 import { captureTaskFailure } from '../sentry.js';
 
@@ -10,7 +10,7 @@ tasks.onFailure(({ ctx, error }) => {
 // Every 10 minutes, off the :00 minute (§9.2).
 export const workerHeartbeat = schedules.task({
   id: 'worker-heartbeat',
-  cron: { pattern: '3-59/10 * * * *', timezone: DISPLAY_TZ },
+  cron: { pattern: '3-59/10 * * * *', timezone: SCHEDULE_TZ },
   maxDuration: 60,
   run: async () => {
     const result = await heartbeat(new Date(), process.env);

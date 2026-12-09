@@ -6,7 +6,7 @@ import {
   startManagedRun,
 } from '@autonoma/agents';
 import { runWithAgentSdk } from '@autonoma/integration-anthropic';
-import { DISPLAY_TZ } from '@autonoma/shared';
+import { SCHEDULE_TZ } from '@autonoma/shared';
 import { z } from 'zod';
 import { agentRuntime, missingAgentEnv } from '../agents/runtime.js';
 
@@ -28,7 +28,7 @@ export const agentSessionFinalize = task({
 /** Safety net for missed webhooks; off the :00 minute (§9.2). */
 export const agentRunsReconcile = schedules.task({
   id: 'agent-runs-reconcile',
-  cron: { pattern: '7-59/10 * * * *', timezone: DISPLAY_TZ },
+  cron: { pattern: '7-59/10 * * * *', timezone: SCHEDULE_TZ },
   maxDuration: 600,
   run: async () => {
     const missing = missingAgentEnv(process.env);

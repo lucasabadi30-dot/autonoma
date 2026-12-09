@@ -1,6 +1,12 @@
 /** Store in UTC; display in Buenos Aires (PROMPT_MAESTRO §4). */
 export const DISPLAY_TZ = 'America/Argentina/Buenos_Aires';
 
+/**
+ * Same zone under its ICU canonical name. Schedulers that validate against
+ * `Intl.supportedValuesOf('timeZone')` (Trigger.dev) reject the IANA name above.
+ */
+export const SCHEDULE_TZ = 'America/Buenos_Aires';
+
 export function formatInBuenosAires(d: Date, opts: Intl.DateTimeFormatOptions = {}): string {
   return new Intl.DateTimeFormat('es-AR', {
     timeZone: DISPLAY_TZ,
