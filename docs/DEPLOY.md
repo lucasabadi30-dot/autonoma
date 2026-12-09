@@ -5,7 +5,8 @@ Todo lo de esta guía lo configura el Dueño en cada plataforma (OWNER_TODO #4�
 ## Supabase (base de datos)
 
 1. Proyectos `autonoma-staging` y `autonoma-prod`.
-2. En GitHub → Settings → Environments, crear `staging` (y luego `production`, con aprobación requerida) y cargar el secreto `DATABASE_URL` con la **conexión directa** (no el pooler) del proyecto.
+2. En GitHub → Settings → Environments, crear `staging` (y luego `production`, con aprobación requerida) y cargar el secreto `DATABASE_URL` con la cadena **Shared pooler, session mode** (Supabase → botón **Connect** → host `aws-…pooler.supabase.com`, puerto **5432**, usuario `postgres.<project-ref>`).
+   - Por qué (doc oficial de Supabase, verificada 2026-12-09): la conexión directa `db.<ref>.supabase.co` es **sólo IPv6** en Free y Pro (salvo el add-on IPv4) y los runners de GitHub Actions salen por IPv4 (Railway usa la misma cadena para no depender de su salida IPv6). El pooler compartido es IPv4 en todos los planes; el modo **sesión** soporta prepared statements y locks consultivos (los usa el migrador). El modo transacción (puerto 6543) **no** se usa.
 3. El workflow `deploy-staging` aplica `pnpm --filter @autonoma/db db:migrate` y `db:seed` en cada push a `main`. Las migraciones son reversibles (`db:rollback`), pero en staging/prod no se baja a cero.
 
 ## Vercel (storefront y dashboard)
@@ -26,14 +27,22 @@ Dos proyectos importados desde el repo, plan **Pro** (ADR-0003 M8):
 
 - Servicio desde el repo, **Dockerfile path** `infra/docker/ops-api.Dockerfile`, build context = raíz.
 - Healthcheck path: `/health` (responde 503 si la DB no contesta).
-- Variables: `APP_ENV=staging`, `DATABASE_URL` (pooler de Supabase), `SENTRY_DSN`, `LOG_LEVEL=info`. `PORT` la inyecta Railway.
+- Variables: `APP_ENV=staging`, `DATABASE_URL` (pooler compartido, **modo sesión**, puerto 5432), `SENTRY_DSN`, `LOG_LEVEL=info`. `PORT` la inyecta Railway.
+- Etapa 2 (agentes): `OPS_API_TOKEN_SALT` (valor aleatorio de ≥ 48 caracteres, generado con un gestor de contraseñas; no se reutiliza en producción), `ANTHROPIC_WEBHOOK_SIGNING_KEY` (el `whsec_…` del paso de webhooks), `TRIGGER_SECRET_KEY` (clave con nombre de acceso **Trigger only** del entorno staging de Trigger.dev).
+- Generar un dominio público (Settings → Networking → Generate Domain): esa URL `https://…` es la `OPS_API_URL`.
 
 ## Trigger.dev (worker)
 
 1. Proyecto en Trigger.dev (plan Hobby para staging, Pro para prod — ADR-0003 M3).
 2. En GitHub, environment `staging`: secreto `TRIGGER_ACCESS_TOKEN` (token personal o de proyecto para deploy) y variable `TRIGGER_PROJECT_REF`.
-3. En el dashboard de Trigger.dev, variables del entorno staging: `APP_ENV=staging`, `SENTRY_DSN`, `WORKER_HEARTBEAT_URL` (opcional).
+3. En el dashboard de Trigger.dev, variables del entorno staging: `APP_ENV=staging`, `SENTRY_DSN`, `WORKER_HEARTBEAT_URL` (opcional). Etapa 2: `DATABASE_URL` (pooler, modo sesión), `AUTONOMA_ENV=staging`, `ANTHROPIC_API_KEY` (del workspace `staging`), `OPS_API_URL`, `AGENT_RUNTIME=managed`.
 4. El workflow `deploy-staging` corre `trigger deploy --env staging`. La tarea `worker-heartbeat` corre cada 10 min: su éxito es el `/health` del worker.
+
+## Anthropic (agentes, Etapa 2 — ADR-0006)
+
+1. API key del workspace `staging` → Trigger.dev (`ANTHROPIC_API_KEY`). Para el primer `ant apply` / `agents:provision` / corrida `smoke`, Claude la usa desde su sesión mediante el formulario seguro de credenciales (nunca por chat).
+2. Webhook: Console → Manage → Webhooks → endpoint `https://<OPS_API_URL>/internal/anthropic/webhook`, eventos de sesión (`session.status_idled`, `session.status_terminated`, `session.budget_reached`, `session.requires_action`) y `deployment_run.failed`. El secreto `whsec_…` se muestra una vez: va a Railway como `ANTHROPIC_WEBHOOK_SIGNING_KEY`.
+3. Orden: deploy de ops-api → `agents:render` → `ant apply` → `agents:provision` → `agents:run --agent smoke`.
 
 ## Sentry
 
