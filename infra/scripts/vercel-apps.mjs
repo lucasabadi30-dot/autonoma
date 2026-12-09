@@ -89,14 +89,17 @@ async function main() {
     const env = { APP_ENV: 'staging' };
     const dsn = process.env[app.dsn];
     if (dsn) Object.assign(env, { SENTRY_DSN: dsn, NEXT_PUBLIC_SENTRY_DSN: dsn });
-    for (const [key, value] of Object.entries(env)) {
-      for (const target of ['production', 'preview']) {
-        cli(
-          ['env', 'add', key, '--environment', target, '--project', app.name, '--force', '--yes'],
-          { input: value, quiet: true },
-        );
-      }
-    }
+    // POST /v10/projects/{id}/env?upsert=true (values here are not secrets: DSNs are public keys).
+    await api(
+      'POST',
+      `/v10/projects/${project.id}/env?upsert=true`,
+      Object.entries(env).map(([key, value]) => ({
+        key,
+        value,
+        type: 'encrypted',
+        target: ['production', 'preview'],
+      })),
+    );
     log(`${app.name}: settings and ${Object.keys(env).length} env vars ok`);
 
     // Deploy from the repo root; Vercel builds inside rootDirectory.
