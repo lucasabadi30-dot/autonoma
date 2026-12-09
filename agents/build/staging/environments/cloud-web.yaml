@@ -1,0 +1,8 @@
+# yaml-language-server: $schema=https://platform.claude.com/schemas/ant/beta/environment.json
+# Generado por @autonoma/agents (pnpm agents:render). No editar: cambiar packages/config o agents/.
+name: autonoma-staging-cloud-web
+description: Sandbox con web_search/web_fetch para agentes sin herramientas de gasto.
+config:
+  type: cloud
+  networking:
+    type: unrestricted

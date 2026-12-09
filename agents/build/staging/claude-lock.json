@@ -14,6 +14,22 @@
       "remote_hash": "751ed8aa8878738799da337dd7495726",
       "stamp": "1"
     },
+    "./agents/market-researcher.md": {
+      "kind": "agent",
+      "id": "agent_01P7kDeh1jpM6hAG9NoK3a6z",
+      "version": "1",
+      "hash": "cb09c526db4f3355d2900abf5c1c9ff8",
+      "remote_hash": "10a943308f2082b68c3e40a7ef4fe56f",
+      "stamp": "1"
+    },
+    "./agents/opportunity-analyst.md": {
+      "kind": "agent",
+      "id": "agent_01CFUvdenEtWCrHwnmAo7Avz",
+      "version": "1",
+      "hash": "fdd2b36adb6ff206a93dadc9eabfe928",
+      "remote_hash": "1a10b19b94d3d336682870b6d800b462",
+      "stamp": "1"
+    },
     "./agents/smoke.md": {
       "kind": "agent",
       "id": "agent_018YctnMKfyNratGM9ir7Qto",
@@ -21,6 +37,20 @@
       "hash": "382dd9602439307157627956ffba5bba",
       "remote_hash": "b7e0dd5cb853605d9a7275f486c1e30c",
       "stamp": "1"
+    },
+    "./deployments/research-ar-daily.md": {
+      "kind": "deployment",
+      "id": "depl_01GweAa9Ro2RsNpsd3QmRmbJ",
+      "hash": "21f54a3c5302e9286158bc03048cba0a",
+      "remote_hash": "21f54a3c5302e9286158bc03048cba0a",
+      "stamp": "2026-12-09T13:58:04.861790Z"
+    },
+    "./deployments/research-us-daily.md": {
+      "kind": "deployment",
+      "id": "depl_01TouTbBfV7ZBCMQCmtthHs2",
+      "hash": "81c5a5011c29a43944a1c9b515ef04da",
+      "remote_hash": "81c5a5011c29a43944a1c9b515ef04da",
+      "stamp": "2026-12-09T13:58:05.364031Z"
     },
     "./deployments/smoke-daily.md": {
       "kind": "deployment",
@@ -36,12 +66,33 @@
       "remote_hash": "61c46372b85246444bdf22985a9fa0bc",
       "stamp": "2026-12-09T13:12:47.408534Z"
     },
+    "./environments/cloud-web.yaml": {
+      "kind": "environment",
+      "id": "env_01ABiNZyoZMwfjyfPB8LNmdj",
+      "hash": "233e2770d611dd3945df7b633e1f7c3a",
+      "remote_hash": "bf3c0d3bad0899a0d28842572f9ab9a7",
+      "stamp": "2026-12-09T13:58:03.653875Z"
+    },
     "./vaults/ops-ceo.yaml": {
       "kind": "vault",
       "id": "vlt_011ChrD9iNme1ffGRPEhAaQv",
       "hash": "e99796fcb47c915e0261bb3d254fb66d",
       "remote_hash": "e99796fcb47c915e0261bb3d254fb66d",
       "stamp": "2026-12-09T13:12:47.544089Z"
+    },
+    "./vaults/ops-market-researcher.yaml": {
+      "kind": "vault",
+      "id": "vlt_011ChrGbwgnjyqki3qCb4hbs",
+      "hash": "cc78c53cdabe7dfa96f0411cceed31a8",
+      "remote_hash": "cc78c53cdabe7dfa96f0411cceed31a8",
+      "stamp": "2026-12-09T13:58:03.835393Z"
+    },
+    "./vaults/ops-opportunity-analyst.yaml": {
+      "kind": "vault",
+      "id": "vlt_011ChrGbxKVtpSGBwNhwKc42",
+      "hash": "da36d373de0a8a692b0bcdc5504551f2",
+      "remote_hash": "da36d373de0a8a692b0bcdc5504551f2",
+      "stamp": "2026-12-09T13:58:03.983889Z"
     },
     "./vaults/ops-smoke.yaml": {
       "kind": "vault",
