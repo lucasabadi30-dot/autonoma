@@ -14,6 +14,10 @@ on:
         description: Deploy the worker even if its code did not change
         type: boolean
         default: true
+      worker_only:
+        description: Only retry the worker (skip migrations, Railway and Vercel)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -59,18 +63,18 @@ jobs:
       - run: pnpm turbo run build --filter=@autonoma/db... --filter=@autonoma/worker^...
 
       - name: Migrate and seed staging database
-        if: env.DATABASE_URL != ''
+        if: env.DATABASE_URL != '' && !inputs.worker_only
         run: |
           pnpm --filter @autonoma/db db:migrate
           pnpm --filter @autonoma/db db:seed
 
       - name: Sentry projects and DSNs
-        if: env.SENTRY_AUTH_TOKEN != '' && env.SENTRY_ORG != ''
+        if: env.SENTRY_AUTH_TOKEN != '' && env.SENTRY_ORG != '' && !inputs.worker_only
         continue-on-error: true
         run: node infra/scripts/sentry-projects.mjs
 
       - name: Deploy ops-api to Railway
-        if: env.RAILWAY_API_TOKEN != '' && env.DATABASE_URL != ''
+        if: env.RAILWAY_API_TOKEN != '' && env.DATABASE_URL != '' && !inputs.worker_only
         run: |
           npm install --global @railway/cli@5.79.0
           node infra/scripts/railway-ops-api.mjs
@@ -130,7 +134,7 @@ jobs:
         run: node scripts/render-selftest.mjs
 
       - name: Deploy storefront and dashboard to Vercel
-        if: env.VERCEL_TOKEN != ''
+        if: env.VERCEL_TOKEN != '' && !inputs.worker_only
         run: |
           npm install --global vercel@68.9.0
           node infra/scripts/vercel-apps.mjs
