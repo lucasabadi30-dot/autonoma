@@ -44,24 +44,28 @@ Webhook de Anthropic (#11) y dominio (#10): no hacen falta para cerrar las Etapa
 
 - [ ] **11. Webhook de Managed Agents**: en Console → Manage → Webhooks, alta del endpoint `https://<ops-api>/internal/anthropic/webhook` (te paso la URL exacta en la Etapa 2) y guardar el secreto `whsec_…` en los secretos de ops-api como `ANTHROPIC_WEBHOOK_SIGNING_KEY`. Se muestra una sola vez.
 
+## 🔑 Cuentas que ya existen (2026-12-09)
+
+Mercado Pago, ARCA (en pausa por pedido del Dueño), Google Cloud, OpenAI, fal/Higgsfield, ElevenLabs y Meta Business con cuenta publicitaria. No se vuelven a pedir: al llegar a cada etapa, Claude arma **un solo lote** con los nombres exactos de los secretos a cargar en GitHub `staging` (nunca por chat).
+
 ## 🟡 Bloquean Etapas 6–7 (tienda, pagos, entrega, facturación)
 
 - [ ] **12. Resend** ([resend.com](https://resend.com)) — cuenta y dominio de envío verificado (SPF/DKIM/DMARC).
-- [ ] **13. Mercado Pago** ([panel de desarrolladores](https://www.mercadopago.com.ar/developers/panel)) — cuenta vendedor verificada; aplicación en "Tus integraciones"; credenciales de **prueba** y de **producción**; Webhooks configurados (URL te la paso en Etapa 7) y secreto de firma; decidir plazo de liberación / costo.
-- [ ] **14. ARCA** ([arca.gob.ar](https://www.arca.gob.ar)) (si corresponde por el punto 3) — punto de venta para Web Services; certificado digital WSAA de **homologación** y de **producción**. Consultá con tu contador: Concepto de facturación, IIBB, IVA y percepciones sobre la pauta de Meta.
+- [ ] **13. Mercado Pago** — ✅ cuenta existente (Dueño, 2026-12-09); falta cargar credenciales en la Etapa 7 (lote único con nombres exactos). ([panel de desarrolladores](https://www.mercadopago.com.ar/developers/panel)) — cuenta vendedor verificada; aplicación en "Tus integraciones"; credenciales de **prueba** y de **producción**; Webhooks configurados (URL te la paso en Etapa 7) y secreto de firma; decidir plazo de liberación / costo.
+- [ ] **14. ARCA** — ⏸️ cuenta existente; el Dueño pidió dejarla para después (2026-12-09). No bloquea hasta salir a producción. ([arca.gob.ar](https://www.arca.gob.ar)) (si corresponde por el punto 3) — punto de venta para Web Services; certificado digital WSAA de **homologación** y de **producción**. Consultá con tu contador: Concepto de facturación, IIBB, IVA y percepciones sobre la pauta de Meta.
 - [ ] **15. Abogado** — revisar términos, privacidad (Ley 25.326 e inscripción de base de datos), política de reembolsos y botón de arrepentimiento (borradores en `docs/legal/`).
 - [ ] **16. Datos del vendedor** para legales: razón social/nombre y CUIT a mostrar.
 
 ## 🟡 Bloquean Etapa 8 (creatividades)
 
-- [ ] **17. Google Cloud** ([console.cloud.google.com](https://console.cloud.google.com)) — proyecto con Gemini API (Veo/Imagen) y facturación; solicitar acceso a Google Trends API alpha.
-- [ ] **18. OpenAI** ([platform.openai.com](https://platform.openai.com)) — API key (imágenes).
-- [ ] **19. fal.ai y/o Higgsfield API** — clave y saldo.
-- [ ] **20. ElevenLabs** ([elevenlabs.io](https://elevenlabs.io)) — plan con API.
+- [ ] **17. Google Cloud** — ✅ cuenta existente (Dueño, 2026-12-09) ([console.cloud.google.com](https://console.cloud.google.com)) — proyecto con Gemini API (Veo/Imagen) y facturación; solicitar acceso a Google Trends API alpha.
+- [ ] **18. OpenAI** — ✅ cuenta existente (Dueño, 2026-12-09) ([platform.openai.com](https://platform.openai.com)) — API key (imágenes).
+- [ ] **19. fal.ai y/o Higgsfield API** — ✅ cuenta existente (Dueño, 2026-12-09) — clave y saldo.
+- [ ] **20. ElevenLabs** — ✅ cuenta existente (Dueño, 2026-12-09) ([elevenlabs.io](https://elevenlabs.io)) — plan con API.
 
 ## 🟡 Bloquean Etapa 9 (Meta Ads)
 
-- [ ] **21. Meta** ([business.facebook.com](https://business.facebook.com), [developers.facebook.com](https://developers.facebook.com)) — Business Manager (verificación del negocio); cuenta publicitaria en **ARS** con medio de pago y **límite de gasto de la cuenta**; app Business con Marketing API; **system user** con token y activos asignados; 2FA.
+- [ ] **21. Meta** — ✅ Business Manager y cuenta publicitaria existentes (Dueño, 2026-12-09); falta system user/token en la Etapa 9 ([business.facebook.com](https://business.facebook.com), [developers.facebook.com](https://developers.facebook.com)) — Business Manager (verificación del negocio); cuenta publicitaria en **ARS** con medio de pago y **límite de gasto de la cuenta**; app Business con Marketing API; **system user** con token y activos asignados; 2FA.
 - [ ] **22. Por cada marca** (el sistema te genera la tarea con todo listo para descargar): Página de Facebook, píxel/dataset, Instagram profesional (opcional).
 - [ ] **23. Límites financieros iniciales** (en el panel): tope mensual, tope diario, tope por producto, umbral de aprobación. Hasta entonces todo queda en 0 = sin gasto.
 
