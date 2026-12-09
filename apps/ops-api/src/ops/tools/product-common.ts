@@ -39,3 +39,11 @@ export async function sourceExcerpts(
     select excerpt from sources where id = any(${sourceIds as string[]}) and excerpt is not null`;
   return rows.map((r) => r.excerpt!);
 }
+
+/** The product's sources that passed verification (or exist but block bots); only these may be cited. */
+export async function citableSourceIds(ctx: ToolContext, p: ProductRow): Promise<Set<string>> {
+  if (!p.source_ids.length) return new Set();
+  const rows = await ctx.sql<{ id: string }[]>`
+    select id from sources where id = any(${p.source_ids}) and verify_status in ('verified','blocked')`;
+  return new Set(rows.map((r) => r.id));
+}

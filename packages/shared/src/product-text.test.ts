@@ -29,5 +29,9 @@ describe('product text rules', () => {
     expect(
       ngramOverlap('texto completamente distinto sin nada en común con eso', [ref]).ratio,
     ).toBe(0);
+    const pad = Array.from({ length: 200 }, (_, i) => `w${i}`).join(' ');
+    const o = ngramOverlap(`${pad} ${ref} ${pad.replaceAll('w', 'z')}`, [ref]);
+    expect(o.longestRun).toBe(9);
+    expect(o.ratio).toBeLessThan(0.02);
   });
 });

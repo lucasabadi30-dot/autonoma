@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { countCheckMarkers } from '@autonoma/shared';
 import { defineTool, ToolInputError } from '../types.js';
-import { assertEditable, loadProduct, ProductId } from './product-common.js';
+import { assertEditable, citableSourceIds, loadProduct, ProductId } from './product-common.js';
 import { loadSection, SectionKey, validateSectionText } from './product-write-section.js';
 import { normalizeUrl, SourceInput, upsertSources } from './source-store.js';
 
@@ -62,7 +62,7 @@ export const productFactReport = defineTool({
         page_title: x.page_title,
       }));
 
-    const allowed = new Set([...p.source_ids, ...newVerified]);
+    const allowed = new Set([...(await citableSourceIds(ctx, p)), ...newVerified]);
     for (const c of input.claims) {
       if (c.verdict !== 'removed' && c.source_ids.length === 0)
         throw new ToolInputError(

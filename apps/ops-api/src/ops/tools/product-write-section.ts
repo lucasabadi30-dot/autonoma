@@ -4,12 +4,14 @@ import {
   countCheckMarkers,
   countWords,
   longQuotes,
+  MAX_COPIED_RUN_WORDS,
   MAX_QUOTE_WORDS,
   ngramOverlap,
 } from '@autonoma/shared';
 import { defineTool, ToolInputError, type ToolContext } from '../types.js';
 import {
   assertEditable,
+  citableSourceIds,
   loadProduct,
   ProductId,
   sourceExcerpts,
@@ -57,7 +59,7 @@ export async function validateSectionText(
     throw new ToolInputError(`section has ${words} words; expected ${lo}–${hi} (target ${target})`);
   if (/<\/?[a-z][^>]*>/i.test(markdown))
     throw new ToolInputError('use Markdown only: HTML tags are not allowed');
-  const allowed = new Set([...p.source_ids, ...extraAllowed]);
+  const allowed = new Set([...(await citableSourceIds(ctx, p)), ...extraAllowed]);
   const cited = citedSourceIds(markdown);
   const unknown = cited.filter((id) => !allowed.has(id));
   if (unknown.length)
@@ -70,6 +72,10 @@ export async function validateSectionText(
       `quotes longer than ${MAX_QUOTE_WORDS} words are not allowed; paraphrase: "${quotes[0]}…"`,
     );
   const overlap = ngramOverlap(markdown, await sourceExcerpts(ctx, [...allowed]));
+  if (overlap.longestRun >= MAX_COPIED_RUN_WORDS)
+    throw new ToolInputError(
+      `repeats source excerpts word for word (${overlap.longestRun} words in a row, e.g. "${overlap.examples[0]}"); quote it in “…” (max ${MAX_QUOTE_WORDS} words) or rewrite in your own words`,
+    );
   if (overlap.ratio >= ctx.services.product.qa.max_similarity_ratio)
     throw new ToolInputError(
       `${(overlap.ratio * 100).toFixed(1)}% of the text repeats source excerpts word for word (e.g. "${overlap.examples[0]}"); rewrite in your own words`,

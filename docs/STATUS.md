@@ -100,8 +100,9 @@ Corridas manuales de validación (`agents-staging` modo `deployment`, que dispar
 | `us-20261209-trend-scan-5affac` (Actions `48318106830`) | market-researcher / US | `sesn_01Ck8XgLTrqMaSc51s62W2ZP` | 13 | 19 | 0 | 0,30 |
 | `ar-20261209-niche-deep-dive-5bfe65` (Actions `48324203542`) | market-researcher / AR | `sesn_01CzTLCpjiAuJRBEAwVXPSPD` | 10 | 15 | 0 | 0,33 |
 
+- **Analista disparado solo por el worker** (`research-follow-ups`, trigger `event:research_run_finished`): corrida `01a25b40-4cce`, sesión `sesn_01WQJt5yiyNvLuL1DbmkEKG5`, USD 0,65, salida válida. 4 oportunidades con las 9 dimensiones: `presupuesto-familiar-inflacion-planilla-ebook` 55,0 · `planner-tdah-adultos-organizacion-imprimible` 53,5 · `notion-plantillas-espanol-organizacion` 48,5 · `cv-ats-argentina-plantillas-guia` 47,0 (ninguna ≥ 65: no se aprueba sola). `linkResearchRuns` copió los costos a `research_runs`.
 - La corrida AR usó `research_marketplace_ar` 4 veces (Mercado Libre público) y `research_get_trends` (no disponible, como se esperaba).
-- Costo por día de investigación medido: **USD 0,63** (tope de sesión: USD 2 cada una).
+- Costo del ciclo diario medido: **USD 1,28** (US 0,30 + AR 0,33 + analista 0,65; topes de sesión USD 2 / 2 / 1,5).
 - `deploy-staging` detectaba cambios del worker sólo contra `HEAD^`: un commit que sólo tocaba workflows dejó el worker viejo. Ahora compara contra el último deploy exitoso (`43d61d0`); worker redesplegado a mano (corrida `48318650481`).
 
 ### Criterios (§23 Etapa 3)

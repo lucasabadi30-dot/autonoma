@@ -7,7 +7,7 @@ import {
 } from '@autonoma/product-spec';
 import { newId } from '@autonoma/shared';
 import { defineTool, ToolInputError } from '../types.js';
-import { assertEditable, loadProduct, ProductId } from './product-common.js';
+import { assertEditable, citableSourceIds, loadProduct, ProductId } from './product-common.js';
 
 /**
  * product-architect saves the package (§12.2 step 1): components, the ebook outline with
@@ -27,7 +27,7 @@ export const productSetOutline = defineTool({
     assertEditable(p);
     const o = input.outline;
 
-    const allowed = new Set(p.source_ids);
+    const allowed = await citableSourceIds(ctx, p);
     const badSources = new Set<string>();
     for (const c of o.components)
       if ('chapters' in c)
