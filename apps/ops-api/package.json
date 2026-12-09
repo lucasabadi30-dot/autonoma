@@ -12,6 +12,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@autonoma/config": "workspace:*",
     "@autonoma/db": "workspace:*",
     "@autonoma/shared": "workspace:*",
     "@hono/node-server": "^2.1.11",

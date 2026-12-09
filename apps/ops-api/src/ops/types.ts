@@ -55,6 +55,15 @@ export interface ToolOutcomeErr {
 
 export type ToolOutcome<T = unknown> = ToolOutcomeOk<T> | ToolOutcomeErr;
 
+/**
+ * Thrown by a handler when the input is well-formed but refers to things that do not exist or
+ * do not belong to the caller. The dispatcher answers 400 `invalid_input` with the message
+ * (written for the agent, no internals) and audits it as such, so it never counts as `ok`.
+ */
+export class ToolInputError extends Error {
+  override name = 'ToolInputError';
+}
+
 export function defineTool<S extends z.ZodType, T>(def: ToolDef<S, T>): ToolDef<S, T> {
   return def;
 }

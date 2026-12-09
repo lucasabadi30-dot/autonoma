@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { newId } from '@autonoma/shared';
-import type { ToolContext, ToolDef, ToolOutcome } from './types.js';
+import { ToolInputError, type ToolContext, type ToolDef, type ToolOutcome } from './types.js';
 
 const IdempotencyKey = z.string().min(8).max(200);
 
@@ -169,6 +169,18 @@ export async function dispatch(
     });
     return outcome;
   } catch (e) {
+    if (e instanceof ToolInputError) {
+      await finish(ctx, auditId, {
+        actor,
+        action: name,
+        input: rest,
+        status: 'invalid_input',
+        error: e.message,
+        started,
+        idempotencyKey,
+      });
+      return err(name, 'invalid_input', 400, e.message);
+    }
     const message = e instanceof Error ? e.message : String(e);
     ctx.log.error({ err: e, tool: name, correlationId: ctx.correlationId }, 'tool failed');
     await finish(ctx, auditId, {

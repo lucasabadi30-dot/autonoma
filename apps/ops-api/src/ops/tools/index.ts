@@ -1,5 +1,6 @@
 import type { ToolDef } from '../types.js';
 import { alertRaise } from './alert-raise.js';
+import { ceoSubmitResult } from './ceo-submit-result.js';
 import { decisionLog } from './decision-log.js';
 import { echoSubmitResult } from './echo-submit-result.js';
 import { humanTaskCreate } from './human-task-create.js';
@@ -11,6 +12,7 @@ export const ALL_TOOLS: readonly ToolDef[] = [
   alertRaise,
   humanTaskCreate,
   echoSubmitResult,
+  ceoSubmitResult,
 ] as unknown as readonly ToolDef[];
 
 export function toolMap(tools: readonly ToolDef[] = ALL_TOOLS): ReadonlyMap<string, ToolDef> {

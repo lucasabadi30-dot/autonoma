@@ -5,3 +5,5 @@ dist
 .turbo
 *.tsbuildinfo
 next-env.d.ts
+agents/schemas/
+agents/build/
