@@ -93,9 +93,16 @@ Avance local según ADR-0005 (la etapa se cierra recién después de la Etapa 1)
 - `pnpm turbo run build lint typecheck test` → 92/92 tareas OK; **76 tests** (shared 11, config 9, db 8, integration-anthropic 8, agents 11, ops-api 21, worker 4, storefront 2, dashboard 2), los de DB contra Postgres 16 + pgvector real.
 - Criterios cubiertos por tests de integración: cliente MCP real llama 2 herramientas y ambas quedan auditadas; token sin scope → 403 auditado; kill switch → `denied` en externas, las internas siguen; corrida validada en `agent_runs` con tokens y costo; sesión de deployment adoptada; empujón único y luego `failed` + alerta; submit no registrado o de otro agente → inválido; mismo flujo con runtime `sdk` y token efímero revocado al terminar; webhook con firma Standard Webhooks real aceptado y firma falsa rechazada.
 
+### Staging (2026-12-09)
+
+- Workflow manual `agents-staging` (ADR-0008): resuelve la URL de ops-api y la sal desde Railway, renderiza, `ant apply` (ant 2.17.0, binario oficial), provisiona tokens y corre `smoke` (managed y sdk). El `claude-lock.json` se commitea solo a `main` (`agents/build/staging/`).
+- Plan (corrida `48309108528`): 6 recursos a crear (environment `cloud-default` con red limitada a `ops-api-production-0213bc43.up.railway.app`, 2 vaults, agentes `ceo`/`smoke`, deployment `smoke-daily`); `vault_ids` por ruta se resuelve en el apply.
+- Apply (corridas `48309330210` y `48309688901`): environment `env_01XLTQfLSn7sKzFyAXV7A12F` y vaults `vlt_011ChrD9iNme1ffGRPEhAaQv` (ceo), `vlt_011ChrD9isni4eBPuZsipY7D` (smoke) creados y en el lock. **Crear agentes falla con `400 Your credit balance is too low`**: la cuenta de Anthropic está en evaluación sin créditos (OWNER_TODO F). Los 3 recursos de la primera corrida (lock perdido) se archivaron con `agents:archive`.
+- Problemas resueltos: pnpm 10 pasa `--` a los scripts (`scriptArgv`); `ant` 2.17 exige Go 1.26 para `go install` (se usa el binario); el artifact de Actions no se puede bajar desde la sesión (el workflow commitea el lock).
+
 ### Criterios (§23 Etapa 2)
 
-- [ ] Sesión `smoke` por deployment y otra manual completan en Managed Agents, llaman 2 herramientas y quedan validadas en `agent_runs` con tokens y costo — **pendiente de staging** (OWNER_TODO #4, #5, #7, #8, #11): `agents:render` → `ant apply` → `agents:provision` → `agents:run`.
+- [ ] Sesión `smoke` por deployment y otra manual completan en Managed Agents, llaman 2 herramientas y quedan validadas en `agent_runs` con tokens y costo — **bloqueado sólo por créditos de Anthropic** (OWNER_TODO F). Con créditos: `agents-staging` modo `smoke` con `sdk=true` (todo lo demás ya está en staging).
 - [x] Agente sin scope recibe 403 (test).
 - [x] Con kill switch activo, herramientas de escritura externa responden `denied` (test).
 - [ ] Con `AGENT_RUNTIME=sdk` el mismo flujo funciona — probado con runtime simulado; falta la corrida real en staging.

@@ -4,16 +4,16 @@
 
 > Claves y contraseñas: nunca por chat ni en este archivo. Cuando una cuenta esté lista, avisá "ya está X" y se cargan por formulario seguro o en los secretos de cada servicio.
 
-## 📦 Lote único para cerrar staging (Etapas 1–2) — pedido 2026-12-09
+## 📦 Lote único para cerrar staging (Etapas 1–2) — pedido 2026-12-09 (A–E hechos el mismo día)
 
 Todo va como **secreto del environment `staging`** de GitHub (<https://github.com/lucasabadi30-dot/autonoma/settings/environments>); Claude automatiza el resto desde GitHub Actions (crear servicios, variables, dominios, deploys, agentes).
 
-- [ ] A. `RAILWAY_API_TOKEN` — token de cuenta de Railway (railway.com/account/tokens).
-- [ ] B. `VERCEL_TOKEN` — token de Vercel (vercel.com/account/settings/tokens).
-- [ ] C. `ANTHROPIC_API_KEY` — key del workspace `staging` de Claude Console, con límite de gasto mensual.
-- [ ] D. `TRIGGER_SECRET_KEY` — secret key del entorno *Production* del proyecto "Claude Code" de Trigger.dev.
-- [ ] E. (Opcional) `SENTRY_AUTH_TOKEN` + variable `SENTRY_ORG`.
-- [ ] F. (Sólo el Dueño, con tarjeta) Créditos de Anthropic: USD 10 alcanzan para staging.
+- [x] A. `RAILWAY_API_TOKEN` — token de cuenta de Railway (railway.com/account/tokens).
+- [x] B. `VERCEL_TOKEN` — token de Vercel (vercel.com/account/settings/tokens).
+- [x] C. `ANTHROPIC_API_KEY` — key del workspace `staging` de Claude Console, con límite de gasto mensual.
+- [x] D. `TRIGGER_SECRET_KEY` — secret key del entorno *Production* del proyecto "Claude Code" de Trigger.dev.
+- [x] E. (Opcional) `SENTRY_AUTH_TOKEN` + variable `SENTRY_ORG`.
+- [ ] **F. (Sólo el Dueño, con tarjeta) Créditos de Anthropic: USD 10 alcanzan para staging.** ⛔ Único bloqueo de la Etapa 2: sin créditos la API rechaza crear agentes (`credit balance is too low`, 2026-12-09). Console → Billing → Buy credits.
 
 Webhook de Anthropic (#11) y dominio (#10): no hacen falta para cerrar las Etapas 1–2 (la conciliación cada 10 min cierra las corridas). Lo siguiente que requiere al Dueño es la Etapa 7 (Mercado Pago, ARCA, contador).
 
