@@ -43,6 +43,8 @@ export interface BuildProduct {
   minUsefulPages: number | null;
   components: BuildComponent[];
   sources: BuildSource[];
+  /** The product's brand (§13): its name and colors go on the PDFs. */
+  brand: { name: string; primary: string; accent: string } | null;
 }
 
 /** Everything the renderers need, read from the catalog (sections in outline order). */
@@ -57,11 +59,17 @@ export async function loadBuildProduct(sql: Db, productId: string): Promise<Buil
       risk_flags: string[];
       source_ids: string[];
       min_pages: number | null;
+      brand_name: string | null;
+      brand_primary: string | null;
+      brand_accent: string | null;
     }[]
   >`
-    select id, slug, name, version, style, risk_flags, source_ids,
-           (outline->>'min_useful_pages')::int as min_pages
-    from products where id = ${productId}`;
+    select p.id, p.slug, p.name, p.version, p.style, p.risk_flags, p.source_ids,
+           (p.outline->>'min_useful_pages')::int as min_pages,
+           b.name as brand_name, b.identity->'palette'->>'primary' as brand_primary,
+           b.identity->'palette'->>'accent' as brand_accent
+    from products p left join brands b on b.id = p.brand_id
+    where p.id = ${productId}`;
   if (!p) throw new Error(`unknown product ${productId}`);
   if (!p.style) throw new Error(`product ${productId} has no outline (style)`);
   const comps = await sql<
@@ -130,6 +138,10 @@ export async function loadBuildProduct(sql: Db, productId: string): Promise<Buil
         })),
     })),
     sources,
+    brand:
+      p.brand_name && p.brand_primary && p.brand_accent
+        ? { name: p.brand_name, primary: p.brand_primary, accent: p.brand_accent }
+        : null,
   };
 }
 

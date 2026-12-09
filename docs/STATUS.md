@@ -76,6 +76,78 @@
 
 Etapa 1 **cerrada** con tag `stage-1-done` (local: la sesión no puede pushear tags).
 
+## Etapa 5 — en curso — 2026-12-09
+
+Diseño y desvíos en **ADR-0011** (regla 13.1 en código, kit sin navegador, subdominios de `dumora.store` con DNS a mano, ARCA descartado).
+
+### Hecho (verificado local)
+
+- **`@autonoma/brand-kit`**:
+  - `BrandIdentity` (zod) con contraste WCAG AA de la paleta.
+  - `decideBrand` aplica la regla 13.1.
+  - Logo SVG: wordmark trazado como curvas con opentype.js y las fuentes OFL de @fontsource, más un isotipo geométrico de 6 formas. Versiones claro y oscuro, favicon y apple-touch.
+  - PNG rasterizados con resvg (perfil 1080 y portada 1920×1080).
+  - Guía de marca en HTML sin scripts, `identidad.json` y `LEEME.txt`.
+  - Todo va en un ZIP de 14 archivos.
+- **Migración 0009**:
+  - `brands`: `version`, `kit_asset_id`, chequeo de slug y subdominio único.
+  - `human_tasks`: `dedupe_key` única, `fields` (lo que el Dueño carga) y `values`.
+- **Herramientas Ops API**:
+  - `brand_get`: marcas activas, o una marca con sus tareas.
+  - `brand_propose`: exige evaluar cada marca activa y decide en código. Si reutiliza, asigna la marca al producto. Si crea:
+    - valida paleta, palabras prohibidas y unicidad;
+    - genera el kit y lo guarda en el bucket privado `brands` y en `assets`;
+    - crea la marca en `pending_owner_assets` con subdominio = slug;
+    - abre 3 tareas deduplicadas.
+    - En ambos casos registra en `decisions` (`brand_reused` o `brand_created`).
+  - `brand_submit_result`.
+- **Agente `brand-designer`**: prompt en `agents/definitions/brand-designer.md`, Sonnet, tope de USD 1,5 por sesión.
+- **Pipeline**:
+  - El paso `brand` corre en paralelo con índice, redacción y verificación.
+  - El render espera a la marca.
+  - El PDF usa el nombre y los colores primario y acento de la marca.
+- **Panel `/marcas`**:
+  - Muestra las marcas con su paleta, tipografías, sitio, IDs y productos.
+  - «Descargar kit» redirige a una URL firmada de 600 s.
+  - Las tareas abiertas tienen pasos y un formulario para `meta_page_id`, `meta_pixel_id` e `instagram_user_id`.
+  - Al enviar un formulario:
+    - se valida contra los campos de la tarea, con Basic auth y control de `Origin`;
+    - los IDs se guardan en `brands`;
+    - la tarea pasa a `done` y queda en `audit_log`;
+    - con Página y píxel cargados, la marca pasa a `active`.
+- **Deploy**: `SUPABASE_SECRET_KEY` y `HOUSE_DOMAIN` (`vars.HOUSE_DOMAIN`, si no está vale `dumora.store`) van a Railway (ops-api) y a Vercel (panel).
+
+### Pruebas
+
+- `@autonoma/brand-kit` (9 unit):
+  - regla 13.1 en todos sus casos;
+  - contraste;
+  - contornos sin `NaN` en las 3 fuentes;
+  - SVG válidos;
+  - PNG con las medidas correctas;
+  - ZIP con los 14 archivos;
+  - guía sin scripts ni recursos externos.
+- Integración ops-api (Postgres real, 3 tests):
+  - sin marcas, pide identidad;
+  - rechaza una paleta sin contraste y una promesa con palabras prohibidas;
+  - crea la marca: kit guardado, `assets`, 3 tareas con `meta_page_id`, `brand_created`;
+  - idempotente por producto;
+  - exige evaluar cada marca activa;
+  - reutiliza y lo registra;
+  - rechaza un nombre repetido y una entrega sin marca asignada.
+- Panel (unit + integración con Postgres real):
+  - escape de todo valor y de las instrucciones;
+  - rechazo cross-origin (403) y de formato (400);
+  - IDs guardados, tareas `done`, `audit_log` y marca `active`;
+  - reenviar una tarea hecha no cambia nada.
+- Pipeline: el paso `brand` se lanza junto al índice, y el render espera a la marca.
+
+### Criterios (§23 Etapa 5)
+
+- [ ] 1 marca creada con kit completo descargable desde el panel — implementado y probado local; pendiente en staging, con el primer producto aprobado (depende del deploy del worker, bloqueado por el límite de deploys de Trigger.dev Free).
+- [x] Tareas humanas con instrucciones verificables y campos para `page_id`/`pixel_id` — validados con regex en el panel.
+- [ ] Regla 13.1 aplicada y registrada en `decisions` — probado local; pendiente en staging.
+
 ## Etapa 4 — en curso — 2026-12-09
 
 Diseño y desvíos en **ADR-0010**.

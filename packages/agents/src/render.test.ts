@@ -26,6 +26,7 @@ describe('agent project render (ADR-0006)', () => {
   it('renders smoke and ceo with exactly their scoped Ops tools, auto-approved, and no web', () => {
     const files = render();
     expect([...files.keys()].sort()).toEqual([
+      'agents/brand-designer.md',
       'agents/ceo.md',
       'agents/compliance-reviewer.md',
       'agents/content-writer.md',
@@ -39,6 +40,7 @@ describe('agent project render (ADR-0006)', () => {
       'deployments/smoke-daily.md',
       'environments/cloud-default.yaml',
       'environments/cloud-web.yaml',
+      'vaults/ops-brand-designer.yaml',
       'vaults/ops-ceo.yaml',
       'vaults/ops-compliance-reviewer.yaml',
       'vaults/ops-content-writer.yaml',

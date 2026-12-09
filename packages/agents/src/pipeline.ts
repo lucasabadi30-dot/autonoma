@@ -32,10 +32,11 @@ export const PRODUCT_STATUS: Record<FactoryState, string> = {
   offer_set: 'ready',
 };
 
-export const PIPELINE_STEPS = ['outline', 'write', 'fact_check', 'compliance'] as const;
+export const PIPELINE_STEPS = ['brand', 'outline', 'write', 'fact_check', 'compliance'] as const;
 export type PipelineStep = (typeof PIPELINE_STEPS)[number];
 
 const STEP_AGENT: Record<PipelineStep, string> = {
+  brand: 'brand-designer',
   outline: 'product-architect',
   write: 'content-writer',
   fact_check: 'fact-checker',
@@ -84,6 +85,8 @@ export interface PipelineFacts {
   productId: string;
   state: string;
   hasOutline: boolean;
+  /** products.brand_id is set (reused or created brand, §13). */
+  hasBrand: boolean;
   sections: SectionFact[];
   runs: StepRunFact[];
   compliance: ComplianceFact | null;
@@ -164,6 +167,8 @@ function message(
 ): string {
   const pid = `product_id ${f.productId}`;
   switch (step) {
+    case 'brand':
+      return `Decidí la marca del producto aprobado (${pid}): reutilizá una marca activa o proponé una nueva según la regla 13.1, con brand_get y brand_propose.`;
     case 'outline':
       return `Diseñá el paquete del producto aprobado (${pid}): índice, componentes y bono del checkout.`;
     case 'write':
@@ -181,6 +186,9 @@ function message(
  * Decide what the pipeline needs next, from facts only (no I/O). Several launches can come back
  * at once (parallel writer or fact-checker sessions on disjoint sections).
  */
+/** States in which the brand-designer runs (until the product is rendered). */
+const BRAND_STATES = ['approved', 'outline_ready', 'content_written', 'fact_checked'];
+
 export function planPipeline(
   f: PipelineFacts,
   o: PlanOptions = DEFAULT_PLAN_OPTIONS,
@@ -254,68 +262,83 @@ export function planPipeline(
   };
   const withStatus = (st: SectionFact['status']) => f.sections.filter((s) => s.status === st);
 
-  switch (f.state) {
-    case 'approved':
-      if (f.hasOutline && f.sections.length) return [{ kind: 'transition', to: 'outline_ready' }];
-      return single('outline', 0);
-    case 'outline_ready': {
-      const pending = withStatus('pending');
-      if (!pending.length) return [{ kind: 'transition', to: 'content_written' }];
-      return batches('write', 0, pending);
-    }
-    case 'content_written': {
-      const pending = withStatus('pending');
-      if (pending.length) return batches('write', 0, pending);
-      const written = withStatus('written');
-      if (!written.length) return [{ kind: 'transition', to: 'fact_checked' }];
-      const unmarked = written.filter((s) => s.checkMarkers === 0);
-      if (unmarked.length) return [{ kind: 'autoverify', sectionKeys: unmarked.map((s) => s.key) }];
-      return batches('fact_check', 0, written);
-    }
-    case 'fact_checked': {
-      const c = f.compliance;
-      if (c?.verdict === 'block')
-        return [{ kind: 'fail', reason: 'compliance blocked the product' }];
-      if (c?.verdict === 'pass') {
-        if (f.render.passed === true) return [{ kind: 'transition', to: 'designed' }];
-        if (f.render.passed === false)
-          return [{ kind: 'fail', reason: `deterministic QA failed: ${f.render.reason ?? ''}` }];
-        if (f.render.attempts >= o.maxAttempts)
-          return [{ kind: 'fail', reason: `render failed ${f.render.attempts} times` }];
-        return [{ kind: 'render', idempotencyKey: `pl-${f.runId}-render-a${f.render.attempts}` }];
+  const byState = (): PipelineAction[] => {
+    switch (f.state) {
+      case 'approved':
+        if (f.hasOutline && f.sections.length) return [{ kind: 'transition', to: 'outline_ready' }];
+        return single('outline', 0);
+      case 'outline_ready': {
+        const pending = withStatus('pending');
+        if (!pending.length) return [{ kind: 'transition', to: 'content_written' }];
+        return batches('write', 0, pending);
       }
-      const round = c?.round ?? 0;
-      if (c?.verdict === 'fix') {
-        if (round >= o.maxComplianceRounds)
-          return [
-            { kind: 'fail', reason: `compliance still asks for fixes after ${round} rounds` },
-          ];
-        const toFix = f.sections.filter(
-          (s) => s.key in c.sectionRevisions && s.revision <= c.sectionRevisions[s.key]!,
-        );
-        if (toFix.length) return batches('write', round, toFix);
+      case 'content_written': {
+        const pending = withStatus('pending');
+        if (pending.length) return batches('write', 0, pending);
+        const written = withStatus('written');
+        if (!written.length) return [{ kind: 'transition', to: 'fact_checked' }];
+        const unmarked = written.filter((s) => s.checkMarkers === 0);
+        if (unmarked.length)
+          return [{ kind: 'autoverify', sectionKeys: unmarked.map((s) => s.key) }];
+        return batches('fact_check', 0, written);
       }
-      const pending = withStatus('pending');
-      if (pending.length) return batches('write', round, pending);
-      const written = withStatus('written');
-      const unmarked = written.filter((s) => s.checkMarkers === 0);
-      if (unmarked.length) return [{ kind: 'autoverify', sectionKeys: unmarked.map((s) => s.key) }];
-      if (written.length) return batches('fact_check', round, written);
-      return single('compliance', round + 1);
+      case 'fact_checked': {
+        const c = f.compliance;
+        if (c?.verdict === 'block')
+          return [{ kind: 'fail', reason: 'compliance blocked the product' }];
+        if (c?.verdict === 'pass') {
+          if (f.render.passed === true) return [{ kind: 'transition', to: 'designed' }];
+          if (f.render.passed === false)
+            return [{ kind: 'fail', reason: `deterministic QA failed: ${f.render.reason ?? ''}` }];
+          if (f.render.attempts >= o.maxAttempts)
+            return [{ kind: 'fail', reason: `render failed ${f.render.attempts} times` }];
+          return [{ kind: 'render', idempotencyKey: `pl-${f.runId}-render-a${f.render.attempts}` }];
+        }
+        const round = c?.round ?? 0;
+        if (c?.verdict === 'fix') {
+          if (round >= o.maxComplianceRounds)
+            return [
+              { kind: 'fail', reason: `compliance still asks for fixes after ${round} rounds` },
+            ];
+          const toFix = f.sections.filter(
+            (s) => s.key in c.sectionRevisions && s.revision <= c.sectionRevisions[s.key]!,
+          );
+          if (toFix.length) return batches('write', round, toFix);
+        }
+        const pending = withStatus('pending');
+        if (pending.length) return batches('write', round, pending);
+        const written = withStatus('written');
+        const unmarked = written.filter((s) => s.checkMarkers === 0);
+        if (unmarked.length)
+          return [{ kind: 'autoverify', sectionKeys: unmarked.map((s) => s.key) }];
+        if (written.length) return batches('fact_check', round, written);
+        return single('compliance', round + 1);
+      }
+      case 'designed':
+        if (f.rubric.passed === true) return [{ kind: 'transition', to: 'product_qa_passed' }];
+        if (f.rubric.passed === false)
+          return [{ kind: 'fail', reason: `quality rubric failed: ${f.rubric.reason ?? ''}` }];
+        if (f.rubric.attempts >= o.maxAttempts)
+          return [{ kind: 'fail', reason: `rubric failed ${f.rubric.attempts} times` }];
+        return [{ kind: 'rubric', idempotencyKey: `pl-${f.runId}-rubric-a${f.rubric.attempts}` }];
+      case 'product_qa_passed':
+        if (f.offers > 0) return [{ kind: 'transition', to: 'offer_set' }];
+        return [{ kind: 'offers' }];
+      default:
+        return [{ kind: 'idle' }];
     }
-    case 'designed':
-      if (f.rubric.passed === true) return [{ kind: 'transition', to: 'product_qa_passed' }];
-      if (f.rubric.passed === false)
-        return [{ kind: 'fail', reason: `quality rubric failed: ${f.rubric.reason ?? ''}` }];
-      if (f.rubric.attempts >= o.maxAttempts)
-        return [{ kind: 'fail', reason: `rubric failed ${f.rubric.attempts} times` }];
-      return [{ kind: 'rubric', idempotencyKey: `pl-${f.runId}-rubric-a${f.rubric.attempts}` }];
-    case 'product_qa_passed':
-      if (f.offers > 0) return [{ kind: 'transition', to: 'offer_set' }];
-      return [{ kind: 'offers' }];
-    default:
-      return [{ kind: 'idle' }];
-  }
+  };
+
+  // The brand (§13) is decided in parallel with the content; rendering waits for it because
+  // the PDFs use the brand's name and colors.
+  if (f.hasBrand || !BRAND_STATES.includes(f.state)) return byState();
+  const brand = single('brand', 0);
+  if (brand[0]?.kind === 'fail') return brand;
+  const rest = byState().filter((a) => a.kind !== 'render');
+  return [
+    ...brand.filter((a) => a.kind === 'launch'),
+    ...(rest.length ? rest : [{ kind: 'wait' as const, reason: 'waiting for the brand' }]),
+  ];
 }
 
 interface CheckJson {
@@ -339,6 +362,7 @@ export async function loadPipelineFacts(sql: Db, runId: string): Promise<Pipelin
       product_id: string;
       state: string;
       has_outline: boolean;
+      has_brand: boolean;
       compliance: {
         verdict: ComplianceFact['verdict'];
         round: number;
@@ -350,6 +374,7 @@ export async function loadPipelineFacts(sql: Db, runId: string): Promise<Pipelin
     }[]
   >`
     select r.product_id, r.state, p.outline is not null as has_outline,
+           p.brand_id is not null as has_brand,
            p.compliance_report as compliance, p.quality_report as quality,
            (select count(*)::int from offers o where o.product_id = p.id) as offers
     from pipeline_runs r join products p on p.id = r.product_id
@@ -375,6 +400,7 @@ export async function loadPipelineFacts(sql: Db, runId: string): Promise<Pipelin
     productId: run.product_id,
     state: run.state,
     hasOutline: run.has_outline,
+    hasBrand: run.has_brand,
     sections: sections.map((s) => ({
       key: s.key,
       status: s.status,

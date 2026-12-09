@@ -99,9 +99,20 @@ export const humanTasks = pgTable(
     dueAt: tstz('due_at'),
     doneAt: tstz('done_at'),
     doneNote: text('done_note'),
+    /** Stable key so the same request is not opened twice (e.g. brand:<id>:facebook_page). */
+    dedupeKey: text('dedupe_key'),
+    /** Values the owner must enter: [{ key, label, pattern, hint }] (validated on submit). */
+    fields: jsonb('fields').notNull().default([]),
+    /** What the owner entered, keyed by field key. */
+    values: jsonb('values'),
     ...timestamps,
   },
-  (t) => [check('human_tasks_status_chk', sql`${t.status} in ('open','done','dismissed')`)],
+  (t) => [
+    check('human_tasks_status_chk', sql`${t.status} in ('open','done','dismissed')`),
+    uniqueIndex('human_tasks_dedupe_key')
+      .on(t.dedupeKey)
+      .where(sql`${t.dedupeKey} is not null`),
+  ],
 );
 
 export const alerts = pgTable(

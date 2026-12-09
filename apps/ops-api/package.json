@@ -13,9 +13,11 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.18.0",
+    "@autonoma/brand-kit": "workspace:*",
     "@autonoma/config": "workspace:*",
     "@autonoma/db": "workspace:*",
     "@autonoma/integration-research": "workspace:*",
+    "@autonoma/integration-storage": "workspace:*",
     "@autonoma/product-spec": "workspace:*",
     "@autonoma/shared": "workspace:*",
     "@hono/node-server": "^2.1.11",
@@ -28,6 +30,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@modelcontextprotocol/client": "2.5.0"
+    "@modelcontextprotocol/client": "2.5.0",
+    "fflate": "0.8.4"
   }
 }

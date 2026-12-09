@@ -30,6 +30,10 @@ export const brands = pgTable(
     instagramUserId: text('instagram_user_id'),
     metaPixelId: text('meta_pixel_id'),
     legalEntity: jsonb('legal_entity').notNull(),
+    /** Identity version: bumps when the brand-designer changes the identity (kit regenerated). */
+    version: integer('version').notNull().default(1),
+    /** ZIP of the brand kit (assets row), see @autonoma/brand-kit. */
+    kitAssetId: uuid('kit_asset_id'),
     ...timestamps,
   },
   (t) => [
@@ -37,6 +41,10 @@ export const brands = pgTable(
       'brands_status_chk',
       sql`${t.status} in ('draft','pending_owner_assets','active','paused','retired')`,
     ),
+    check('brands_slug_chk', sql`${t.slug} ~ '^[a-z][a-z0-9-]{1,30}$'`),
+    uniqueIndex('brands_subdomain_key')
+      .on(t.subdomain)
+      .where(sql`${t.subdomain} is not null`),
   ],
 );
 

@@ -30,7 +30,11 @@ run('product pipeline (real Postgres)', () => {
     hooks,
     pricing: { main_price_ars: 19900, bump_price_ars: 5000 },
   });
+  const brandId = newId();
+  /** The flow tests start with the brand already chosen (the brand step has its own tests). */
   const advance = async (id: string) => {
+    await db.sql`update products set brand_id = ${brandId}
+                 where brand_id is null and id = (select product_id from pipeline_runs where id = ${id})`;
     launched = [];
     other = [];
     return advancePipeline(deps(), id);
@@ -65,6 +69,8 @@ run('product pipeline (real Postgres)', () => {
     db = await createTestDatabase();
     const niche = newId();
     await db.sql`insert into niches (id, slug, name) values (${niche}, 'finanzas', 'Finanzas personales')`;
+    await db.sql`insert into brands (id, slug, name, status, identity, legal_entity)
+                 values (${brandId}, 'marca-test', 'Marca Test', 'active', '{}', '{}')`;
     await opportunity('presupuesto-familiar', niche);
     await opportunity('ahorro-hogar', niche);
     await opportunity('huerta-balcon');

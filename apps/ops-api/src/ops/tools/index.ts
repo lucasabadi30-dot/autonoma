@@ -1,5 +1,6 @@
 import type { ToolDef } from '../types.js';
 import { alertRaise } from './alert-raise.js';
+import { brandGet, brandPropose, brandSubmitResult } from './brand-tools.js';
 import { ceoSubmitResult } from './ceo-submit-result.js';
 import { decisionLog } from './decision-log.js';
 import { echoSubmitResult } from './echo-submit-result.js';
@@ -27,6 +28,9 @@ import {
 import { productWriteSection } from './product-write-section.js';
 
 export const ALL_TOOLS: readonly ToolDef[] = [
+  brandGet,
+  brandPropose,
+  brandSubmitResult,
   memorySearch,
   decisionLog,
   alertRaise,

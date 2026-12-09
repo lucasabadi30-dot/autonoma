@@ -38,6 +38,9 @@ importers:
       '@autonoma/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@autonoma/integration-storage':
+        specifier: workspace:*
+        version: link:../../packages/integrations/storage
       '@autonoma/shared':
         specifier: workspace:*
         version: link:../../packages/shared
@@ -66,6 +69,9 @@ importers:
       '@anthropic-ai/sdk':
         specifier: 1.18.0
         version: 1.18.0(zod@4.6.7)
+      '@autonoma/brand-kit':
+        specifier: workspace:*
+        version: link:../../packages/brand-kit
       '@autonoma/config':
         specifier: workspace:*
         version: link:../../packages/config
@@ -75,6 +81,9 @@ importers:
       '@autonoma/integration-research':
         specifier: workspace:*
         version: link:../../packages/integrations/research
+      '@autonoma/integration-storage':
+        specifier: workspace:*
+        version: link:../../packages/integrations/storage
       '@autonoma/product-spec':
         specifier: workspace:*
         version: link:../../packages/product-spec
@@ -109,6 +118,9 @@ importers:
       '@modelcontextprotocol/client':
         specifier: 2.5.0
         version: 2.5.0
+      fflate:
+        specifier: 0.8.4
+        version: 0.8.4
 
   apps/storefront:
     dependencies:

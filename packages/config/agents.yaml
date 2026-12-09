@@ -106,22 +106,13 @@ agents:
     ops_tools: [memory_search, product_get_brief, product_compliance_report, alert_raise]
     submit_tool: compliance_submit_result
   brand-designer:
-    model: strategic
+    model: writer # costo (2026-12-09): Sonnet; la regla 13.1 y el kit se resuelven en código
     triggers: [{ event: pipeline }]
     web: false
-    budget_usd_per_session: 4
+    budget_usd_per_session: 1.5
+    # Las tareas del Dueño (Página, píxel, Instagram) las abre brand_propose; sin generación de imágenes por ahora.
     ops_tools:
-      [
-        memory_search,
-        brand_propose,
-        brand_get,
-        media_generate,
-        render_request,
-        render_status,
-        decision_log,
-        human_task_create,
-        alert_raise,
-      ]
+      [memory_search, product_get_brief, brand_get, brand_propose, decision_log, alert_raise]
     submit_tool: brand_submit_result
   page-builder:
     model: writer

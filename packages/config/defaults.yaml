@@ -5,6 +5,7 @@ cadence:
   max_parallel_pipelines: 2
   max_concurrent_tests: 6
   target_hours_between_launches: 48
+  max_active_brands: 4
 budgets:
   global_daily_cap_ars: 0 # 0 = no gastar (lo define el Dueño)
   global_monthly_cap_ars: 0

@@ -90,6 +90,7 @@ async function main() {
     }
 
     const env = { APP_ENV: 'staging' };
+    if (app.secrets && process.env.HOUSE_DOMAIN) env.HOUSE_DOMAIN = process.env.HOUSE_DOMAIN;
     const dsn = process.env[app.dsn];
     if (dsn) Object.assign(env, { SENTRY_DSN: dsn, NEXT_PUBLIC_SENTRY_DSN: dsn });
     // POST /v10/projects/{id}/env?upsert=true (values here are not secrets: DSNs are public keys).
@@ -113,6 +114,13 @@ async function main() {
       const secrets = [];
       if (process.env.DATABASE_URL)
         secrets.push({ key: 'DATABASE_URL', value: process.env.DATABASE_URL, type: 'sensitive' });
+      // Signed download URLs of brand kits (/marcas/kit).
+      if (process.env.SUPABASE_SECRET_KEY)
+        secrets.push({
+          key: 'SUPABASE_SECRET_KEY',
+          value: process.env.SUPABASE_SECRET_KEY,
+          type: 'sensitive',
+        });
       if (!keys.has('DASHBOARD_PASSWORD'))
         secrets.push({
           key: 'DASHBOARD_PASSWORD',

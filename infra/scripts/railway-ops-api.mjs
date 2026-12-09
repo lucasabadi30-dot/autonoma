@@ -134,6 +134,9 @@ async function main() {
     TRIGGER_SECRET_KEY: process.env.TRIGGER_SECRET_KEY,
     SENTRY_DSN: process.env.SENTRY_DSN_OPS_API,
     ANTHROPIC_WEBHOOK_SIGNING_KEY: process.env.ANTHROPIC_WEBHOOK_SIGNING_KEY,
+    // Brand kits (Supabase Storage; the URL is derived from DATABASE_URL) and the house domain.
+    SUPABASE_SECRET_KEY: process.env.SUPABASE_SECRET_KEY,
+    HOUSE_DOMAIN: process.env.HOUSE_DOMAIN,
   };
   let changed = 0;
   for (const [key, value] of Object.entries(desired)) {

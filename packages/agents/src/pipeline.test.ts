@@ -13,6 +13,7 @@ const facts = (p: Partial<PipelineFacts>): PipelineFacts => ({
   productId: 'prod-1',
   state: 'approved',
   hasOutline: false,
+  hasBrand: true,
   sections: [],
   runs: [],
   compliance: null,
@@ -168,5 +169,44 @@ describe('product pipeline planner (§9.1)', () => {
     ]);
     const [a] = planPipeline(facts({ state: 'content_written', sections: [sections[1]!] }));
     expect(a).toMatchObject({ request: { agent: 'fact-checker' } });
+  });
+
+  it('runs the brand-designer in parallel with the content and holds the render for it', () => {
+    const noBrand = { hasBrand: false };
+    const first = planPipeline(facts({ ...noBrand }));
+    expect(first.map((a) => (a.kind === 'launch' ? a.request.agent : a.kind))).toEqual([
+      'brand-designer',
+      'product-architect',
+    ]);
+    const brandRun = {
+      status: 'running',
+      step: 'brand' as const,
+      round: 0,
+      sectionKeys: [],
+    };
+    const writing = planPipeline(
+      facts({
+        ...noBrand,
+        state: 'outline_ready',
+        hasOutline: true,
+        sections: [sec('ebook/c01-s01')],
+        runs: [brandRun],
+      }),
+    );
+    expect(writing.map((a) => (a.kind === 'launch' ? a.request.agent : a.kind))).toEqual([
+      'content-writer',
+    ]);
+    const ready = facts({
+      ...noBrand,
+      state: 'fact_checked',
+      hasOutline: true,
+      sections: [sec('ebook/c01-s01', 'fact_checked')],
+      compliance: { verdict: 'pass', round: 1, issues: [], sectionRevisions: {} },
+      runs: [brandRun],
+    });
+    expect(planPipeline(ready)).toEqual([{ kind: 'wait', reason: 'waiting for the brand' }]);
+    expect(planPipeline({ ...ready, hasBrand: true }).map((a) => a.kind)).toEqual(['render']);
+    const broken = { status: 'failed', step: 'brand' as const, round: 0, sectionKeys: [] };
+    expect(planPipeline({ ...ready, runs: [broken, broken] })[0]).toMatchObject({ kind: 'fail' });
   });
 });

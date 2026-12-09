@@ -1,4 +1,5 @@
 import { loadConfig, type ProductConfig, type Scoring } from '@autonoma/config';
+import { assetStoreFromEnv, type AssetStore } from '@autonoma/integration-storage';
 import {
   mlCategoriesFor,
   verifySources,
@@ -29,6 +30,16 @@ export interface ToolServices {
   trends: TrendsProvider;
   adIntel: AdIntelStatus;
   mercadolibre: (query: string, limit: number) => Promise<MlCategoryInfo[]>;
+  /** Brand kits (§13): storage for the ZIP, the house domain and the brand limit. */
+  brands?: BrandServices;
+}
+
+export interface BrandServices {
+  /** null when storage is not configured: the brand is saved, the kit waits. */
+  assets: AssetStore | null;
+  /** Domain brands start under (`<slug>.<domain>`), HOUSE_DOMAIN; null until it exists. */
+  houseDomain: string | null;
+  maxActiveBrands: number;
 }
 
 export function defaultServices(): ToolServices {
@@ -44,6 +55,13 @@ export function defaultServices(): ToolServices {
         'Google Trends API (alpha) sin acceso aprobado y SerpApi sin contratar (OWNER_TODO 17 y 26).',
     },
     mercadolibre: (query, limit) => mlCategoriesFor(query, { limit }),
+    brands: {
+      assets: assetStoreFromEnv(process.env),
+      houseDomain: /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(process.env.HOUSE_DOMAIN ?? '')
+        ? process.env.HOUSE_DOMAIN!
+        : null,
+      maxActiveBrands: cfg.defaults.cadence.max_active_brands,
+    },
     adIntel: {
       meta_ad_library_api: {
         available: false,

@@ -9,6 +9,8 @@ export const DefaultsSchema = z
       max_parallel_pipelines: z.int().positive(),
       max_concurrent_tests: z.int().positive(),
       target_hours_between_launches: z.int().positive(),
+      /** §13.1: each brand means a Facebook Page, a pixel and operational risk. */
+      max_active_brands: z.int().positive(),
     }),
     budgets: z.strictObject({
       global_daily_cap_ars: z.int().nonnegative(),

@@ -38,7 +38,7 @@ Webhook de Anthropic (#11) y dominio (#10): no hacen falta para cerrar las Etapa
   - [x] **8a. Cargar una tarjeta** (hecho 2026-12-09) para habilitar los créditos Free: <https://cloud.trigger.dev/orgs/lucas-bf1c/select-plan/card>. Según Trigger.dev es sólo verificación y no cobra (mensaje del deploy 2026-12-09). Sin esto el deploy del worker falla con "Unlock your Free tier credits to deploy". Lo hace el Dueño: Claude no carga datos de pago.
   - [x] 8b. Nombre del proyecto: el Dueño lo dejó como "Claude Code" (cosmético).
 - [ ] **9. Sentry** ([sentry.io/signup](https://sentry.io/signup/)) — organización y 4 proyectos (storefront, dashboard, ops-api, worker).
-- [ ] **10. Dominio de la casa** ([Cloudflare](https://dash.cloudflare.com) para `.com`, [nic.ar](https://nic.ar) para `.com.ar`) — comprado; DNS en **Cloudflare** (opcional: token de API acotado a DNS de esa zona).
+- [x] **10. Dominio de la casa** — ✅ **`dumora.store`** (el de la tienda Shopify; decidido por el Dueño 2026-12-09, no se compra otro). Las marcas van como `<marca>.dumora.store` y el mail como `mail.dumora.store`. Los registros DNS los carga el Dueño **a mano** donde hoy administra `dumora.store` (Shopify → Configuración → Dominios, o el registrador), **sin tocar los registros existentes**. Claude abre una tarea en el panel con el registro exacto cuando la tienda de cada marca esté lista (Etapa 6). Sin Cloudflare (ADR-0011).
 
 ## 🟡 Bloquean la Etapa 2 (agentes)
 
@@ -49,6 +49,10 @@ Webhook de Anthropic (#11) y dominio (#10): no hacen falta para cerrar las Etapa
 - [x] **G. `SUPABASE_SECRET_KEY`** — ✅ cargada en `staging` (Dueño, 2026-12-09). — Supabase → proyecto de staging → Settings → API Keys → *secret key* (`sb_secret_…`). Cargarla como secreto del environment `staging` de GitHub (<https://github.com/lucasabadi30-dot/autonoma/settings/environments>). Sirve para guardar los PDF/XLSX generados en un bucket **privado**. La URL del proyecto se deduce sola de `DATABASE_URL`.
 
 - [ ] **H. Créditos de Anthropic para la Etapa 4** — saldo informado por el Dueño 2026-12-09: **USD 18,80** (alcanza para el primer producto; no cargar hasta que Claude mida su costo real). — Estimación por producto (e-book de ~40 páginas útiles + planilla/calendario + bono): **USD 8–12** (arquitecto con Opus, ~5 sesiones de redacción y ~5 de verificación con Sonnet, cumplimiento con Haiku, rúbrica). El criterio pide **2 productos** → ~USD 20, más la investigación (lun, mié y vie; medido USD 1,28 por ciclo antes de pasar el investigador a Haiku). Con los créditos actuales alcanza para el primero; para el segundo probablemente haga falta cargar ~USD 20 más en <https://console.anthropic.com> → Billing. Claude arranca de a un producto y anota el costo real medido en `docs/STATUS.md` antes de pedir más.
+
+## 🟢 Marcas (Etapa 5) — llegan solas al panel
+
+- Cuando el sistema cree una marca, en **panel → `/marcas`** aparecen 3 tareas con los pasos: Página de Facebook, píxel e Instagram (opcional). Al terminar cada una, pegás el **ID** (número) en el formulario de la misma tarea. Nunca hace falta pegar contraseñas ni tokens. El kit (logo, portada, perfil, guía) se baja desde el mismo panel.
 
 ## 🔑 Cuentas que ya existen (2026-12-09)
 

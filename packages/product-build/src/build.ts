@@ -212,9 +212,11 @@ async function buildCalendar(
   };
 }
 
+/** Cover label and © line use the brand (§13); its palette colors the PDF. */
 const themeFor = (deps: BuildDeps, p: BuildProduct): BrandTheme => ({
   ...DEFAULT_THEME,
-  name: p.name,
+  name: p.brand?.name ?? p.name,
+  ...(p.brand ? { primary: p.brand.primary, accent: p.brand.accent } : {}),
   ...(deps.primary ? { primary: deps.primary } : {}),
 });
 

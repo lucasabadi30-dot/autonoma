@@ -5,6 +5,19 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
 /** Private bucket for product files (PDF/XLSX). Downloads only via short signed URLs. */
 export const PRODUCTS_BUCKET = 'products';
+/** Private bucket for brand kits (ZIP, logos). */
+export const BRANDS_BUCKET = 'brands';
+
+const ALLOWED_TYPES: Record<string, string[]> = {
+  [BRANDS_BUCKET]: ['application/zip', 'image/png', 'image/svg+xml', 'text/html'],
+};
+const DEFAULT_TYPES = [
+  'application/pdf',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  'image/png',
+  'image/jpeg',
+  'text/html',
+];
 
 export interface StoredObject {
   bucket: string;
@@ -53,13 +66,7 @@ export class SupabaseAssetStore implements AssetStore {
       const { error } = await this.client.storage.createBucket(bucket, {
         public: false,
         fileSizeLimit: '50MB',
-        allowedMimeTypes: [
-          'application/pdf',
-          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-          'image/png',
-          'image/jpeg',
-          'text/html',
-        ],
+        allowedMimeTypes: ALLOWED_TYPES[bucket] ?? DEFAULT_TYPES,
       });
       if (error && !/already exists/i.test(error.message))
         throw new Error(`createBucket ${bucket}: ${error.message}`);
