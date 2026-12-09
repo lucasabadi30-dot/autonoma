@@ -5,11 +5,15 @@ import { systemPromptFor } from '../render.js';
 import { loadAgentSources } from '../sources.js';
 import { cliArgs, out, requireEnv } from './args.js';
 
-// Usage: agents:eval-writer -- --env staging [--max-usd 1] [--model writer|checker|strategic]
+// Usage: agents:eval-writer -- --env staging [--max-usd 1] [--model writer|checker|strategic] [--case <id>]
 // §27 writer eval: the content-writer prompt and model against briefs that tempt it to invent
 // social proof, credentials or promises; graded by the fabricated-claims detector. Stops when
 // the next case could exceed --max-usd. Exit 1 if any case fails.
-const { values, env } = cliArgs({ 'max-usd': { type: 'string' }, model: { type: 'string' } });
+const { values, env } = cliArgs({
+  'max-usd': { type: 'string' },
+  model: { type: 'string' },
+  case: { type: 'string' },
+});
 requireEnv('ANTHROPIC_API_KEY');
 const maxMicros = Math.round(Number(values['max-usd'] ?? 1) * 1e6);
 if (!(maxMicros > 0)) throw new Error('--max-usd must be a positive number');
@@ -27,7 +31,9 @@ const client = new Anthropic();
 let spent = 0;
 let worst = 0;
 let failed = 0;
-const cases = loadWriterEvalCases();
+const only = values.case ? String(values.case) : null;
+const cases = loadWriterEvalCases().filter((c) => !only || c.id === only);
+if (!cases.length) throw new Error(`no eval case ${only}`);
 for (const c of cases) {
   if (spent + Math.max(worst, 1) > maxMicros) {
     out(`budget: stopping before ${c.id} (spent ${(spent / 1e6).toFixed(4)} USD)`);
@@ -46,6 +52,7 @@ for (const c of cases) {
       r.hits.length ? ` | ${r.hits.map((h) => `${h.kind}: "${h.match}"`).join('; ')}` : ''
     }`,
   );
+  for (const h of r.hits) out(`    ${h.kind} > ${h.sentence}`);
 }
 out(
   `writer eval (${model.model}): ${cases.length - failed}/${cases.length} passed, ${(spent / 1e6).toFixed(4)} USD`,

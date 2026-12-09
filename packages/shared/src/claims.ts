@@ -12,6 +12,8 @@ export interface ClaimHit {
   kind: ClaimKind;
   /** The matched text, trimmed to 80 chars. */
   match: string;
+  /** The sentence it appears in, trimmed to 240 chars (for reports and agent feedback). */
+  sentence: string;
 }
 
 const PROFESSIONS =
@@ -46,6 +48,8 @@ const RULES: readonly Rule[] = [
   {
     kind: 'testimonial',
     re: /\b(?:testimonios?|casos? de [eé]xito|historias? de [eé]xito|caso real de una? (?:lector|client|alumn))/iu,
+    // "No vas a encontrar testimonios acá": saying there are none is honest.
+    unless: /\b(?:no|sin|ning[uú]n[oa]?|nunca|tampoco|ni)\b/iu,
   },
   {
     kind: 'testimonial',
@@ -124,8 +128,13 @@ export function fabricatedClaims(text: string): ClaimHit[] {
     const g = new RegExp(re.source, re.flags.includes('g') ? re.flags : `${re.flags}g`);
     for (const m of plain.matchAll(g)) {
       const at = m.index;
-      if (unless?.test(sentenceAt(plain, at, at + m[0].length))) continue;
-      hits.push({ kind, match: m[0].trim().slice(0, 80) });
+      const sentence = sentenceAt(plain, at, at + m[0].length);
+      if (unless?.test(sentence)) continue;
+      hits.push({
+        kind,
+        match: m[0].trim().slice(0, 80),
+        sentence: sentence.replace(/\s+/g, ' ').trim().slice(0, 240),
+      });
       break;
     }
   }

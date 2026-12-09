@@ -19,6 +19,10 @@ on:
         description: Budget cap for the run (USD)
         type: string
         default: '0.5'
+      case:
+        description: Only this case id (agents/evals/content-writer/prompts.yaml); empty = all
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -47,5 +51,8 @@ jobs:
       - run: pnpm turbo run build --filter=@autonoma/agents...
       - name: Writer eval (fabricated claims)
         if: env.ANTHROPIC_API_KEY != ''
-        run: pnpm --filter @autonoma/agents agents:eval-writer -- --env staging --max-usd "${{ inputs.max_usd || '0.5' }}" | tee -a "$GITHUB_STEP_SUMMARY"
+        env:
+          MAX_USD: ${{ inputs.max_usd || '0.5' }}
+          CASE: ${{ inputs.case }}
+        run: pnpm --filter @autonoma/agents agents:eval-writer -- --env staging --max-usd "$MAX_USD" ${CASE:+--case "$CASE"} | tee -a "$GITHUB_STEP_SUMMARY"
         shell: bash -o pipefail {0}
