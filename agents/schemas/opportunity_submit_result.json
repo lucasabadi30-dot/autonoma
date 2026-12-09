@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "research_run_ref": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{6,118}[a-z0-9]$"
+    },
+    "opportunity_keys": {
+      "maxItems": 15,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 3,
+        "maxLength": 80
+      }
+    },
+    "summary_md": {
+      "type": "string",
+      "minLength": 50,
+      "maxLength": 6000
+    },
+    "no_opportunity_reason": {
+      "type": "string",
+      "minLength": 20,
+      "maxLength": 2000
+    }
+  },
+  "required": [
+    "research_run_ref",
+    "opportunity_keys",
+    "summary_md"
+  ],
+  "additionalProperties": false
+}

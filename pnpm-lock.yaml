@@ -69,6 +69,9 @@ importers:
       '@autonoma/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@autonoma/integration-research':
+        specifier: workspace:*
+        version: link:../../packages/integrations/research
       '@autonoma/shared':
         specifier: workspace:*
         version: link:../../packages/shared

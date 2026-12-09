@@ -5,6 +5,12 @@ import { decisionLog } from './decision-log.js';
 import { echoSubmitResult } from './echo-submit-result.js';
 import { humanTaskCreate } from './human-task-create.js';
 import { memorySearch } from './memory-search.js';
+import { opportunitySubmitResult } from './opportunity-submit-result.js';
+import { opportunityUpsert } from './opportunity-upsert.js';
+import { researchAdIntel } from './research-ad-intel.js';
+import { researchGetTrends } from './research-get-trends.js';
+import { researchSaveFindings } from './research-save-findings.js';
+import { researchSubmitResult } from './research-submit-result.js';
 
 export const ALL_TOOLS: readonly ToolDef[] = [
   memorySearch,
@@ -13,6 +19,12 @@ export const ALL_TOOLS: readonly ToolDef[] = [
   humanTaskCreate,
   echoSubmitResult,
   ceoSubmitResult,
+  researchSaveFindings,
+  researchGetTrends,
+  researchAdIntel,
+  researchSubmitResult,
+  opportunityUpsert,
+  opportunitySubmitResult,
 ] as unknown as readonly ToolDef[];
 
 export function toolMap(tools: readonly ToolDef[] = ALL_TOOLS): ReadonlyMap<string, ToolDef> {

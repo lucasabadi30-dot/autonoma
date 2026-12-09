@@ -3,6 +3,7 @@ import { z } from 'zod';
 import type { Logger } from 'pino';
 import type { Sql } from 'postgres';
 import { dispatch } from '../ops/dispatcher.js';
+import type { ToolServices } from '../ops/services.js';
 import type { AgentIdentity, ToolDef } from '../ops/types.js';
 import { BUILD } from '../version.js';
 
@@ -18,6 +19,7 @@ export interface McpDeps {
   sql: Sql;
   tools: ReadonlyMap<string, ToolDef>;
   log: Logger;
+  services: ToolServices;
 }
 
 interface Extra {
@@ -62,6 +64,7 @@ export function createOpsMcpHandler(deps: McpDeps) {
               correlationId: extra.correlationId,
               log: deps.log,
               now: () => new Date(),
+              services: deps.services,
             },
             tool.name,
             args,

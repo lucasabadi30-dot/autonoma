@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import pino from 'pino';
 import { createTestDatabase, type TestDatabase } from '@autonoma/db/testing';
 import { dispatch } from './dispatcher.js';
+import { defaultServices } from './services.js';
 import { toolMap } from './tools/index.js';
 import type { ToolContext } from './types.js';
 
@@ -22,6 +23,7 @@ run('dispatcher authorization', () => {
     correlationId: 'corr-1',
     log: pino({ level: 'silent' }),
     now: () => new Date(),
+    services: defaultServices(),
   });
 
   it('returns 403 forbidden for a tool outside the agent scope and audits it', async () => {

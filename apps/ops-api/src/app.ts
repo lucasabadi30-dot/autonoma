@@ -5,6 +5,7 @@ import { newCorrelationId } from '@autonoma/shared';
 import { parseBearer, verifyAgentToken } from './ops/auth.js';
 import { createOpsMcpHandler, toAuthInfo } from './mcp/handler.js';
 import { toolMap } from './ops/tools/index.js';
+import { defaultServices, type ToolServices } from './ops/services.js';
 import type { ToolDef } from './ops/types.js';
 import { BUILD } from './version.js';
 import { handleAnthropicWebhook, type AnthropicWebhookDeps } from './webhooks/anthropic.js';
@@ -13,7 +14,13 @@ export interface AppDeps {
   /** Returns true when the database answers; omitted when no DB is configured. */
   checkDb?: () => Promise<boolean>;
   /** Ops API (MCP). Omitted → /mcp answers 503. */
-  ops?: { sql: Sql; tokenSalt: string; log: Logger; tools?: readonly ToolDef[] };
+  ops?: {
+    sql: Sql;
+    tokenSalt: string;
+    log: Logger;
+    tools?: readonly ToolDef[];
+    services?: ToolServices;
+  };
   /** Managed Agents webhooks. Omitted → 503 (the signing key is not configured). */
   anthropicWebhook?: AnthropicWebhookDeps;
 }
@@ -59,7 +66,12 @@ export function createApp(deps: AppDeps = {}) {
 
   if (deps.ops) {
     const ops = deps.ops;
-    const mcp = createOpsMcpHandler({ sql: ops.sql, log: ops.log, tools: toolMap(ops.tools) });
+    const mcp = createOpsMcpHandler({
+      sql: ops.sql,
+      log: ops.log,
+      tools: toolMap(ops.tools),
+      services: ops.services ?? defaultServices(),
+    });
     app.all('/mcp', async (c) => {
       const token = parseBearer(c.req.header('authorization'));
       const identity = token ? await verifyAgentToken(ops.sql, ops.tokenSalt, token) : null;

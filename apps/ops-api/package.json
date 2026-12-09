@@ -15,6 +15,7 @@
     "@anthropic-ai/sdk": "1.18.0",
     "@autonoma/config": "workspace:*",
     "@autonoma/db": "workspace:*",
+    "@autonoma/integration-research": "workspace:*",
     "@autonoma/shared": "workspace:*",
     "@hono/node-server": "^2.1.11",
     "@modelcontextprotocol/server": "2.5.0",

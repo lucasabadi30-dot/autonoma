@@ -187,6 +187,8 @@ export const ScoringSchema = z
         weight: z.number().positive(),
         inverse: z.boolean().optional(),
         min_evidence: z.string().optional(),
+        min_findings: z.int().min(0).optional(),
+        evidence_market: z.enum(['US', 'AR']).optional(),
       }),
     ),
     owner_validation_signal: z.strictObject({

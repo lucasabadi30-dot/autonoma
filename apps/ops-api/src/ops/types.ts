@@ -1,6 +1,7 @@
 import type { Sql } from 'postgres';
 import type { z } from 'zod';
 import type { Logger } from 'pino';
+import type { ToolServices } from './services.js';
 
 /** ADR-0005 effect classes. Kill switch denies `external`. */
 export type Effect = 'read' | 'internal' | 'external';
@@ -17,6 +18,7 @@ export interface ToolContext {
   correlationId: string;
   log: Logger;
   now: () => Date;
+  services: ToolServices;
 }
 
 export interface ToolSuccess<T = unknown> {

@@ -1,16 +1,32 @@
 # Rúbrica de oportunidad (PROMPT_MAESTRO §10.7). Puntaje 0–10 por dimensión;
 # total = Σ(peso × puntaje / 10), 0–100. Los pesos deben sumar 100.
+# inverse: el agente informa el NIVEL de lo malo (saturación, riesgo, costo) y el código lo
+# invierte (10 − nivel). min_findings/evidence_market: evidencia mínima exigida por
+# opportunity_upsert (hallazgos con ≥ 1 fuente verificada, del mercado indicado).
 approval_threshold: 65
 blocking_risk_flags: [health_claims, finance_investment, regulated]
 dimensions:
-  ar_demand: { weight: 20, min_evidence: '≥ 2 fuentes AR' }
-  us_market_proof: { weight: 15, min_evidence: '≥ 3 ejemplos' }
-  local_competition: { weight: 15, inverse: true, min_evidence: 'relevamiento AR' }
-  ars_price_viability: { weight: 10, min_evidence: 'precios comparables' }
+  ar_demand: { weight: 20, min_evidence: '≥ 2 fuentes AR', min_findings: 2, evidence_market: AR }
+  us_market_proof:
+    { weight: 15, min_evidence: '≥ 3 ejemplos', min_findings: 3, evidence_market: US }
+  local_competition:
+    {
+      weight: 15,
+      inverse: true,
+      min_evidence: 'relevamiento AR',
+      min_findings: 1,
+      evidence_market: AR,
+    }
+  ars_price_viability: { weight: 10, min_evidence: 'precios comparables', min_findings: 1 }
   differentiation: { weight: 10, min_evidence: 'ángulo concreto' }
   meta_advertisability: { weight: 10, inverse: true, min_evidence: 'clasificación compliance' }
   expected_ad_cost:
-    { weight: 10, inverse: true, min_evidence: 'datos propios o benchmarks citados' }
+    {
+      weight: 10,
+      inverse: true,
+      min_evidence: 'datos propios o benchmarks citados',
+      min_findings: 1,
+    }
   ai_quality_capacity: { weight: 5 }
   brand_fit: { weight: 5 }
 owner_validation_signal:
