@@ -2,6 +2,8 @@
 
 > Ordenado por qué bloquea primero. Marcá `[x]` y anotá fecha/ID cuando esté hecho. Nunca pegues claves ni contraseñas en este archivo ni en el chat: las credenciales se cargan directo en cada plataforma o en el gestor de secretos.
 
+> Claves y contraseñas: nunca por chat ni en este archivo. Cuando una cuenta esté lista, avisá "ya está X" y se cargan por formulario seguro o en los secretos de cada servicio.
+
 ## 🔴 Bloquean YA (Etapa 0 → 1)
 
 - [x] **1. Repositorio GitHub privado** — `lucasabadi30-dot/autonoma`, conectado y con push verificado (2026-12-08).
@@ -10,13 +12,13 @@
 
 ## 🟠 Bloquean la Etapa 1 (infraestructura)
 
-- [ ] **4. Anthropic** — cuenta en Claude Console, API key, créditos, **dos workspaces** (`staging`, `production`), límite de gasto mensual del workspace configurado en Console.
-- [ ] **5. Supabase** — organización + 2 proyectos (`autonoma-staging`, `autonoma-prod`); plan Pro en prod.
-- [ ] **6. Vercel** — equipo (plan Pro), conectar el repo.
-- [ ] **7. Railway** (o Fly.io si preferís) — cuenta para `ops-api`.
-- [ ] **8. Trigger.dev** — cuenta y proyecto (verificar plan con Claude cuando la red esté habilitada).
-- [ ] **9. Sentry** — organización y 4 proyectos (storefront, dashboard, ops-api, worker).
-- [ ] **10. Dominio de la casa** — comprado; DNS en **Cloudflare** (opcional: token de API acotado a DNS de esa zona).
+- [ ] **4. Anthropic** ([platform.claude.com](https://platform.claude.com)) — cuenta en Claude Console, API key, créditos, **dos workspaces** (`staging`, `production`), límite de gasto mensual del workspace configurado en Console.
+- [ ] **5. Supabase** ([supabase.com/dashboard](https://supabase.com/dashboard)) — organización + 2 proyectos (`autonoma-staging`, `autonoma-prod`); plan Pro en prod.
+- [ ] **6. Vercel** ([vercel.com/signup](https://vercel.com/signup)) — equipo (plan Pro), conectar el repo.
+- [ ] **7. Railway** ([railway.com](https://railway.com); o Fly.io si preferís) — cuenta para `ops-api`.
+- [ ] **8. Trigger.dev** ([cloud.trigger.dev](https://cloud.trigger.dev)) — cuenta y proyecto (verificar plan con Claude cuando la red esté habilitada).
+- [ ] **9. Sentry** ([sentry.io/signup](https://sentry.io/signup/)) — organización y 4 proyectos (storefront, dashboard, ops-api, worker).
+- [ ] **10. Dominio de la casa** ([Cloudflare](https://dash.cloudflare.com) para `.com`, [nic.ar](https://nic.ar) para `.com.ar`) — comprado; DNS en **Cloudflare** (opcional: token de API acotado a DNS de esa zona).
 
 ## 🟡 Bloquean la Etapa 2 (agentes)
 
@@ -24,22 +26,22 @@
 
 ## 🟡 Bloquean Etapas 6–7 (tienda, pagos, entrega, facturación)
 
-- [ ] **12. Resend** — cuenta y dominio de envío verificado (SPF/DKIM/DMARC).
-- [ ] **13. Mercado Pago** — cuenta vendedor verificada; aplicación en "Tus integraciones"; credenciales de **prueba** y de **producción**; Webhooks configurados (URL te la paso en Etapa 7) y secreto de firma; decidir plazo de liberación / costo.
-- [ ] **14. ARCA** (si corresponde por el punto 3) — punto de venta para Web Services; certificado digital WSAA de **homologación** y de **producción**. Consultá con tu contador: Concepto de facturación, IIBB, IVA y percepciones sobre la pauta de Meta.
+- [ ] **12. Resend** ([resend.com](https://resend.com)) — cuenta y dominio de envío verificado (SPF/DKIM/DMARC).
+- [ ] **13. Mercado Pago** ([panel de desarrolladores](https://www.mercadopago.com.ar/developers/panel)) — cuenta vendedor verificada; aplicación en "Tus integraciones"; credenciales de **prueba** y de **producción**; Webhooks configurados (URL te la paso en Etapa 7) y secreto de firma; decidir plazo de liberación / costo.
+- [ ] **14. ARCA** ([arca.gob.ar](https://www.arca.gob.ar)) (si corresponde por el punto 3) — punto de venta para Web Services; certificado digital WSAA de **homologación** y de **producción**. Consultá con tu contador: Concepto de facturación, IIBB, IVA y percepciones sobre la pauta de Meta.
 - [ ] **15. Abogado** — revisar términos, privacidad (Ley 25.326 e inscripción de base de datos), política de reembolsos y botón de arrepentimiento (borradores en `docs/legal/`).
 - [ ] **16. Datos del vendedor** para legales: razón social/nombre y CUIT a mostrar.
 
 ## 🟡 Bloquean Etapa 8 (creatividades)
 
-- [ ] **17. Google Cloud** — proyecto con Gemini API (Veo/Imagen) y facturación; solicitar acceso a Google Trends API alpha.
-- [ ] **18. OpenAI** — API key (imágenes).
+- [ ] **17. Google Cloud** ([console.cloud.google.com](https://console.cloud.google.com)) — proyecto con Gemini API (Veo/Imagen) y facturación; solicitar acceso a Google Trends API alpha.
+- [ ] **18. OpenAI** ([platform.openai.com](https://platform.openai.com)) — API key (imágenes).
 - [ ] **19. fal.ai y/o Higgsfield API** — clave y saldo.
-- [ ] **20. ElevenLabs** — plan con API.
+- [ ] **20. ElevenLabs** ([elevenlabs.io](https://elevenlabs.io)) — plan con API.
 
 ## 🟡 Bloquean Etapa 9 (Meta Ads)
 
-- [ ] **21. Meta** — Business Manager (verificación del negocio); cuenta publicitaria en **ARS** con medio de pago y **límite de gasto de la cuenta**; app Business con Marketing API; **system user** con token y activos asignados; 2FA.
+- [ ] **21. Meta** ([business.facebook.com](https://business.facebook.com), [developers.facebook.com](https://developers.facebook.com)) — Business Manager (verificación del negocio); cuenta publicitaria en **ARS** con medio de pago y **límite de gasto de la cuenta**; app Business con Marketing API; **system user** con token y activos asignados; 2FA.
 - [ ] **22. Por cada marca** (el sistema te genera la tarea con todo listo para descargar): Página de Facebook, píxel/dataset, Instagram profesional (opcional).
 - [ ] **23. Límites financieros iniciales** (en el panel): tope mensual, tope diario, tope por producto, umbral de aprobación. Hasta entonces todo queda en 0 = sin gasto.
 
