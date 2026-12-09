@@ -184,8 +184,13 @@ export function renderAgentProject(input: RenderInput): Map<string, string> {
     const def = config.agents.agents[dep.agent];
     if (!def || !sources.definitions[dep.agent])
       throw new Error(`deployment ${name} targets ${dep.agent}, which has no definition`);
-    const cron = def.triggers.find((t): t is { cron: string } => 'cron' in t);
-    if (!cron) throw new Error(`deployment ${name}: ${dep.agent} has no cron trigger`);
+    const cron = def.triggers
+      .flatMap((t) => ('cron' in t ? [t] : []))
+      .find((t) => dep.market === undefined || t.market === dep.market);
+    if (!cron)
+      throw new Error(
+        `deployment ${name}: ${dep.agent} has no cron trigger${dep.market ? ` for ${dep.market}` : ''}`,
+      );
     files.set(
       `deployments/${name}.md`,
       frontmatter(
@@ -203,7 +208,11 @@ export function renderAgentProject(input: RenderInput): Map<string, string> {
             },
           },
           schedule: { type: 'cron', expression: cron.cron, timezone: config.agents.timezone },
-          metadata: { autonoma_agent: dep.agent, autonoma_trigger: 'deployment' },
+          metadata: {
+            autonoma_agent: dep.agent,
+            autonoma_trigger: 'deployment',
+            ...(dep.market ? { autonoma_market: dep.market } : {}),
+          },
         },
         dep.message,
       ),

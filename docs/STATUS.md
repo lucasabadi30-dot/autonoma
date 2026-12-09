@@ -73,6 +73,33 @@
 
 Etapa 1 **cerrada** con tag `stage-1-done` (local: la sesión no puede pushear tags).
 
+## Etapa 3 — en curso — 2026-12-09
+
+Diseño y desvíos en **ADR-0009**.
+
+### Hecho (verificado local)
+
+- **Migración 0007**: `research_runs` (`run_ref` único, `agent`, checks), `sources` (`url` único, `verify_status`/`http_status`/`fetched_title`/`verified_at`), `research_findings` (único por corrida+tipo+título), `opportunities` (`key` único, `research_run_id`, `finding_ids`).
+- **Verificador de fuentes** (`@autonoma/integration-research`): GET acotado (10 s, 512 KB, 5 redirecciones), protección SSRF en cada salto, comparación de títulos (≥ 60 % de palabras), estados `verified|title_mismatch|blocked|unreachable|invalid`; regla de extractos de ≤ 25 palabras. Adaptador **Mercado Libre** con endpoints públicos (verificado empíricamente desde Actions).
+- **Herramientas Ops API**: `research_start_run` (run_ref del servidor), `research_save_findings` (sólo guarda hallazgos con fuente verificada; informa rechazos), `research_list_findings`, `research_get_trends` (no disponible + alerta diaria), `research_ad_intel` (snapshots manuales + estado de la API de Meta), `research_marketplace_ar`, `research_submit_result` (cuenta desde la DB), `opportunity_upsert` (total y evidencia mínima calculados en código desde `scoring.yaml`), `opportunity_submit_result`.
+- **Agentes** `market-researcher` y `opportunity-analyst` (prompts en `agents/definitions/`), deployments `research-us-daily` (03:20) y `research-ar-daily` (05:20) con cron por mercado; el worker lanza al analista al cerrar cada corrida AR (`research-follow-ups` + al finalizar la sesión), con un reintento como máximo.
+- **Vista** `/oportunidades` en el dashboard (HTML sin scripts, escapado, con contraseña; ver ADR-0009 §8).
+- `agents-staging` modo `deployment` (dispara cualquier deployment y espera su corrida); `agents:report` muestra corridas de investigación (hallazgos, fuentes verificadas, extractos > 25 palabras, costo) y oportunidades.
+
+### Pruebas
+
+- Verificador: SSRF (IPs privadas, metadata, redirección a interna, puertos, credenciales), muros anti-bot, 404, no-HTML, bucles de redirección, título inventado, **página con instrucciones maliciosas** (sólo se compara el título: no altera nada).
+- Integración (Postgres real): hallazgos aceptados/rechazados por estado de fuente; extracto de 26 palabras rechazado; reutilización de fuentes verificadas; corridas por agente y mercado; cierre con conteos de la DB; total ponderado con dimensiones inversas; evidencia mínima por mercado; flags bloqueantes; no se re-puntúa una oportunidad decidida; disparo del analista una vez por corrida AR con un reintento; vista con escape de HTML y contraseña.
+
+### Criterios (§23 Etapa 3)
+
+- [ ] 3 corridas automáticas consecutivas con ≥ 10 hallazgos con fuentes válidas cada una — pendiente (corridas diarias en staging).
+- [ ] ≥ 3 oportunidades por corrida con todas las dimensiones puntuadas y justificadas — pendiente.
+- [ ] 0 extractos > 25 palabras — garantizado por validación (test); se verifica en el reporte.
+- [ ] Costo por corrida dentro del presupuesto de sesión — pendiente (medido en `agent_runs`).
+- [ ] Ninguna fuente inventada (verificador automático) — implementado y probado; se verifica en staging.
+- [x] Pruebas: eval de citación (verificador + reglas de guardado), test del verificador de URLs, test de inyección.
+
 ## Etapa 2 — cerrada — 2026-12-09 (tag `stage-2-done`)
 
 Avance local según ADR-0005 (la etapa se cierra recién después de la Etapa 1). Diseño en ADR-0005 y **ADR-0006**.

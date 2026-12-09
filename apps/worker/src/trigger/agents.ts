@@ -1,6 +1,9 @@
 import { logger, schedules, task } from '@trigger.dev/sdk';
 import {
+  analysisRequest,
   finalizeSession,
+  linkResearchRuns,
+  pendingAnalyses,
   reconcileManagedRuns,
   runSdkAgent,
   startManagedRun,
@@ -21,6 +24,7 @@ export const agentSessionFinalize = task({
     const rt = agentRuntime();
     const result = await finalizeSession({ ...rt.deps, managed: rt.managed }, sessionId);
     logger.info('agent session finalize', { sessionId, ...result });
+    if (result.outcome === 'finalized') await researchFollowUps();
     return result;
   },
 });
@@ -50,6 +54,7 @@ export const agentRunsReconcile = schedules.task({
       },
     });
     logger.info('agent runs reconcile', stats);
+    if (stats.finalized > 0) await researchFollowUps();
     return stats;
   },
 });
@@ -83,5 +88,37 @@ export const agentRun = task({
       );
     }
     return startManagedRun({ ...rt.deps, managed: rt.managed, resolver: rt.resolver }, req);
+  },
+});
+
+/**
+ * ADR-0009: after a research run closes, link it to its session/cost and launch the
+ * opportunity analyst once per completed AR run. Idempotent: the Trigger.dev idempotency key
+ * names the run and the attempt, and pendingAnalyses skips runs already being analysed.
+ */
+async function researchFollowUps(): Promise<{ linked: number; launched: string[] }> {
+  const rt = agentRuntime();
+  const linked = await linkResearchRuns(rt.deps.sql);
+  const launched: string[] = [];
+  for (const p of await pendingAnalyses(rt.deps.sql)) {
+    await agentRun.trigger(analysisRequest(p), {
+      idempotencyKey: `analyst-${p.arRunRef}-${p.attempt}`,
+      idempotencyKeyTTL: '7d',
+    });
+    launched.push(p.arRunRef);
+  }
+  if (linked || launched.length) logger.info('research follow-ups', { linked, launched });
+  return { linked, launched };
+}
+
+/** Safety net for the event trigger (e.g. a missed webhook); off the :00 minute (§9.2). */
+export const researchFollowUpsTask = schedules.task({
+  id: 'research-follow-ups',
+  cron: { pattern: '13,43 * * * *', timezone: SCHEDULE_TZ },
+  maxDuration: 300,
+  run: async () => {
+    const missing = missingAgentEnv(process.env);
+    if (missing.length > 0) return { skipped: true, missing };
+    return researchFollowUps();
   },
 });

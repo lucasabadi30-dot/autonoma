@@ -9,7 +9,10 @@ import { opportunitySubmitResult } from './opportunity-submit-result.js';
 import { opportunityUpsert } from './opportunity-upsert.js';
 import { researchAdIntel } from './research-ad-intel.js';
 import { researchGetTrends } from './research-get-trends.js';
+import { researchListFindings } from './research-list-findings.js';
+import { researchMarketplaceAr } from './research-marketplace-ar.js';
 import { researchSaveFindings } from './research-save-findings.js';
+import { researchStartRun } from './research-start-run.js';
 import { researchSubmitResult } from './research-submit-result.js';
 
 export const ALL_TOOLS: readonly ToolDef[] = [
@@ -19,9 +22,12 @@ export const ALL_TOOLS: readonly ToolDef[] = [
   humanTaskCreate,
   echoSubmitResult,
   ceoSubmitResult,
+  researchStartRun,
   researchSaveFindings,
+  researchListFindings,
   researchGetTrends,
   researchAdIntel,
+  researchMarketplaceAr,
   researchSubmitResult,
   opportunityUpsert,
   opportunitySubmitResult,

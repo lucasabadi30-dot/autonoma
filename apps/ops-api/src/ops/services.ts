@@ -1,5 +1,10 @@
 import { loadConfig, type Scoring } from '@autonoma/config';
-import { verifySources, type VerifyResult } from '@autonoma/integration-research';
+import {
+  mlCategoriesFor,
+  verifySources,
+  type MlCategoryInfo,
+  type VerifyResult,
+} from '@autonoma/integration-research';
 
 /**
  * Google Trends access (§10.6): the official API is an alpha with access by request and
@@ -22,6 +27,7 @@ export interface ToolServices {
   verifySources: (items: readonly { url: string; title: string }[]) => Promise<VerifyResult[]>;
   trends: TrendsProvider;
   adIntel: AdIntelStatus;
+  mercadolibre: (query: string, limit: number) => Promise<MlCategoryInfo[]>;
 }
 
 export function defaultServices(): ToolServices {
@@ -34,6 +40,7 @@ export function defaultServices(): ToolServices {
       reason:
         'Google Trends API (alpha) sin acceso aprobado y SerpApi sin contratar (OWNER_TODO 17 y 26).',
     },
+    mercadolibre: (query, limit) => mlCategoriesFor(query, { limit }),
     adIntel: {
       meta_ad_library_api: {
         available: false,

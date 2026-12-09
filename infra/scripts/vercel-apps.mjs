@@ -3,6 +3,7 @@
 // env vars and deploys them to production (the whole Vercel scope is staging
 // for now; ADR-0008). Idempotent. Needs VERCEL_TOKEN. Run from the repo root.
 import { spawnSync } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
 import { appendFileSync, rmSync } from 'node:fs';
 
 const TOKEN = process.env.VERCEL_TOKEN;
@@ -20,6 +21,8 @@ const APPS = [
     pkg: '@autonoma/dashboard',
     dir: 'apps/dashboard',
     dsn: 'SENTRY_DSN_DASHBOARD',
+    // Etapa 3 view (/oportunidades): reads the DB and is behind a password (ADR-0009).
+    secrets: true,
   },
 ];
 
@@ -101,6 +104,29 @@ async function main() {
       })),
     );
     log(`${app.name}: settings and ${Object.keys(env).length} env vars ok`);
+
+    if (app.secrets) {
+      // Values never printed. The view password is generated once and kept; the Owner reads it
+      // in Vercel (project → Settings → Environment Variables → DASHBOARD_PASSWORD).
+      const listed = await api('GET', `/v9/projects/${project.id}/env`);
+      const keys = new Set((listed?.envs ?? []).map((e) => e.key));
+      const secrets = [];
+      if (process.env.DATABASE_URL)
+        secrets.push({ key: 'DATABASE_URL', value: process.env.DATABASE_URL, type: 'sensitive' });
+      if (!keys.has('DASHBOARD_PASSWORD'))
+        secrets.push({
+          key: 'DASHBOARD_PASSWORD',
+          value: randomBytes(18).toString('base64url'),
+          type: 'encrypted',
+        });
+      if (secrets.length)
+        await api(
+          'POST',
+          `/v10/projects/${project.id}/env?upsert=true`,
+          secrets.map((e) => ({ ...e, target: ['production', 'preview'] })),
+        );
+      log(`${app.name}: ${secrets.map((e) => e.key).join(', ') || 'no'} secret env vars set`);
+    }
 
     // Deploy from the repo root; Vercel builds inside rootDirectory.
     rmSync('.vercel', { recursive: true, force: true });

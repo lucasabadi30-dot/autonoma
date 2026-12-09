@@ -6,10 +6,15 @@ import { createLogger } from '@autonoma/shared';
 import { finalizeSession } from '../runs.js';
 import { cliArgs, out, requireEnv } from './args.js';
 
-// Usage: agents:deployment-run -- --env staging --agent smoke --deployment smoke-daily
+// Usage: agents:deployment-run -- --env staging --agent smoke --deployment smoke-daily [--wait-minutes 20]
 // Fires a scheduled deployment now (POST /v1/deployments/{id}/run) and waits until
 // its session is adopted and finalized in agent_runs (trigger = deployment).
-const { values, env } = cliArgs({ agent: { type: 'string' }, deployment: { type: 'string' } });
+const { values, env } = cliArgs({
+  agent: { type: 'string' },
+  deployment: { type: 'string' },
+  'wait-minutes': { type: 'string' },
+});
+const waitMs = Number(values['wait-minutes'] ?? 20) * 60_000;
 const agent = values.agent as string | undefined;
 const deployment = values.deployment as string | undefined;
 if (!agent || !deployment) throw new Error('--agent and --deployment are required');
@@ -25,7 +30,7 @@ try {
   if (!deploymentId) throw new Error(`deployment ${name} not found: run ant apply first`);
   let run = await client.beta.deployments.run(deploymentId);
   out(`deployment ${name} (${deploymentId}) run ${run.id}`);
-  const deadline = Date.now() + 20 * 60_000;
+  const deadline = Date.now() + waitMs;
   while (!run.session_id) {
     if (run.error) throw new Error(`deployment run failed: ${JSON.stringify(run.error)}`);
     if (Date.now() > deadline) throw new Error(`deployment run ${run.id} has no session`);

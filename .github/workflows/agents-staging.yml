@@ -9,7 +9,7 @@ on:
     inputs:
       mode:
         type: choice
-        options: [plan, apply, smoke, report]
+        options: [plan, apply, smoke, deployment, report]
         default: plan
       sdk:
         type: boolean
@@ -18,6 +18,10 @@ on:
         description: Also fire the smoke-daily deployment now and wait for its run
         type: boolean
         default: false
+      deployment_name:
+        description: For mode=deployment, agent/deployment to fire now (e.g. market-researcher/research-us-daily)
+        type: string
+        default: smoke/smoke-daily
       archive_ids:
         description: Orphaned env_/vlt_ ids to archive before applying (lost lock file)
         type: string
@@ -33,7 +37,7 @@ concurrency:
 jobs:
   agents:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 80
     environment: staging
     env:
       CI: 'true'
@@ -80,12 +84,12 @@ jobs:
         run: ant apply --dry-run -v agents environments vaults deployments
 
       - name: ant apply
-        if: inputs.mode == 'apply' || inputs.mode == 'smoke'
+        if: inputs.mode == 'apply' || inputs.mode == 'smoke' || inputs.mode == 'deployment'
         working-directory: agents/build/staging
         run: ant apply --yes agents environments vaults deployments
 
       - name: Commit the rendered project and claude-lock.json
-        if: always() && (inputs.mode == 'apply' || inputs.mode == 'smoke')
+        if: always() && (inputs.mode == 'apply' || inputs.mode == 'smoke' || inputs.mode == 'deployment')
         run: |
           cat agents/build/staging/claude-lock.json || true
           git config user.name "github-actions[bot]"
@@ -97,7 +101,7 @@ jobs:
           exit 1
 
       - name: Provision ops tokens into vaults
-        if: inputs.mode == 'smoke'
+        if: inputs.mode == 'smoke' || inputs.mode == 'deployment'
         run: pnpm --filter @autonoma/agents agents:provision -- --env staging --ops-url "$OPS_API_URL"
 
       - name: Run smoke (managed)
@@ -111,6 +115,18 @@ jobs:
       - name: Run smoke (deployment)
         if: inputs.mode == 'smoke' && inputs.deployment
         run: pnpm --filter @autonoma/agents agents:deployment-run -- --env staging --agent smoke --deployment smoke-daily
+
+      - name: Fire a deployment now and wait for its run
+        if: inputs.mode == 'deployment'
+        env:
+          DEPLOYMENT_NAME: ${{ inputs.deployment_name }}
+        run: |
+          case "$DEPLOYMENT_NAME" in
+            */*) ;;
+            *) echo "deployment_name must be agent/deployment"; exit 1 ;;
+          esac
+          pnpm --filter @autonoma/agents agents:deployment-run -- --env staging \
+            --agent "${DEPLOYMENT_NAME%%/*}" --deployment "${DEPLOYMENT_NAME#*/}" --wait-minutes 60
 
       - name: Report latest agent runs
         if: always() && inputs.mode != 'plan'

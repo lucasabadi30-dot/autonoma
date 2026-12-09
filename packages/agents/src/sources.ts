@@ -11,6 +11,8 @@ const DefinitionMeta = z.strictObject({ description: z.string().min(1).max(500) 
 const DeploymentMeta = z.strictObject({
   agent: z.string().regex(/^[a-z][a-z-]*$/),
   description: z.string().min(1).max(500),
+  /** Picks the agent's cron trigger for this market (agents with one cron per market). */
+  market: z.enum(['US', 'AR']).optional(),
 });
 
 export interface AgentSources {
@@ -19,7 +21,10 @@ export interface AgentSources {
   /** Per-agent system prompt bodies, keyed by agent name (file name). */
   definitions: Record<string, { description: string; body: string }>;
   /** Scheduled deployments, keyed by file name; body is the message that starts each run. */
-  deployments: Record<string, { agent: string; description: string; message: string }>;
+  deployments: Record<
+    string,
+    { agent: string; description: string; market?: 'US' | 'AR'; message: string }
+  >;
 }
 
 export function splitFrontmatter(text: string): { meta: unknown; body: string } {

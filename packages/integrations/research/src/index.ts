@@ -2,3 +2,4 @@
 export * from './excerpt.js';
 export * from './net-guard.js';
 export * from './url-verifier.js';
+export * from './mercadolibre.js';

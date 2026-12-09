@@ -62,20 +62,15 @@ interface RunRow {
   market: string;
 }
 
-/** Create the research run on first use (by run_ref) or load it; only its own agent may write. */
-export async function ensureRun(
+/** Load a research run opened with research_start_run; only its own agent may write to it. */
+export async function loadOwnRun(
   ctx: ToolContext,
   runRef: string,
-  kind: string,
   market: string,
 ): Promise<RunRow> {
-  await ctx.sql`
-    insert into research_runs (id, kind, market, status, run_ref, agent, started_at)
-    values (${newId()}, ${kind}, ${market}, 'running', ${runRef}, ${ctx.caller.agent}, now())
-    on conflict (run_ref) where run_ref is not null do nothing`;
   const [run] = await ctx.sql<RunRow[]>`
     select id, agent, status, market from research_runs where run_ref = ${runRef}`;
-  if (!run) throw new Error(`research run ${runRef} vanished`);
+  if (!run) throw new ToolInputError(`unknown run_ref ${runRef}: call research_start_run first`);
   if (run.agent !== ctx.caller.agent)
     throw new ToolInputError(`run_ref ${runRef} belongs to another agent`);
   if (run.market !== market)
@@ -94,16 +89,15 @@ export const researchSaveFindings = defineTool({
   description:
     'Guarda hallazgos de investigación con sus fuentes. Cada URL se verifica automáticamente (existe y el título coincide); ' +
     'sólo se guardan los hallazgos con al menos una fuente verificada. La respuesta dice qué se aceptó, qué se rechazó y por qué. ' +
-    `Extractos de ${MAX_EXCERPT_WORDS} palabras como máximo. Usá el mismo run_ref en toda la corrida.`,
+    `Extractos de ${MAX_EXCERPT_WORDS} palabras como máximo. Usá el run_ref que te dio research_start_run.`,
   effect: 'internal',
   input: z.strictObject({
     run_ref: RunRef,
-    run_kind: z.enum(RUN_KINDS),
     market: z.enum(MARKETS),
     findings: z.array(Finding).min(1).max(12),
   }),
   handler: async (ctx, input) => {
-    const run = await ensureRun(ctx, input.run_ref, input.run_kind, input.market);
+    const run = await loadOwnRun(ctx, input.run_ref, input.market);
     if (run.status !== 'running')
       throw new ToolInputError(`run ${input.run_ref} was already submitted (${run.status})`);
 

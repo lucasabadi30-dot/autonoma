@@ -46,6 +46,52 @@ try {
       ].join(' | '),
     );
   }
+  const research = await sql<
+    {
+      run_ref: string;
+      market: string;
+      status: string;
+      findings: number;
+      verified: number;
+      over25: number;
+      cost: string | null;
+    }[]
+  >`select r.run_ref, r.market, r.status, r.cost_usd_micros::text as cost,
+           (select count(*)::int from research_findings f where f.research_run_id = r.id) as findings,
+           (select count(distinct s.id)::int from research_findings f
+              join sources s on s.id = any(f.source_ids) and s.verify_status = 'verified'
+             where f.research_run_id = r.id) as verified,
+           (select count(*)::int from research_findings f
+              join sources s on s.id = any(f.source_ids)
+             where f.research_run_id = r.id
+               and array_length(regexp_split_to_array(trim(s.excerpt), '[[:space:]]+'), 1) > 25) as over25
+      from research_runs r where r.run_ref is not null
+      order by r.started_at desc limit ${limit}`;
+  for (const r of research)
+    out(
+      `research ${r.run_ref} | market=${r.market} status=${r.status} findings=${r.findings} ` +
+        `verified_sources=${r.verified} excerpts_over_25_words=${r.over25} ` +
+        `cost_usd=${r.cost === null ? 'n/a' : (Number(r.cost) / 1e6).toFixed(4)}`,
+    );
+  const opps = await sql<
+    {
+      key: string;
+      total: string;
+      status: string;
+      dims: number;
+      sources: number;
+      run: string | null;
+    }[]
+  >`select o.key, o.total_score::text as total, o.status,
+           (select count(*)::int from jsonb_object_keys(o.scores)) as dims,
+           cardinality(o.source_ids) as sources, r.run_ref as run
+      from opportunities o left join research_runs r on r.id = o.research_run_id
+      order by o.updated_at desc limit ${limit * 2}`;
+  for (const o of opps)
+    out(
+      `opportunity ${o.key} | total=${o.total} status=${o.status} dimensions=${o.dims} ` +
+        `sources=${o.sources} run=${o.run ?? '-'}`,
+    );
 } finally {
   await sql.end();
 }

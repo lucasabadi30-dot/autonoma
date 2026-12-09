@@ -27,10 +27,17 @@ describe('agent project render (ADR-0006)', () => {
     const files = render();
     expect([...files.keys()].sort()).toEqual([
       'agents/ceo.md',
+      'agents/market-researcher.md',
+      'agents/opportunity-analyst.md',
       'agents/smoke.md',
+      'deployments/research-ar-daily.md',
+      'deployments/research-us-daily.md',
       'deployments/smoke-daily.md',
       'environments/cloud-default.yaml',
+      'environments/cloud-web.yaml',
       'vaults/ops-ceo.yaml',
+      'vaults/ops-market-researcher.yaml',
+      'vaults/ops-opportunity-analyst.yaml',
       'vaults/ops-smoke.yaml',
     ]);
     const { meta, body } = splitFrontmatter(files.get('agents/smoke.md')!);
@@ -90,5 +97,45 @@ describe('agent project render (ADR-0006)', () => {
     expect(() =>
       renderAgentProject({ env: 'staging', opsApiUrl: 'https://o.test', config: risky, sources }),
     ).toThrow(/web access and spend\/publish tools/);
+  });
+
+  it('renders the research agents with web tools and one daily deployment per market', () => {
+    const files = render();
+    const researcher = splitFrontmatter(files.get('agents/market-researcher.md')!).meta as Record<
+      string,
+      any
+    >;
+    const analyst = splitFrontmatter(files.get('agents/opportunity-analyst.md')!).meta as Record<
+      string,
+      any
+    >;
+    const names = (m: Record<string, any>) =>
+      m.tools.flatMap((t: any) =>
+        t.type === 'mcp_toolset' ? t.configs.map((c: any) => c.name) : [],
+      );
+    expect(names(researcher)).toContain('research_save_findings');
+    expect(names(researcher)).toContain('research_submit_result');
+    expect(names(analyst)).toContain('opportunity_upsert');
+    expect(names(analyst)).not.toContain('research_save_findings');
+    const web = (m: Record<string, any>) =>
+      m.tools
+        .filter((t: any) => t.type !== 'mcp_toolset')
+        .flatMap((t: any) =>
+          (t.configs ?? []).filter((c: any) => c.enabled).map((c: any) => c.name),
+        );
+    expect(web(researcher)).toEqual(['web_search', 'web_fetch']);
+    expect(web(analyst)).toEqual(['web_search']);
+    const us = splitFrontmatter(files.get('deployments/research-us-daily.md')!).meta as Record<
+      string,
+      any
+    >;
+    const ar = splitFrontmatter(files.get('deployments/research-ar-daily.md')!).meta as Record<
+      string,
+      any
+    >;
+    expect(us.schedule.expression).toBe('20 3 * * *');
+    expect(ar.schedule.expression).toBe('20 5 * * *');
+    expect(ar.metadata).toMatchObject({ autonoma_market: 'AR', autonoma_trigger: 'deployment' });
+    expect(us.budget.max_list_cost.amount).toBe('200');
   });
 });

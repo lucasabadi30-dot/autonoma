@@ -44,15 +44,48 @@ run('research tools (real Postgres)', () => {
     verifySources: fakeVerify(verifyCalls),
     trends: { name: 'none', available: false, reason: 'sin acceso' },
     adIntel: { meta_ad_library_api: { available: false, reason: 'no sirve para comerciales' } },
+    mercadolibre: async (query) => {
+      if (query === 'caido') throw new Error('mercadolibre 503');
+      return [
+        {
+          category_id: 'MLA1234',
+          category_name: 'Agendas',
+          domain_name: 'Agendas',
+          path: 'Librería > Agendas',
+          total_items: 4321,
+          permalink: 'https://www.mercadolibre.com.ar/c/agendas',
+          api_url: 'https://api.mercadolibre.com/categories/MLA1234',
+        },
+      ];
+    },
   };
   const tools = toolMap();
   const RESEARCH = [
+    'research_start_run',
+    'research_list_findings',
+    'research_marketplace_ar',
     'research_save_findings',
     'research_get_trends',
     'research_ad_intel',
     'research_submit_result',
   ];
-  const ANALYST = ['opportunity_upsert', 'opportunity_submit_result', 'research_get_trends'];
+  const ANALYST = [
+    'opportunity_upsert',
+    'opportunity_submit_result',
+    'research_get_trends',
+    'research_list_findings',
+  ];
+  const refs: Record<string, string> = {};
+  const start = async (name: string, market: 'US' | 'AR', kind = 'trend_scan') => {
+    const out = await dispatch(tools, researcher(), 'research_start_run', {
+      idempotency_key: key(),
+      market,
+      kind,
+    });
+    if (!out.ok) throw new Error(out.error.message);
+    refs[name] = (out.data as { run_ref: string }).run_ref;
+    return refs[name];
+  };
   let seq = 0;
 
   const ctx = (agent: string, scopes: string[]): ToolContext => ({
@@ -83,6 +116,8 @@ run('research tools (real Postgres)', () => {
   beforeAll(async () => {
     db = await createTestDatabase();
     await db.sql`insert into kill_switch (id, engaged) values (1, false)`;
+    await start('us', 'US');
+    await start('ar-empty', 'AR');
   });
   afterAll(async () => {
     await db?.drop();
@@ -92,8 +127,7 @@ run('research tools (real Postgres)', () => {
     const out = data(
       await dispatch(tools, researcher(), 'research_save_findings', {
         idempotency_key: key(),
-        run_ref: 'us-2026-12-09-trends',
-        run_kind: 'trend_scan',
+        run_ref: refs.us,
         market: 'US',
         findings: [
           finding('Planners digitales en Etsy', ['/ok-1', '/wall-1']),
@@ -136,8 +170,7 @@ run('research tools (real Postgres)', () => {
     f.sources[0] = { ...f.sources[0]!, excerpt: long } as (typeof f.sources)[number];
     const out = await dispatch(tools, researcher(), 'research_save_findings', {
       idempotency_key: key(),
-      run_ref: 'us-2026-12-09-trends',
-      run_kind: 'trend_scan',
+      run_ref: refs.us,
       market: 'US',
       findings: [f],
     });
@@ -150,8 +183,7 @@ run('research tools (real Postgres)', () => {
     data(
       await dispatch(tools, researcher(), 'research_save_findings', {
         idempotency_key: key(),
-        run_ref: 'us-2026-12-09-trends',
-        run_kind: 'trend_scan',
+        run_ref: refs.us,
         market: 'US',
         findings: [finding('Otro hallazgo con la misma fuente', ['/ok-1'])],
       }),
@@ -166,8 +198,7 @@ run('research tools (real Postgres)', () => {
       'research_save_findings',
       {
         idempotency_key: key(),
-        run_ref: 'us-2026-12-09-trends',
-        run_kind: 'trend_scan',
+        run_ref: refs.us,
         market: 'US',
         findings: [finding('Intruso', ['/ok-9'])],
       },
@@ -175,19 +206,25 @@ run('research tools (real Postgres)', () => {
     expect(other).toMatchObject({ ok: false, error: { code: 'invalid_input' } });
     const market = await dispatch(tools, researcher(), 'research_save_findings', {
       idempotency_key: key(),
-      run_ref: 'us-2026-12-09-trends',
-      run_kind: 'trend_scan',
+      run_ref: refs.us,
       market: 'AR',
       findings: [finding('Mercado cruzado', ['/ok-9'])],
     });
     expect(!market.ok && market.error.message).toContain('is a US run');
+    const unknown = await dispatch(tools, researcher(), 'research_save_findings', {
+      idempotency_key: key(),
+      run_ref: 'us-20261209-trend-scan-000000',
+      market: 'US',
+      findings: [finding('Sin corrida', ['/ok-9'])],
+    });
+    expect(!unknown.ok && unknown.error.message).toContain('research_start_run first');
   });
 
   it('closes the run with counts from the database, then refuses more findings', async () => {
     const out = data(
       await dispatch(tools, researcher(), 'research_submit_result', {
         idempotency_key: key(),
-        run_ref: 'us-2026-12-09-trends',
+        run_ref: refs.us,
         market: 'US',
         summary_md: 'Resumen de la corrida: planners digitales con demanda sostenida en EE.UU.',
         themes: ['planners'],
@@ -196,15 +233,14 @@ run('research tools (real Postgres)', () => {
     expect(out).toMatchObject({ status: 'completed', findings_with_verified_sources: 2 });
     const late = await dispatch(tools, researcher(), 'research_save_findings', {
       idempotency_key: key(),
-      run_ref: 'us-2026-12-09-trends',
-      run_kind: 'trend_scan',
+      run_ref: refs.us,
       market: 'US',
       findings: [finding('Tarde', ['/ok-3'])],
     });
     expect(!late.ok && late.error.message).toContain('already submitted');
     const empty = await dispatch(tools, researcher(), 'research_submit_result', {
       idempotency_key: key(),
-      run_ref: 'ar-2026-12-09-nothing',
+      run_ref: refs['ar-empty'],
       market: 'AR',
       summary_md: 'Una corrida que nunca guardó hallazgos no puede cerrarse como completa.',
     });
@@ -221,13 +257,20 @@ run('research tools (real Postgres)', () => {
           await dispatch(tools, researcher(), 'research_save_findings', {
             idempotency_key: key(),
             run_ref: ref,
-            run_kind: 'niche_deep_dive',
             market,
             findings: titles.map((t, i) => finding(t, [`/ok-${ref}-${i}`])),
           }),
         ).accepted.map((a: { finding_id: string }) => a.finding_id) as string[];
-      us = await save('us-2026-12-10-deep', 'US', ['US uno', 'US dos', 'US tres']);
-      ar = await save('ar-2026-12-10-deep', 'AR', ['AR uno', 'AR dos', 'AR tres']);
+      us = await save(await start('us-deep', 'US', 'niche_deep_dive'), 'US', [
+        'US uno',
+        'US dos',
+        'US tres',
+      ]);
+      ar = await save(await start('ar-deep', 'AR', 'niche_deep_dive'), 'AR', [
+        'AR uno',
+        'AR dos',
+        'AR tres',
+      ]);
     });
 
     const scores = (over: Record<string, unknown> = {}) => {
@@ -248,7 +291,7 @@ run('research tools (real Postgres)', () => {
     const opp = (k: string, over: Record<string, unknown> = {}) => ({
       idempotency_key: key(),
       key: k,
-      research_run_ref: 'ar-2026-12-10-deep',
+      research_run_ref: refs['ar-deep'],
       niche: { slug: 'planners-digitales', name: 'Planners digitales' },
       title: 'Planner digital para emprendedoras argentinas',
       thesis_md:
@@ -342,14 +385,14 @@ run('research tools (real Postgres)', () => {
     it('submit checks the keys and needs a reason when there are none', async () => {
       const bad = await dispatch(tools, analyst(), 'opportunity_submit_result', {
         idempotency_key: key(),
-        research_run_ref: 'ar-2026-12-10-deep',
+        research_run_ref: refs['ar-deep'],
         opportunity_keys: ['planner-ar', 'nope'],
         summary_md: 'Resumen de las oportunidades puntuadas para la corrida argentina.',
       });
       expect(!bad.ok && bad.error.message).toContain('nope');
       const none = await dispatch(tools, analyst(), 'opportunity_submit_result', {
         idempotency_key: key(),
-        research_run_ref: 'ar-2026-12-10-deep',
+        research_run_ref: refs['ar-deep'],
         opportunity_keys: [],
         summary_md: 'Resumen de las oportunidades puntuadas para la corrida argentina.',
       });
@@ -357,7 +400,7 @@ run('research tools (real Postgres)', () => {
       const ok = data(
         await dispatch(tools, analyst(), 'opportunity_submit_result', {
           idempotency_key: key(),
-          research_run_ref: 'ar-2026-12-10-deep',
+          research_run_ref: refs['ar-deep'],
           opportunity_keys: ['planner-ar', 'dieta-ar'],
           summary_md: 'Resumen de las oportunidades puntuadas para la corrida argentina.',
         }),
@@ -393,5 +436,30 @@ run('research tools (real Postgres)', () => {
     expect(out.providers.meta_ad_library_api.available).toBe(false);
     expect(out.results).toHaveLength(1);
     expect(out.results[0]).toMatchObject({ title: 'Planner 90 días activo' });
+  });
+
+  it('mercado libre: category sizes, and a clear fallback when the API fails', async () => {
+    const ok = data(
+      await dispatch(tools, researcher(), 'research_marketplace_ar', { query: 'planner' }),
+    );
+    expect(ok).toMatchObject({ available: true, categories: [{ total_items: 4321 }] });
+    const down = data(
+      await dispatch(tools, researcher(), 'research_marketplace_ar', { query: 'caido' }),
+    );
+    expect(down).toMatchObject({ available: false, categories: [] });
+  });
+
+  it('start_run generates the run_ref server-side; list_findings returns ids and sources', async () => {
+    expect(refs.us).toMatch(/^us-\d{8}-trend-scan-[0-9a-f]{6}$/);
+    const byRun = data(
+      await dispatch(tools, analyst(), 'research_list_findings', { run_ref: refs.us }),
+    );
+    expect(byRun.count).toBe(2);
+    expect(byRun.findings[0].sources[0]).toHaveProperty('status');
+    const byMarket = data(
+      await dispatch(tools, analyst(), 'research_list_findings', { market: 'US' }),
+    );
+    // Only completed runs count when listing by market: the US trend run (2) + deep dive (3).
+    expect(byMarket.findings.map((f: { market: string }) => f.market)).not.toContain('AR');
   });
 });

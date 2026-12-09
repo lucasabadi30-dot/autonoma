@@ -12,6 +12,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@autonoma/db": "workspace:*",
     "@autonoma/shared": "workspace:*",
     "@sentry/nextjs": "11.24.0",
     "next": "16.5.1",
