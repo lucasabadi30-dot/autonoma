@@ -71,3 +71,10 @@ export function resolveModel(models: Models, alias: 'strategic' | 'writer' | 'ch
 export function defaultsAsSettings(defaults: Defaults): { key: string; value: unknown }[] {
   return Object.entries(defaults).map(([key, value]) => ({ key, value }));
 }
+
+/** Token scopes for an agent: its Ops API tools plus its submit tool (§7, ADR-0005). */
+export function agentScopes(agents: AgentsConfig, agent: string): string[] {
+  const def = agents.agents[agent];
+  if (!def) throw new Error(`unknown agent ${agent}`);
+  return [...def.ops_tools, def.submit_tool];
+}

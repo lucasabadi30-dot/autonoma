@@ -125,6 +125,9 @@ export const MediaModelsSchema = z
     { message: 'a verified media alias must name a model' },
   );
 
+/** Ops API tool name: `dominio_accion` in snake_case (§7.2). */
+export const OpsToolName = z.string().regex(/^[a-z]+(_[a-z]+)+$/, 'tool names are dominio_accion');
+
 const cron = z.string().regex(/^(\S+\s+){4}\S+$/, 'cron needs 5 fields');
 const trigger = z.union([
   z.strictObject({ cron, market: z.enum(['US', 'AR']).optional() }),
@@ -143,6 +146,10 @@ export const AgentsSchema = z
         triggers: z.array(trigger).min(1),
         web: z.union([z.boolean(), z.literal('limited')]),
         budget_usd_per_session: z.number().positive(),
+        ops_tools: z.array(OpsToolName).min(1),
+        submit_tool: OpsToolName.refine((n) => n.endsWith('_submit_result'), {
+          message: 'submit_tool must be a *_submit_result tool (§8.1)',
+        }),
       }),
     ),
   })
@@ -152,6 +159,22 @@ export const AgentsSchema = z
         ag.triggers.every((t) => !('cron' in t) || t.cron.split(/\s+/)[0] !== '0'),
       ),
     { message: 'avoid minute :00 in agent crons (§9.2)' },
+  )
+  .refine(
+    (a) =>
+      Object.values(a.agents).every(
+        (ag) =>
+          new Set(ag.ops_tools).size === ag.ops_tools.length &&
+          !ag.ops_tools.some((t) => t.endsWith('_submit_result')),
+      ),
+    { message: 'ops_tools must be unique and must not list submit tools (use submit_tool)' },
+  )
+  .refine(
+    (a) => {
+      const submits = Object.values(a.agents).map((ag) => ag.submit_tool);
+      return new Set(submits).size === submits.length;
+    },
+    { message: 'each agent needs its own submit_tool' },
   );
 
 export const ScoringSchema = z

@@ -3,59 +3,128 @@
 # jitter de hasta 9 min. Presupuesto en USD (precio de lista); el AgentRunner lo
 # convierte a `max_list_cost` en centavos string.
 timezone: America/Argentina/Buenos_Aires
+# ops_tools: herramientas de la Ops API que el token del agente puede ver y llamar
+# (PROMPT_MAESTRO §7.2/§8.3). submit_tool: su herramienta *_submit_result (§8.1).
+# El scope del token es ops_tools + submit_tool; el render de definiciones de
+# Managed Agents habilita exactamente esas mismas herramientas (defensa en capas).
 agents:
+  # Agente de humo de la Etapa 2: busca en memoria y entrega un eco validado.
+  smoke:
+    model: checker
+    triggers: [{ cron: '25 8 * * *' }]
+    web: false
+    budget_usd_per_session: 0.5
+    ops_tools: [memory_search]
+    submit_tool: echo_submit_result
   ceo:
     model: strategic
     triggers: [{ cron: '10 7 * * *' }, { event: critical_alert }]
     web: false
     budget_usd_per_session: 3
+    ops_tools:
+      [
+        memory_search,
+        opportunity_decide,
+        pipeline_start,
+        pipeline_status,
+        pipeline_retry,
+        brand_propose,
+        brand_get,
+        offer_set,
+        finance_report,
+        meta_account_status,
+        decision_log,
+        human_task_create,
+        alert_raise,
+        refund_issue,
+      ]
+    submit_tool: ceo_submit_result
   market-researcher:
     model: writer
     deep_dive_model: strategic
     triggers: [{ cron: '20 3 * * *', market: US }, { cron: '20 5 * * *', market: AR }]
     web: true
     budget_usd_per_session: 4
+    ops_tools:
+      [memory_search, research_save_findings, research_get_trends, research_ad_intel, alert_raise]
+    submit_tool: research_submit_result
   opportunity-analyst:
     model: strategic
     triggers: [{ event: research_run_finished }]
     web: limited
     budget_usd_per_session: 3
+    ops_tools: [memory_search, research_get_trends, opportunity_upsert, decision_log, alert_raise]
+    submit_tool: opportunity_submit_result
   product-architect:
     model: strategic
     triggers: [{ event: pipeline }]
     web: true
     budget_usd_per_session: 3
+    ops_tools: [memory_search, product_set_outline, render_request, render_status, alert_raise]
+    submit_tool: product_architect_submit_result
   content-writer:
     model: writer
     triggers: [{ event: pipeline }]
     web: true
     budget_usd_per_session: 6
+    ops_tools: [memory_search, product_write_section, alert_raise]
+    submit_tool: content_writer_submit_result
   fact-checker:
     model: writer
     triggers: [{ event: pipeline }]
     web: true
     budget_usd_per_session: 4
+    ops_tools: [memory_search, product_fact_report, alert_raise]
+    submit_tool: fact_checker_submit_result
   compliance-reviewer:
     model: checker
     escalation_model: writer
     triggers: [{ event: pipeline }]
     web: false
     budget_usd_per_session: 1
+    ops_tools: [memory_search, product_compliance_report, alert_raise]
+    submit_tool: compliance_submit_result
   brand-designer:
     model: strategic
     triggers: [{ event: pipeline }]
     web: false
     budget_usd_per_session: 4
+    ops_tools:
+      [
+        memory_search,
+        brand_propose,
+        brand_get,
+        media_generate,
+        render_request,
+        render_status,
+        decision_log,
+        human_task_create,
+        alert_raise,
+      ]
+    submit_tool: brand_submit_result
   page-builder:
     model: writer
     triggers: [{ event: pipeline }]
     web: false
     budget_usd_per_session: 3
+    ops_tools: [memory_search, page_save_spec, page_preview, page_publish, alert_raise]
+    submit_tool: page_submit_result
   creative-director:
     model: strategic
     triggers: [{ event: pipeline }, { cron: '50 4 * * 2' }]
     web: false
     budget_usd_per_session: 8
+    ops_tools:
+      [
+        memory_search,
+        research_ad_intel,
+        creative_save,
+        media_generate,
+        render_request,
+        render_status,
+        alert_raise,
+      ]
+    submit_tool: creative_submit_result
   media-buyer:
     model: strategic
     triggers:
@@ -67,13 +136,41 @@ agents:
       ]
     web: false
     budget_usd_per_session: 2
+    ops_tools:
+      [
+        memory_search,
+        meta_upload_creative,
+        meta_launch_test,
+        meta_update,
+        meta_get_insights,
+        meta_account_status,
+        experiment_create,
+        experiment_conclude,
+        decision_log,
+        alert_raise,
+      ]
+    submit_tool: media_buyer_submit_result
   finance-analyst:
     model: writer
     triggers: [{ cron: '30 6 * * *' }, { cron: '50 6 * * 1' }]
     web: false
     budget_usd_per_session: 1
+    ops_tools:
+      [memory_search, finance_report, meta_get_insights, offer_set, decision_log, alert_raise]
+    submit_tool: finance_submit_result
   learning-analyst:
     model: strategic
     triggers: [{ cron: '10 4 * * 1' }, { event: test_closed }]
     web: false
     budget_usd_per_session: 3
+    ops_tools:
+      [
+        memory_search,
+        meta_get_insights,
+        finance_report,
+        experiment_conclude,
+        learning_upsert,
+        decision_log,
+        alert_raise,
+      ]
+    submit_tool: learning_submit_result

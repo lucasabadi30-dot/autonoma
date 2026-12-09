@@ -2,7 +2,7 @@ import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { CONFIG_DIR, defaultsAsSettings, loadConfig, resolveModel } from './index.js';
+import { CONFIG_DIR, agentScopes, defaultsAsSettings, loadConfig, resolveModel } from './index.js';
 
 function copyConfigWith(file: string, edit: (s: string) => string): string {
   const dir = mkdtempSync(join(tmpdir(), 'cfg-'));
@@ -18,7 +18,7 @@ describe('config', () => {
     const cfg = loadConfig();
     expect(cfg.defaults.pricing.main_price_ars).toBe(19900);
     expect(cfg.defaults.budgets.global_daily_cap_ars).toBe(0);
-    expect(Object.keys(cfg.agents.agents)).toHaveLength(13);
+    expect(Object.keys(cfg.agents.agents)).toHaveLength(14);
   });
 
   it('never configures sampling parameters and sends effort only when set', () => {
@@ -49,6 +49,31 @@ describe('config', () => {
       s.replace(/(['"])10 7 \* \* \*\1/, "'0 7 * * *'"),
     );
     expect(() => loadConfig(dir)).toThrow(/minute :00/);
+  });
+
+  it('gives every agent memory_search, alert_raise (except smoke) and its own submit tool', () => {
+    const { agents } = loadConfig();
+    for (const name of Object.keys(agents.agents)) {
+      const scopes = agentScopes(agents, name);
+      expect(scopes).toContain('memory_search');
+      if (name !== 'smoke') expect(scopes).toContain('alert_raise');
+      expect(scopes.at(-1)).toMatch(/_submit_result$/);
+    }
+    expect(agentScopes(agents, 'smoke')).toEqual(['memory_search', 'echo_submit_result']);
+    expect(agentScopes(agents, 'ceo')).toContain('refund_issue');
+    expect(agentScopes(agents, 'media-buyer')).not.toContain('refund_issue');
+    expect(() => agentScopes(agents, 'nobody')).toThrow(/unknown agent/);
+  });
+
+  it('rejects submit tools listed under ops_tools and shared submit tools', () => {
+    const listed = copyConfigWith('agents.yaml', (s) =>
+      s.replace('ops_tools: [memory_search]', 'ops_tools: [memory_search, echo_submit_result]'),
+    );
+    expect(() => loadConfig(listed)).toThrow(/must not list submit tools/);
+    const shared = copyConfigWith('agents.yaml', (s) =>
+      s.replace('submit_tool: ceo_submit_result', 'submit_tool: echo_submit_result'),
+    );
+    expect(() => loadConfig(shared)).toThrow(/its own submit_tool/);
   });
 
   it('rejects unknown keys (typos)', () => {
