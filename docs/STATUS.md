@@ -91,6 +91,19 @@ Diseño y desvíos en **ADR-0009**.
 - Verificador: SSRF (IPs privadas, metadata, redirección a interna, puertos, credenciales), muros anti-bot, 404, no-HTML, bucles de redirección, título inventado, **página con instrucciones maliciosas** (sólo se compara el título: no altera nada).
 - Integración (Postgres real): hallazgos aceptados/rechazados por estado de fuente; extracto de 26 palabras rechazado; reutilización de fuentes verificadas; corridas por agente y mercado; cierre con conteos de la DB; total ponderado con dimensiones inversas; evidencia mínima por mercado; flags bloqueantes; no se re-puntúa una oportunidad decidida; disparo del analista una vez por corrida AR con un reintento; vista con escape de HTML y contraseña.
 
+### Staging (2026-12-09)
+
+Corridas manuales de validación (`agents-staging` modo `deployment`, que dispara el deployment real y espera su corrida):
+
+| Corrida | Agente / mercado | Sesión | Hallazgos | Fuentes verificadas | Extractos > 25 palabras | Costo USD |
+|---|---|---|---|---|---|---|
+| `us-20261209-trend-scan-5affac` (Actions `48318106830`) | market-researcher / US | `sesn_01Ck8XgLTrqMaSc51s62W2ZP` | 13 | 19 | 0 | 0,30 |
+| `ar-20261209-niche-deep-dive-5bfe65` (Actions `48324203542`) | market-researcher / AR | `sesn_01CzTLCpjiAuJRBEAwVXPSPD` | 10 | 15 | 0 | 0,33 |
+
+- La corrida AR usó `research_marketplace_ar` 4 veces (Mercado Libre público) y `research_get_trends` (no disponible, como se esperaba).
+- Costo por día de investigación medido: **USD 0,63** (tope de sesión: USD 2 cada una).
+- `deploy-staging` detectaba cambios del worker sólo contra `HEAD^`: un commit que sólo tocaba workflows dejó el worker viejo. Ahora compara contra el último deploy exitoso (`43d61d0`); worker redesplegado a mano (corrida `48318650481`).
+
 ### Criterios (§23 Etapa 3)
 
 - [ ] 3 corridas automáticas consecutivas con ≥ 10 hallazgos con fuentes válidas cada una — pendiente (corridas diarias en staging).
