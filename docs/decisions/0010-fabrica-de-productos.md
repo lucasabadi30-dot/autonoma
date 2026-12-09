@@ -54,7 +54,7 @@
    - Hallazgo al implementar: pdf.js extrae ligaduras ("ﬁ"), así que el texto se normaliza con NFKC, y los descargos se imprimen sin guiones de corte.
 5. **Imagen del worker.**
    - `playwright({ browsers: ['chromium'] })` y `aptGet({ packages: ['libreoffice-calc-nogui'] })`.
-   - Quedan como `external` los paquetes que leen archivos propios en runtime: pagedjs, @fontsource, pdfjs-dist y exceljs.
+   - Quedan como `external` playwright, pdfjs-dist y exceljs (import estático). Paged.js y las fuentes @fontsource se leen con `createRequire` en runtime: el bundler no los sigue, así que se instalan con `additionalPackages` y versión fija (lo pidió el build del primer deploy).
    - `product-render` corre en `medium-1x` con `retry: 1`, porque los intentos los cuenta el pipeline.
    - Después de cada deploy, `scripts/render-selftest.mjs` dispara `product-render-selftest` (PDF de 3 o más páginas con fuentes embebidas y XLSX recalculado). Si el bundle no encuentra Paged.js o las fuentes, falla ahí y no en un producto real.
 6. **Rúbrica LLM (§12.5)**: una sola llamada a la Messages API con el modelo `writer`, con salida estructurada validada por el SDK y otra vez en código (enteros de 1 a 5). Aprueba con promedio de 4 o más y ningún criterio por debajo de 3. El texto del producto se trata como dato.

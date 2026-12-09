@@ -1,4 +1,9 @@
-import { additionalFiles, aptGet, syncEnvVars } from '@trigger.dev/build/extensions/core';
+import {
+  additionalFiles,
+  additionalPackages,
+  aptGet,
+  syncEnvVars,
+} from '@trigger.dev/build/extensions/core';
 import { playwright } from '@trigger.dev/build/extensions/playwright';
 import { defineConfig } from '@trigger.dev/sdk';
 
@@ -11,22 +16,24 @@ export default defineConfig({
   // cwd = build dir in dev and deploy, so ./assets resolves the same everywhere.
   legacyDevProcessCwdBehaviour: false,
   build: {
-    // Packages that read their own files at runtime (Paged.js polyfill, font files, pdf.js
-    // worker) or ship binaries stay installed instead of bundled (ADR-0010).
-    external: [
-      'playwright',
-      'pagedjs',
-      '@fontsource/lora',
-      '@fontsource/inter',
-      '@fontsource/montserrat',
-      'pdfjs-dist',
-      'exceljs',
-    ],
+    // Packages with native parts or files of their own, imported statically: kept installed
+    // instead of bundled (ADR-0010).
+    external: ['playwright', 'pdfjs-dist', 'exceljs'],
     extensions: [
       additionalFiles({ files: ['./assets/**'] }),
       // Etapa 4 render: Chromium for Paged.js → PDF, LibreOffice headless to recalculate XLSX.
       playwright({ browsers: ['chromium'] }),
       aptGet({ packages: ['libreoffice-calc-nogui'] }),
+      // Read through createRequire at runtime (Paged.js polyfill, OFL font files): the bundler
+      // cannot follow them, so the build asks to install them in the image (deploy 2026-12-09).
+      additionalPackages({
+        packages: [
+          'pagedjs@0.4.3',
+          '@fontsource/lora@5.3.1',
+          '@fontsource/inter@5.3.1',
+          '@fontsource/montserrat@5.3.1',
+        ],
+      }),
       // CI only (TRIGGER_SYNC_ENV=1): push the runtime env from GitHub secrets
       // into the Trigger.dev environment being deployed (ADR-0008).
       syncEnvVars(() => workerEnvFromCi()),
