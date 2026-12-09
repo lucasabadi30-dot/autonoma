@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "origin": {
+    "base_url": "https://api.anthropic.com",
+    "organization_id": "d9293843-f9b2-4241-ba7d-efe3d37555b6",
+    "workspace_id": "wrkspc_012NWqhUGtN9xgb7VZcRUDPU"
+  },
+  "resources": {
+    "./environments/cloud-default.yaml": {
+      "kind": "environment",
+      "id": "env_01XLTQfLSn7sKzFyAXV7A12F",
+      "hash": "b99d87ad46c7a3602a8b4c8e96f995f6",
+      "remote_hash": "61c46372b85246444bdf22985a9fa0bc",
+      "stamp": "2026-12-09T13:12:47.408534Z"
+    },
+    "./vaults/ops-ceo.yaml": {
+      "kind": "vault",
+      "id": "vlt_011ChrD9iNme1ffGRPEhAaQv",
+      "hash": "e99796fcb47c915e0261bb3d254fb66d",
+      "remote_hash": "e99796fcb47c915e0261bb3d254fb66d",
+      "stamp": "2026-12-09T13:12:47.544089Z"
+    },
+    "./vaults/ops-smoke.yaml": {
+      "kind": "vault",
+      "id": "vlt_011ChrD9isni4eBPuZsipY7D",
+      "hash": "9d8cc260329e3f4ff77748b9919522fc",
+      "remote_hash": "9d8cc260329e3f4ff77748b9919522fc",
+      "stamp": "2026-12-09T13:12:47.661910Z"
+    }
+  }
+}
