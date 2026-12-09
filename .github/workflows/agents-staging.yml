@@ -42,17 +42,15 @@ jobs:
         with:
           node-version-file: .nvmrc
           package-manager-cache: false
-      - uses: actions/setup-go@v6
-        with:
-          go-version: '1.25'
-          cache: false
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
       - run: pnpm turbo run build --filter=@autonoma/agents...
       - name: Install ant CLI
+        env:
+          ANT_VERSION: 2.17.0
         run: |
-          go install github.com/anthropics/anthropic-cli/v2/cmd/ant@latest
-          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+          curl -fsSL "https://github.com/anthropics/anthropic-cli/releases/download/v${ANT_VERSION}/ant_${ANT_VERSION}_linux_amd64.tar.gz" \
+            | sudo tar -xz -C /usr/local/bin ant
       - run: ant --version
 
       - name: Resolve ops-api URL and token salt (Railway)
