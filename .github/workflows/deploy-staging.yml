@@ -110,6 +110,7 @@ jobs:
           AGENT_RUNTIME: managed
           LOG_LEVEL: info
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
         run: |
           export SENTRY_DSN="${SENTRY_DSN_WORKER:-}"
           node scripts/sync-assets.mjs
@@ -120,6 +121,13 @@ jobs:
         continue-on-error: true
         working-directory: apps/worker
         run: node scripts/check-heartbeat.mjs
+
+      - name: Render selftest (Chromium, fonts, LibreOffice in the worker image)
+        if: steps.worker_deploy.outcome == 'success' && env.TRIGGER_SECRET_KEY != ''
+        continue-on-error: true
+        working-directory: apps/worker
+        timeout-minutes: 15
+        run: node scripts/render-selftest.mjs
 
       - name: Deploy storefront and dashboard to Vercel
         if: env.VERCEL_TOKEN != ''

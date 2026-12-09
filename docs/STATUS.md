@@ -4,7 +4,10 @@
 |---|---|---|
 | 0 — Preparación y verificación de supuestos | ✅ Cerrada con excepciones documentadas (ADR-0004) | `stage-0-done` |
 | 1 — Infraestructura inicial | ✅ Cerrada 2026-12-09: los 4 servicios responden `/health` en staging | `stage-1-done` |
-| 2–14 | ⏸️ No iniciadas | — |
+| 2 — Agentes y Ops API | ✅ Cerrada 2026-12-09 | `stage-2-done` |
+| 3 — Motor de investigación | 🔄 En curso: ciclo diario automático andando; faltan 3 días seguidos | — |
+| 4 — Generación de productos | 🔄 En curso: fábrica implementada y probada local; falta correrla en staging | — |
+| 5–14 | ⏸️ No iniciadas | — |
 
 ## Etapa 0 — 2026-12-08
 
@@ -72,6 +75,42 @@
 - [x] Ningún secreto en el repo (gitleaks sobre todo el historial en CI).
 
 Etapa 1 **cerrada** con tag `stage-1-done` (local: la sesión no puede pushear tags).
+
+## Etapa 4 — en curso — 2026-12-09
+
+Diseño y desvíos en **ADR-0010**.
+
+### Hecho (verificado local)
+
+- **Generadores**: e-book en 2 estilos (`clasico` 6×9 in Lora, `moderno` A4 Inter/Montserrat) con Paged.js 0.4.3 + Chromium (índice con números de página, encabezados por capítulo, fuentes OFL embebidas, citas numeradas, sin red); planillas con exceljs 4.4.0 (fórmulas de una lista blanca, validaciones, formato condicional, hoja de instrucciones) validadas con LibreOffice headless; calendario imprimible.
+- **QA determinística** (`@autonoma/product-qa`): PDF abre, fuentes embebidas, sin páginas en blanco, páginas útiles, índice = páginas reales, enlaces http(s), descargos presentes, similitud de 5-gramas, `[[CHECK]]` resueltos, citas conocidas, repetición (aviso).
+- **Migración 0008** (aplicada en staging por `deploy-staging`): `products` (estilo, riesgos, fuentes), `product_components` (clave, oferta, QA), `product_sections`, `pipeline_runs` con un pipeline vivo por producto.
+- **Herramientas Ops API**: `product_get_brief`, `product_set_outline`, `product_write_section`, `product_fact_report`, `product_compliance_report` y sus `*_submit_result`. Validan en el servidor largo, fuentes citables (sólo `verified`/`blocked`), citas ≤ 25 palabras, copia literal (≤ 11 palabras seguidas de un extracto y < 2 % de 5-gramas), HTML, `[[CHECK]]` y veredictos de cumplimiento.
+- **Agentes** `product-architect`, `content-writer`, `fact-checker`, `compliance-reviewer` (prompts en `agents/definitions/`).
+- **Pipeline** (`@autonoma/agents` `pipeline.ts`): `approved → outline_ready → content_written → fact_checked → designed → product_qa_passed → offer_set`, derivado de la base, reanudable, con tandas de ≤ 2.500 palabras, 2 sesiones en paralelo, 2 intentos por paso, una ronda de corrección de cumplimiento, ofertas por defecto (ARS 19.900 + bono ARS 5.000) y costo por producto. Aprobación con `agents:approve` / `agents-staging` modo `approve` (respeta `max_parallel_pipelines` y un pipeline por nicho).
+- **Build** (`@autonoma/product-build`): arma cada componente desde el catálogo, renderiza, corre la QA, guarda en el bucket privado `products` y en `assets`; **rúbrica LLM** (Messages API, salida estructurada, promedio ≥ 4 y ningún criterio < 3).
+- **Worker**: tareas `product-pipeline-advance`, `product-pipelines` (cron cada 10 min), `product-render` (`medium-1x`), `product-rubric`, `product-render-selftest` (corre después de cada deploy); imagen con `playwright()` + `aptGet(libreoffice-calc-nogui)`.
+
+### Pruebas
+
+- Unit de render: escape de Markdown/HTML, citas, `[[CHECK]]`, calendario; planillas (lista blanca de funciones, fórmulas que calculan y errores detectados por LibreOffice); QA sobre un PDF real.
+- Integración de herramientas (Postgres real, 6 tests): brief sólo con fuentes verificadas y descargos por riesgo; arquitecto rechaza fuentes ajenas y e-books cortos; el redactor no puede tocar el índice; largo, fuente no verificada, cita larga, copia literal y HTML rechazados; verificador exige un veredicto por marca y verifica fuentes nuevas; cumplimiento con reglas de veredicto y revisiones registradas.
+- Pipeline (5 unit + 5 integración): aprobación idempotente con límites; arquitecto → redactores en paralelo → **reanudación tras matar el worker en `content_written` con las mismas claves de idempotencia** → verificador → cumplimiento `fix` → corrección sólo de la sección objetada → segunda revisión → render → rúbrica → ofertas → `offer_set`; costo registrado; falla tras 2 sesiones rotas con alerta y decisión.
+- Build real (Postgres + Chromium + LibreOffice): e-book de 8 secciones (≥ 20 páginas útiles con `min_useful_pages` justificado), planilla y calendario; índice coincide; descargo de finanzas presente en el PDF; archivos y `assets`; la QA falla (sin excepción) con un `[[CHECK]]` sin resolver o pocas páginas.
+- Rúbrica: umbrales y esquema JSON de salida.
+
+### Criterios (§23 Etapa 4)
+
+- [ ] 2 productos de nichos distintos end-to-end sin intervención, cada uno con su bono — pendiente (staging; requiere `SUPABASE_SECRET_KEY`, OWNER_TODO G).
+- [ ] PDFs ≥ 40 páginas útiles (o lo justificado por el architect) — validado por la QA; pendiente en productos reales.
+- [ ] XLSX con fórmulas funcionando — validado con LibreOffice en tests; pendiente en el worker (selftest).
+- [ ] QA ≥ 4/5 — rúbrica implementada; pendiente en productos reales.
+- [ ] Similitud < 2 % — validado al guardar y en la QA.
+- [ ] 100 % de `[[CHECK]]` resueltos — validado al verificar y en la QA.
+- [ ] Descargos según riesgos — insertados por el sistema y verificados en el PDF.
+- [ ] Costo por producto registrado — implementado (`quality_report.cost`); pendiente en staging.
+- [x] Test de reanudación (matar el worker en `content_written`).
+- [ ] Evals de redacción (no inventar credenciales/testimonios) — pendiente.
 
 ## Etapa 3 — en curso — 2026-12-09
 

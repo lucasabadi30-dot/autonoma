@@ -40,3 +40,10 @@
 - **Sin duración máxima** de run; hay que fijar `maxDuration` default en `trigger.config.ts` (mínimo 5 s).
 - Scheduled tasks con cron (declarativas o imperativas). Zona horaria: soportada (ver tasks/scheduled).
 - Recepción de webhooks HTTP propios: no es el modelo de Trigger.dev → se confirma ADR-0002 D6 (los webhooks entran por ops-api/storefront y encolan).
+
+## Verificado 2026-12-09 (render de productos, Etapa 4 — ADR-0010)
+
+- `build.external: [...]`: paquetes fuera del bundle, agregados a un `package.json` generado con la versión de `node_modules`. La doc **no** dice si los archivos internos de un paquete externo se pueden leer con `fs` o `require.resolve` → lo cubre el autodiagnóstico `product-render-selftest` después de cada deploy.
+- `playwright()` (`@trigger.dev/build/extensions/playwright`): opciones `browsers` (default `["chromium"]`), `headless` (default `true`) y `version` (se detecta de las dependencias; una versión distinta "rompe"). En el build fija `PLAYWRIGHT_BROWSERS_PATH=/ms-playwright`. Sólo afecta build y deploy, no `trigger dev`.
+- `aptGet({ packages: [...] })` (`@trigger.dev/build/extensions/core`): instala paquetes del sistema en la imagen. Se usa `libreoffice-calc-nogui`.
+- Máquinas: `micro` 0,25/0,25; `small-1x` (default) 0,5/0,5; `small-2x` 1/1; **`medium-1x` 1 vCPU / 2 GB**; `medium-2x` 2/4; `large-1x` 4/8; `large-2x` 8/16. Se fija con `machine: "medium-1x"` en la tarea.

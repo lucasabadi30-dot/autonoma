@@ -21,7 +21,8 @@
     "agents:run": "node dist/cli/run.js",
     "agents:archive": "node dist/cli/archive.js",
     "agents:deployment-run": "node dist/cli/deployment-run.js",
-    "agents:report": "node dist/cli/report.js"
+    "agents:report": "node dist/cli/report.js",
+    "agents:approve": "node dist/cli/approve.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.18.0",

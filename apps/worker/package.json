@@ -18,9 +18,15 @@
     "@autonoma/config": "workspace:*",
     "@autonoma/db": "workspace:*",
     "@autonoma/integration-anthropic": "workspace:*",
+    "@autonoma/integration-storage": "workspace:*",
+    "@autonoma/product-build": "workspace:*",
+    "@autonoma/product-qa": "workspace:*",
     "@autonoma/shared": "workspace:*",
+    "@autonoma/template-ebook": "workspace:*",
+    "@autonoma/template-sheets": "workspace:*",
     "@sentry/node": "11.24.0",
     "@trigger.dev/sdk": "4.9.4",
+    "playwright": "1.63.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {

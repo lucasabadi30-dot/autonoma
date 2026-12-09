@@ -92,6 +92,36 @@ try {
       `opportunity ${o.key} | total=${o.total} status=${o.status} dimensions=${o.dims} ` +
         `sources=${o.sources} run=${o.run ?? '-'}`,
     );
+  const pipelines = await sql<
+    {
+      id: string;
+      state: string;
+      product: string;
+      status: string;
+      sections: number;
+      done: number;
+      last_error: string | null;
+      quality: {
+        deterministic?: { passed?: boolean };
+        rubric?: { average?: number };
+        cost?: { total_usd_micros?: number };
+      } | null;
+    }[]
+  >`select r.id, r.state, p.slug as product, p.status, r.last_error, p.quality_report as quality,
+           (select count(*)::int from product_sections s join product_components c on c.id = s.component_id
+             where c.product_id = p.id) as sections,
+           (select count(*)::int from product_sections s join product_components c on c.id = s.component_id
+             where c.product_id = p.id and s.status = 'fact_checked') as done
+      from pipeline_runs r join products p on p.id = r.product_id
+      order by r.created_at desc limit ${limit}`;
+  for (const p of pipelines)
+    out(
+      `pipeline ${p.id} | product=${p.product} state=${p.state} status=${p.status} ` +
+        `sections=${p.done}/${p.sections} qa=${p.quality?.deterministic?.passed ?? '-'} ` +
+        `rubric=${p.quality?.rubric?.average ?? '-'} ` +
+        `cost_usd=${p.quality?.cost?.total_usd_micros ? (p.quality.cost.total_usd_micros / 1e6).toFixed(2) : '-'}` +
+        (p.last_error ? ` | error=${p.last_error}` : ''),
+    );
 } finally {
   await sql.end();
 }

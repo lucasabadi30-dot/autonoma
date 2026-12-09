@@ -9,7 +9,7 @@ on:
     inputs:
       mode:
         type: choice
-        options: [plan, apply, smoke, deployment, report]
+        options: [plan, apply, smoke, deployment, report, approve]
         default: plan
       sdk:
         type: boolean
@@ -22,6 +22,14 @@ on:
         description: For mode=deployment, agent/deployment to fire now (e.g. market-researcher/research-us-daily)
         type: string
         default: smoke/smoke-daily
+      opportunity_key:
+        description: For mode=approve, the scored opportunity to produce (opens its product pipeline)
+        type: string
+        default: ''
+      approve_reason:
+        description: For mode=approve, why (recorded in decisions)
+        type: string
+        default: ''
       archive_ids:
         description: Orphaned env_/vlt_ ids to archive before applying (lost lock file)
         type: string
@@ -84,12 +92,12 @@ jobs:
         run: ant apply --dry-run -v agents environments vaults deployments
 
       - name: ant apply
-        if: inputs.mode == 'apply' || inputs.mode == 'smoke' || inputs.mode == 'deployment'
+        if: inputs.mode == 'apply' || inputs.mode == 'smoke' || inputs.mode == 'deployment' || inputs.mode == 'approve'
         working-directory: agents/build/staging
         run: ant apply --yes agents environments vaults deployments
 
       - name: Commit the rendered project and claude-lock.json
-        if: always() && (inputs.mode == 'apply' || inputs.mode == 'smoke' || inputs.mode == 'deployment')
+        if: always() && (inputs.mode == 'apply' || inputs.mode == 'smoke' || inputs.mode == 'deployment' || inputs.mode == 'approve')
         run: |
           cat agents/build/staging/claude-lock.json || true
           git config user.name "github-actions[bot]"
@@ -101,7 +109,7 @@ jobs:
           exit 1
 
       - name: Provision ops tokens into vaults
-        if: inputs.mode == 'smoke' || inputs.mode == 'deployment'
+        if: inputs.mode == 'smoke' || inputs.mode == 'deployment' || inputs.mode == 'approve'
         run: pnpm --filter @autonoma/agents agents:provision -- --env staging --ops-url "$OPS_API_URL"
 
       - name: Run smoke (managed)
@@ -127,6 +135,15 @@ jobs:
           esac
           pnpm --filter @autonoma/agents agents:deployment-run -- --env staging \
             --agent "${DEPLOYMENT_NAME%%/*}" --deployment "${DEPLOYMENT_NAME#*/}" --wait-minutes 60
+
+      - name: Approve the opportunity (opens its product pipeline; the worker advances it)
+        if: inputs.mode == 'approve'
+        env:
+          OPPORTUNITY_KEY: ${{ inputs.opportunity_key }}
+          APPROVE_REASON: ${{ inputs.approve_reason }}
+        run: |
+          pnpm --filter @autonoma/agents agents:approve -- --env staging \
+            --opportunity "$OPPORTUNITY_KEY" --by owner --reason "$APPROVE_REASON"
 
       - name: Report latest agent runs
         if: always() && inputs.mode != 'plan'

@@ -1,4 +1,4 @@
-import { logger, schedules, task } from '@trigger.dev/sdk';
+import { logger, schedules, task, tasks } from '@trigger.dev/sdk';
 import {
   analysisRequest,
   finalizeSession,
@@ -12,6 +12,7 @@ import { runWithAgentSdk } from '@autonoma/integration-anthropic';
 import { SCHEDULE_TZ } from '@autonoma/shared';
 import { z } from 'zod';
 import { agentRuntime, missingAgentEnv } from '../agents/runtime.js';
+import type { productPipelineAdvance } from './products.js';
 
 const FinalizePayload = z.strictObject({ sessionId: z.string().min(1) });
 
@@ -24,7 +25,11 @@ export const agentSessionFinalize = task({
     const rt = agentRuntime();
     const result = await finalizeSession({ ...rt.deps, managed: rt.managed }, sessionId);
     logger.info('agent session finalize', { sessionId, ...result });
-    if (result.outcome === 'finalized') await researchFollowUps();
+    if (result.outcome === 'finalized') {
+      await researchFollowUps();
+      // A finished product-agent session may unblock its pipeline (ADR-0010).
+      await tasks.trigger<typeof productPipelineAdvance>('product-pipeline-advance', {});
+    }
     return result;
   },
 });

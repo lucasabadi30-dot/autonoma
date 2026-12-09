@@ -152,15 +152,33 @@ importers:
       '@autonoma/integration-anthropic':
         specifier: workspace:*
         version: link:../../packages/integrations/anthropic
+      '@autonoma/integration-storage':
+        specifier: workspace:*
+        version: link:../../packages/integrations/storage
+      '@autonoma/product-build':
+        specifier: workspace:*
+        version: link:../../packages/product-build
+      '@autonoma/product-qa':
+        specifier: workspace:*
+        version: link:../../packages/product-qa
       '@autonoma/shared':
         specifier: workspace:*
         version: link:../../packages/shared
+      '@autonoma/template-ebook':
+        specifier: workspace:*
+        version: link:../../packages/templates/ebook
+      '@autonoma/template-sheets':
+        specifier: workspace:*
+        version: link:../../packages/templates/sheets
       '@sentry/node':
         specifier: 11.24.0
         version: 11.24.0(rollup@4.70.1)
       '@trigger.dev/sdk':
         specifier: 4.9.4
         version: 4.9.4(react@19.3.1)(zod@4.6.7)
+      playwright:
+        specifier: 1.63.0
+        version: 1.63.0
       zod:
         specifier: ^4.6.7
         version: 4.6.7
