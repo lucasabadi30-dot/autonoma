@@ -6,6 +6,29 @@
     "workspace_id": "wrkspc_012NWqhUGtN9xgb7VZcRUDPU"
   },
   "resources": {
+    "./agents/ceo.md": {
+      "kind": "agent",
+      "id": "agent_01TKFrYKuWCqn8gaDndhx2nH",
+      "version": "1",
+      "hash": "031b13f9938400e711680f135a91a4ae",
+      "remote_hash": "751ed8aa8878738799da337dd7495726",
+      "stamp": "1"
+    },
+    "./agents/smoke.md": {
+      "kind": "agent",
+      "id": "agent_018YctnMKfyNratGM9ir7Qto",
+      "version": "1",
+      "hash": "382dd9602439307157627956ffba5bba",
+      "remote_hash": "b7e0dd5cb853605d9a7275f486c1e30c",
+      "stamp": "1"
+    },
+    "./deployments/smoke-daily.md": {
+      "kind": "deployment",
+      "id": "depl_01YW4hXWChUbWJHX914cMYez",
+      "hash": "a8af567c4d2ff4da99515dc07cb8c667",
+      "remote_hash": "a8af567c4d2ff4da99515dc07cb8c667",
+      "stamp": "2026-12-09T13:21:32.040291Z"
+    },
     "./environments/cloud-default.yaml": {
       "kind": "environment",
       "id": "env_01XLTQfLSn7sKzFyAXV7A12F",
