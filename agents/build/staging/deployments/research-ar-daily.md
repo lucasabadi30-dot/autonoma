@@ -1,7 +1,7 @@
 ---
 # Generado por @autonoma/agents (pnpm agents:render). No editar: cambiar packages/config o agents/.
 name: autonoma-staging-market-researcher-research-ar-daily
-description: Investigación diaria del mercado argentino (demanda y competencia local para los nichos de EE.UU.).
+description: Investigación (lun, mié y vie) del mercado argentino (demanda y competencia local para los nichos de EE.UU.).
 agent: ../agents/market-researcher.md
 environment_id: ../environments/cloud-web.yaml
 vault_ids:
@@ -13,7 +13,7 @@ budget:
     currency: USD
 schedule:
   type: cron
-  expression: 20 5 * * *
+  expression: 20 5 * * 1,3,5
   timezone: America/Argentina/Buenos_Aires
 metadata:
   autonoma_agent: market-researcher

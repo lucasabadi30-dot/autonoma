@@ -73,16 +73,16 @@
     "./deployments/research-ar-daily.md": {
       "kind": "deployment",
       "id": "depl_01GweAa9Ro2RsNpsd3QmRmbJ",
-      "hash": "bc4748a1747bc0b8fcbd5e60a81261b0",
-      "remote_hash": "eb0c117b503b90732f4511ffa1403033",
-      "stamp": "2026-12-09T17:35:07.353105Z"
+      "hash": "5db6cb8ca878424b811e0f767e7180dd",
+      "remote_hash": "33916d17411b790fd6a64e59d3edc337",
+      "stamp": "2026-12-09T18:24:50.772238Z"
     },
     "./deployments/research-us-daily.md": {
       "kind": "deployment",
       "id": "depl_01TouTbBfV7ZBCMQCmtthHs2",
-      "hash": "6d3a798f67c73b8fd13e0972efc93b9a",
-      "remote_hash": "00fa9124fa1cdd5d0f6871a2ae093ef5",
-      "stamp": "2026-12-09T17:35:07.734231Z"
+      "hash": "1a9ed922f60f8c66044b0692e7f3503d",
+      "remote_hash": "3d9b61134f41f0112189f083a32f735a",
+      "stamp": "2026-12-09T18:24:51.071871Z"
     },
     "./deployments/smoke-daily.md": {
       "kind": "deployment",
