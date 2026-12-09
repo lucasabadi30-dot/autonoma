@@ -64,4 +64,5 @@
 
 - Agentes nuevos en Managed Agents: `product-architect`, `content-writer`, `fact-checker` y `compliance-reviewer`. Se aplican y se les cargan tokens con el modo `approve`.
 - Estimación por producto (precios de `models.yaml`): unas 12 sesiones de redacción y verificación para un e-book de 11.000 palabras, más arquitecto, cumplimiento y rúbrica. Se mide en staging y se registra en `docs/STATUS.md`.
+- **Ajuste de costos (2026-12-09, pedido del Dueño)**: no hay forma gratuita de que los agentes trabajen solos (la suscripción de Claude no sirve para un sistema desatendido; hace falta la API). Se bajan modelos donde la calidad no depende del mejor: `market-researcher` y `fact-checker` → `checker` (Haiku 5.5); `opportunity-analyst` y `product-architect` → `writer` (Sonnet 5.5). `content-writer` sigue en Sonnet (texto que lee el cliente) y la rúbrica frena productos flojos. Se mide en staging y se revierte por agente si la calidad cae.
 - Pendiente del Dueño: `SUPABASE_SECRET_KEY` como secret del environment `staging` (OWNER_TODO G). Sin esa clave el pipeline llega hasta `fact_checked` y espera.

@@ -40,7 +40,7 @@ agents:
       ]
     submit_tool: ceo_submit_result
   market-researcher:
-    model: writer
+    model: checker # costo (2026-12-09): ver ADR-0010 §Consecuencias
     deep_dive_model: strategic
     triggers: [{ cron: '20 3 * * *', market: US }, { cron: '20 5 * * *', market: AR }]
     web: true
@@ -59,7 +59,7 @@ agents:
       ]
     submit_tool: research_submit_result
   opportunity-analyst:
-    model: strategic
+    model: writer # costo (2026-12-09): ver ADR-0010 §Consecuencias
     # ADR-0009: lo dispara el worker cuando cierra la corrida AR del día (usa también la de EE.UU.).
     triggers: [{ event: research_run_finished }]
     web: limited
@@ -76,7 +76,7 @@ agents:
       ]
     submit_tool: opportunity_submit_result
   product-architect:
-    model: strategic
+    model: writer # costo (2026-12-09): ver ADR-0010 §Consecuencias
     triggers: [{ event: pipeline }]
     web: true
     budget_usd_per_session: 3
@@ -90,7 +90,7 @@ agents:
     ops_tools: [memory_search, product_get_brief, product_write_section, alert_raise]
     submit_tool: content_writer_submit_result
   fact-checker:
-    model: writer
+    model: checker # costo (2026-12-09): ver ADR-0010 §Consecuencias
     triggers: [{ event: pipeline }]
     web: true
     budget_usd_per_session: 4
