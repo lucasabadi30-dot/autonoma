@@ -88,7 +88,11 @@ jobs:
           fi
 
       - name: Deploy worker to Trigger.dev
+        id: worker_deploy
         if: steps.worker.outputs.deploy == 'true' && env.TRIGGER_ACCESS_TOKEN != '' && env.TRIGGER_PROJECT_REF != ''
+        # Trigger.dev Free rate-limits deploys per organization: a failure here must not
+        # skip Vercel. The job still fails at the end so the worker is redeployed later.
+        continue-on-error: true
         working-directory: apps/worker
         env:
           TRIGGER_SYNC_ENV: '1'
@@ -111,3 +115,9 @@ jobs:
         run: |
           npm install --global vercel@68.9.0
           node infra/scripts/vercel-apps.mjs
+
+      - name: Worker deploy failed (retry with workflow_dispatch worker=true)
+        if: always() && steps.worker_deploy.outcome == 'failure'
+        run: |
+          echo "### ⚠️ Worker deploy failed (Trigger.dev); the rest was deployed" >> "$GITHUB_STEP_SUMMARY"
+          exit 1
