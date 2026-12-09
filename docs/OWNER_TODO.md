@@ -13,10 +13,12 @@
 ## 🟠 Bloquean la Etapa 1 (infraestructura)
 
 - [ ] **4. Anthropic** ([platform.claude.com](https://platform.claude.com)) — cuenta en Claude Console, API key, créditos, **dos workspaces** (`staging`, `production`), límite de gasto mensual del workspace configurado en Console.
-- [ ] **5. Supabase** ([supabase.com/dashboard](https://supabase.com/dashboard)) — organización + 2 proyectos (`autonoma-staging`, `autonoma-prod`); plan Pro en prod.
+- [ ] **5. Supabase** ([supabase.com/dashboard](https://supabase.com/dashboard)) — organización + 2 proyectos (`autonoma-staging`, `autonoma-prod`); plan Pro en prod. ✅ staging hecho 2026-12-09 (proyecto existente en us-west-2, `DATABASE_URL` en GitHub `staging`, migraciones aplicadas). Falta prod.
 - [ ] **6. Vercel** ([vercel.com/signup](https://vercel.com/signup)) — equipo (plan Pro), conectar el repo.
 - [ ] **7. Railway** ([railway.com](https://railway.com); o Fly.io si preferís) — cuenta para `ops-api`.
-- [ ] **8. Trigger.dev** ([cloud.trigger.dev](https://cloud.trigger.dev)) — cuenta y proyecto (verificar plan con Claude cuando la red esté habilitada).
+- [ ] **8. Trigger.dev** ([cloud.trigger.dev](https://cloud.trigger.dev)) — cuenta y proyecto ✅ (`TRIGGER_PROJECT_REF` y `TRIGGER_ACCESS_TOKEN` en GitHub `staging`). Plan Free: un proyecto por entorno (ADR-0007).
+  - [ ] **8a. Cargar una tarjeta** para habilitar los créditos Free: <https://cloud.trigger.dev/orgs/lucas-bf1c/select-plan/card>. Según Trigger.dev es sólo verificación y no cobra (mensaje del deploy 2026-12-09). Sin esto el deploy del worker falla con "Unlock your Free tier credits to deploy". Lo hace el Dueño: Claude no carga datos de pago.
+  - [ ] 8b. (Opcional) Renombrar el proyecto "claude code" a `autonoma-staging`.
 - [ ] **9. Sentry** ([sentry.io/signup](https://sentry.io/signup/)) — organización y 4 proyectos (storefront, dashboard, ops-api, worker).
 - [ ] **10. Dominio de la casa** ([Cloudflare](https://dash.cloudflare.com) para `.com`, [nic.ar](https://nic.ar) para `.com.ar`) — comprado; DNS en **Cloudflare** (opcional: token de API acotado a DNS de esa zona).
 
