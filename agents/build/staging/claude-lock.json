@@ -6,6 +6,14 @@
     "workspace_id": "wrkspc_012NWqhUGtN9xgb7VZcRUDPU"
   },
   "resources": {
+    "./agents/brand-designer.md": {
+      "kind": "agent",
+      "id": "agent_01XWmVTotoTCLGqoBGtEyhm9",
+      "version": "1",
+      "hash": "f4a070735357403020e789fe4eb36d8b",
+      "remote_hash": "3efd45df5ab654812e0806ebb73ca788",
+      "stamp": "1"
+    },
     "./agents/ceo.md": {
       "kind": "agent",
       "id": "agent_01TKFrYKuWCqn8gaDndhx2nH",
@@ -104,6 +112,13 @@
       "hash": "233e2770d611dd3945df7b633e1f7c3a",
       "remote_hash": "bf3c0d3bad0899a0d28842572f9ab9a7",
       "stamp": "2026-12-09T13:58:03.653875Z"
+    },
+    "./vaults/ops-brand-designer.yaml": {
+      "kind": "vault",
+      "id": "vlt_011Chrga4hTrDkEXdwDX6UuX",
+      "hash": "f6e21e918633720f79670b821574be2b",
+      "remote_hash": "f6e21e918633720f79670b821574be2b",
+      "stamp": "2026-12-09T19:12:22.060590Z"
     },
     "./vaults/ops-ceo.yaml": {
       "kind": "vault",
