@@ -198,6 +198,8 @@ describe('ManagedAgentRunner', () => {
   });
 });
 
+const healthyFetch = (async () => new Response('{"ok":true}')) as typeof fetch;
+
 describe('runWithAgentSdk', () => {
   it('disables built-in tools, pre-approves only scoped ops tools and reports cost', async () => {
     let seen: Record<string, unknown> = {};
@@ -256,6 +258,7 @@ describe('runWithAgentSdk', () => {
       opsToken: 'aut_x',
       tools: ['memory_search', 'echo_submit_result'],
       queryImpl,
+      fetchImpl: healthyFetch,
     });
     expect(seen).toMatchObject({
       tools: [],
@@ -267,6 +270,7 @@ describe('runWithAgentSdk', () => {
           type: 'http',
           url: 'https://ops.test/mcp',
           headers: { Authorization: 'Bearer aut_x' },
+          alwaysLoad: true,
         },
       },
     });
@@ -301,11 +305,67 @@ describe('runWithAgentSdk', () => {
       systemPrompt: 's',
       message: 'm',
       budgetUsd: 1,
-      opsMcpUrl: 'u',
+      opsMcpUrl: 'https://ops.test/mcp',
       opsToken: 't',
       tools: [],
       queryImpl,
+      fetchImpl: healthyFetch,
     });
     expect(r.status).toBe('budget_reached');
+  });
+
+  it('fails with a clear error when the ops MCP server did not connect', async () => {
+    const queryImpl = (() =>
+      (async function* () {
+        yield { type: 'system', subtype: 'init', mcp_servers: [{ name: 'ops', status: 'failed' }] };
+        yield {
+          type: 'result',
+          subtype: 'success',
+          is_error: false,
+          session_id: 's',
+          total_cost_usd: 0.01,
+          duration_ms: 1,
+          modelUsage: {},
+        };
+      })()) as never;
+    const r = await runWithAgentSdk({
+      model: 'm',
+      systemPrompt: 's',
+      message: 'm',
+      budgetUsd: 1,
+      opsMcpUrl: 'https://ops.test/mcp',
+      opsToken: 't',
+      tools: [],
+      queryImpl,
+      fetchImpl: healthyFetch,
+    });
+    expect(r).toMatchObject({ status: 'failed', error: 'ops mcp server failed at start' });
+  });
+
+  it('does not start the agent when the Ops API never becomes healthy', async () => {
+    let started = false;
+    const queryImpl = (() => {
+      started = true;
+      return (async function* () {})();
+    }) as never;
+    const urls: string[] = [];
+    const r = await runWithAgentSdk({
+      model: 'm',
+      systemPrompt: 's',
+      message: 'm',
+      budgetUsd: 1,
+      opsMcpUrl: 'https://ops.test/mcp',
+      opsToken: 't',
+      tools: [],
+      queryImpl,
+      fetchImpl: (async (u: string) => {
+        urls.push(u);
+        return new Response('', { status: 502 });
+      }) as never,
+      warmupMs: 0,
+    });
+    expect(started).toBe(false);
+    expect(urls[0]).toBe('https://ops.test/health');
+    expect(r).toMatchObject({ status: 'failed', error: 'ops api not healthy (http 502)' });
   });
 });

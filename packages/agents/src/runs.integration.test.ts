@@ -193,6 +193,23 @@ run('agent run lifecycle (real Postgres)', () => {
     expect((await runRow(sessionId))?.error).toMatch(/not recorded as ok/);
   });
 
+  it('rejects a submit replayed from an earlier run (same idempotency key)', async () => {
+    const payload = { run_ref: 'manual', message: 'viejo', memory_hits: 0 };
+    await db.sql`insert into audit_log (id, actor, action, input, status, idempotency_key, correlation_id, created_at)
+                 values (${newId()}, 'agent:smoke', 'echo_submit_result', ${db.sql.json(payload as never)},
+                         'ok', 'smoke-replayed', 'c', now() - interval '1 day')`;
+    const sessionId = `sesn_${newId()}`;
+    managed.reports.set(
+      sessionId,
+      report(sessionId, { submit: submit('echo_submit_result', 'smoke-replayed', payload) }),
+    );
+    await db.sql`insert into agent_runs (id, agent, runtime, session_id, trigger, input, status, nudged_at, started_at)
+                 values (${newId()}, 'smoke', 'managed', ${sessionId}, 'manual', '{}', 'running', now(), now())`;
+    const out = await finalizeSession({ ...deps, managed }, sessionId);
+    expect(out).toMatchObject({ status: 'failed', outputValid: false });
+    expect((await runRow(sessionId))?.error).toMatch(/during this run/);
+  });
+
   it('adopts sessions started by a scheduled deployment and records budget_reached', async () => {
     const sessionId = `sesn_${newId()}`;
     managed.reports.set(

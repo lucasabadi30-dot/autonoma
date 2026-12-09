@@ -17,6 +17,32 @@ export interface SdkRunOptions {
   maxTurns?: number;
   /** Injected for tests. */
   queryImpl?: typeof query;
+  /** Injected for tests (Ops API warm-up). */
+  fetchImpl?: typeof fetch;
+  /** Max wait for the Ops API /health before starting (ms). Default 90 s. */
+  warmupMs?: number;
+}
+
+/**
+ * The Ops API may be asleep (Railway) when a run starts: wake it before the SDK connects,
+ * since the MCP connect timeout is short and a run without its tools is wasted spend.
+ */
+async function warmUpOpsApi(opts: SdkRunOptions): Promise<string | null> {
+  const doFetch = opts.fetchImpl ?? fetch;
+  const health = new URL('/health', opts.opsMcpUrl).toString();
+  const deadline = Date.now() + (opts.warmupMs ?? 90_000);
+  let last: string;
+  for (;;) {
+    try {
+      const res = await doFetch(health, { signal: AbortSignal.timeout(15_000) });
+      if (res.ok) return null;
+      last = `http ${res.status}`;
+    } catch (e) {
+      last = e instanceof Error ? e.name : 'error';
+    }
+    if (Date.now() > deadline) return `ops api not healthy (${last})`;
+    await new Promise((r) => setTimeout(r, 3_000));
+  }
 }
 
 const PREFIX = `mcp__${OPS_MCP_SERVER_NAME}__`;
@@ -61,6 +87,8 @@ export async function runWithAgentSdk(opts: SdkRunOptions): Promise<RunReport> {
         type: 'http',
         url: opts.opsMcpUrl,
         headers: { Authorization: `Bearer ${opts.opsToken}` },
+        // Tools in the turn-1 prompt (no tool search) and startup waits for the connection.
+        alwaysLoad: true,
       },
     },
     allowedTools: opts.tools.map((t) => `${PREFIX}${t}`),
@@ -69,13 +97,19 @@ export async function runWithAgentSdk(opts: SdkRunOptions): Promise<RunReport> {
     maxTurns: opts.maxTurns ?? 40,
   };
 
+  const notHealthy = await warmUpOpsApi(opts);
+  if (notHealthy) return emptyReport(notHealthy);
+
   const uses = new Map<string, Block>();
+  let opsStatus: string | null = null;
   let submit: SubmitCall | null = null;
   let result: Extract<SDKMessage, { type: 'result' }> | null = null;
   const runQuery = opts.queryImpl ?? query;
 
   for await (const m of runQuery({ prompt: opts.message, options })) {
-    if (m.type === 'assistant') {
+    if (m.type === 'system' && m.subtype === 'init') {
+      opsStatus = m.mcp_servers.find((x) => x.name === OPS_MCP_SERVER_NAME)?.status ?? 'missing';
+    } else if (m.type === 'assistant') {
       for (const b of blocksOf(m)) {
         if (b.type === 'tool_use' && b.id && b.name?.startsWith(PREFIX)) uses.set(b.id, b);
       }
@@ -116,7 +150,8 @@ export async function runWithAgentSdk(opts: SdkRunOptions): Promise<RunReport> {
     cacheRead += BigInt(u.cacheReadInputTokens);
   }
   const budget = result?.subtype === 'error_max_budget_usd';
-  const failed = !result || (result.is_error && !budget);
+  const opsDown = opsStatus !== null && opsStatus !== 'connected';
+  const failed = !result || opsDown || (result.is_error && !budget);
   return {
     runtime: 'sdk',
     sessionId: result?.session_id ?? 'unknown',
@@ -130,6 +165,28 @@ export async function runWithAgentSdk(opts: SdkRunOptions): Promise<RunReport> {
       runtimeMs: BigInt(result?.duration_ms ?? 0),
     },
     submit,
-    error: failed ? `agent sdk ${result ? result.subtype : 'returned no result'}` : null,
+    error: !failed
+      ? null
+      : opsDown
+        ? `ops mcp server ${opsStatus} at start`
+        : `agent sdk ${result ? result.subtype : 'returned no result'}`,
+  };
+}
+
+function emptyReport(error: string): RunReport {
+  return {
+    runtime: 'sdk',
+    sessionId: 'unknown',
+    status: 'failed',
+    usage: {
+      inputTokens: 0n,
+      outputTokens: 0n,
+      cacheReadTokens: 0n,
+      webSearches: 0,
+      costUsdMicros: 0n,
+      runtimeMs: 0n,
+    },
+    submit: null,
+    error,
   };
 }

@@ -46,7 +46,11 @@ interface AgentRunRow {
   runtime: 'managed' | 'sdk';
   status: RunStatus;
   nudged_at: Date | null;
+  started_at: Date;
 }
+
+/** Clock tolerance between Anthropic's session timestamps and the database. */
+const SUBMIT_CLOCK_SKEW_MS = 60_000;
 
 function agentDef(config: RunsDeps['config'], agent: string) {
   const def = config.agents.agents[agent];
@@ -101,12 +105,15 @@ export interface SubmitCheck {
  * ADR-0002 D5 / §8.1: a run's output is valid only if the agent's own submit tool was called
  * with an idempotency_key AND the Ops API recorded that exact call as `ok` for this agent.
  * The stored output is the server-validated input from audit_log, never the transcript.
+ * The audited call must belong to this run (recorded after it started): a key reused
+ * from an earlier run is answered by the Ops API as a replay and proves nothing.
  */
 export async function checkSubmit(
   db: Db,
   agent: string,
   submitTool: string,
   submit: SubmitCall | null,
+  runStartedAt: Date,
 ): Promise<SubmitCheck> {
   if (!submit) return { valid: false, output: null, reason: `no ${submitTool} call` };
   if (submit.tool !== submitTool)
@@ -116,10 +123,15 @@ export async function checkSubmit(
   const rows = await db<{ input: unknown }[]>`
     select input from audit_log
     where action = ${submitTool} and idempotency_key = ${submit.idempotencyKey}
-      and actor = ${`agent:${agent}`} and status = 'ok'`;
+      and actor = ${`agent:${agent}`} and status = 'ok'
+      and created_at >= ${new Date(runStartedAt.getTime() - SUBMIT_CLOCK_SKEW_MS)}`;
   const row = rows[0];
   if (!row)
-    return { valid: false, output: null, reason: 'submit not recorded as ok by the Ops API' };
+    return {
+      valid: false,
+      output: null,
+      reason: 'submit not recorded as ok by the Ops API during this run',
+    };
   return { valid: true, output: row.input, reason: null };
 }
 
@@ -224,7 +236,8 @@ export async function finalizeSession(
               coalesce(${report.session?.createdAt ?? null}::timestamptz, now()))
       on conflict (session_id) where session_id is not null do nothing`;
     const rows = await tx<AgentRunRow[]>`
-      select id, agent, runtime, status, nudged_at from agent_runs
+      select id, agent, runtime, status, nudged_at,
+             coalesce(started_at, created_at) as started_at from agent_runs
       where session_id = ${sessionId} for update`;
     const row = rows[0];
     if (!row) throw new Error(`agent_runs row for ${sessionId} vanished`);
@@ -235,7 +248,13 @@ export async function finalizeSession(
       return { outcome: 'running', agentRunId: row.id };
     }
 
-    const check = await checkSubmit(tx, owner.agent, def.submit_tool, report.submit);
+    const check = await checkSubmit(
+      tx,
+      owner.agent,
+      def.submit_tool,
+      report.submit,
+      row.started_at,
+    );
     if (report.status === 'succeeded' && !check.valid && row.nudged_at === null) {
       await deps.managed.nudgeSubmit(sessionId, def.submit_tool);
       await tx`update agent_runs set nudged_at = now() where id = ${row.id}`;
@@ -329,16 +348,18 @@ export async function runSdkAgent(
   if (!model) throw new Error(`model alias ${def.model} missing`);
   const scopes = agentScopes(deps.config.agents, req.agent);
   const agentRunId = newId();
-  await deps.sql`
+  const [inserted] = await deps.sql<{ started_at: Date }[]>`
     insert into agent_runs (id, agent, runtime, trigger, input, status, started_at)
     values (${agentRunId}, ${req.agent}, 'sdk', ${req.trigger},
-            ${deps.sql.json((req.input ?? {}) as never)}, 'running', now())`;
+            ${deps.sql.json((req.input ?? {}) as never)}, 'running', now())
+    returning started_at`;
   const row: AgentRunRow = {
     id: agentRunId,
     agent: req.agent,
     runtime: 'sdk',
     status: 'running',
     nudged_at: null,
+    started_at: inserted!.started_at,
   };
   const token = await issueAgentToken(
     deps.sql,
@@ -371,7 +392,7 @@ export async function runSdkAgent(
   await revokeAgentToken(deps.sql, token.id);
   return deps.sql.begin(async (tx) => {
     await tx`update agent_runs set session_id = ${report.sessionId || null} where id = ${agentRunId}`;
-    const check = await checkSubmit(tx, req.agent, def.submit_tool, report.submit);
+    const check = await checkSubmit(tx, req.agent, def.submit_tool, report.submit, row.started_at);
     const status: RunStatus =
       report.status === 'succeeded' && !check.valid ? 'failed' : report.status;
     const error =

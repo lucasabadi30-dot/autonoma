@@ -21,11 +21,12 @@ try {
       input_tokens: string | null;
       output_tokens: string | null;
       cost_usd_micros: string | null;
+      error: string | null;
       started_at: Date | null;
       finished_at: Date | null;
     }[]
   >`select id, agent, runtime, trigger, status, output_valid, session_id, deployment_id,
-           input_tokens, output_tokens, cost_usd_micros, started_at, finished_at
+           input_tokens, output_tokens, cost_usd_micros, error, started_at, finished_at
       from agent_runs order by created_at desc limit ${limit}`;
   for (const r of runs) {
     const calls = await sql<{ action: string; status: string }[]>`
@@ -41,6 +42,7 @@ try {
         `session=${r.session_id ?? '-'} deployment=${r.deployment_id ?? '-'}`,
         `tokens in=${r.input_tokens ?? 'n/a'} out=${r.output_tokens ?? 'n/a'} cost_usd=${usd}`,
         `tools=${calls.map((c) => `${c.action}:${c.status}`).join(',') || 'none'}`,
+        ...(r.error ? [`error=${r.error}`] : []),
       ].join(' | '),
     );
   }

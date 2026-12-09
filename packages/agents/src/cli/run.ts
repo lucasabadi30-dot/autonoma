@@ -18,9 +18,10 @@ const { values, env } = cliArgs({
 const agent = values.agent as string;
 if (!agent) throw new Error('--agent is required');
 const runtime = (values.runtime as string | undefined) ?? process.env.AGENT_RUNTIME ?? 'managed';
+// A unique reference per manual run, so its effects (and idempotency keys) are its own.
 const message =
   (values.message as string | undefined) ??
-  `Corrida manual de ${agent} (${new Date().toISOString()}).`;
+  `Corrida manual de ${agent}. Referencia de corrida: manual-${Date.now().toString(36)}.`;
 const config = loadConfig();
 const log = createLogger('agents-cli');
 const sql = createSql(requireEnv('DATABASE_URL'));
