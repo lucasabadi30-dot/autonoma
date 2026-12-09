@@ -1,13 +1,14 @@
 name: deploy-staging
 
-# Runs after CI on main. Each step is skipped until the owner loads its secret
-# in the GitHub environment "staging" (docs/DEPLOY.md). Vercel and Railway
-# deploy through their own Git integrations.
+# Runs after CI on main (or by hand). Provisions and deploys all of staging
+# from the secrets of the GitHub environment "staging" (docs/DEPLOY.md,
+# ADR-0008). Each step is skipped while its secret is missing.
 on:
   workflow_run:
     workflows: [ci]
     types: [completed]
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -18,22 +19,30 @@ concurrency:
 
 jobs:
   deploy:
-    if: github.event.workflow_run.conclusion == 'success'
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     environment: staging
     env:
       CI: 'true'
+      APP_ENV: staging
+      AUTONOMA_ENV: staging
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
       TRIGGER_ACCESS_TOKEN: ${{ secrets.TRIGGER_ACCESS_TOKEN }}
       TRIGGER_PROJECT_REF: ${{ vars.TRIGGER_PROJECT_REF }}
       # Trigger.dev Free has no "staging" environment: the staging project
       # deploys to its own "prod" environment (ADR-0007).
       TRIGGER_DEPLOY_ENV: ${{ vars.TRIGGER_DEPLOY_ENV || 'prod' }}
+      TRIGGER_SECRET_KEY: ${{ secrets.TRIGGER_SECRET_KEY }}
+      RAILWAY_API_TOKEN: ${{ secrets.RAILWAY_API_TOKEN }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+      SENTRY_ORG: ${{ vars.SENTRY_ORG }}
+      ANTHROPIC_WEBHOOK_SIGNING_KEY: ${{ secrets.ANTHROPIC_WEBHOOK_SIGNING_KEY }}
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: ${{ github.event.workflow_run.head_sha }}
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       - uses: actions/setup-node@v5
         with:
           node-version-file: .nvmrc
@@ -41,12 +50,39 @@ jobs:
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
       - run: pnpm turbo run build --filter=@autonoma/db... --filter=@autonoma/worker^...
+
       - name: Migrate and seed staging database
         if: env.DATABASE_URL != ''
         run: |
           pnpm --filter @autonoma/db db:migrate
           pnpm --filter @autonoma/db db:seed
-      - name: Deploy worker to Trigger.dev (staging)
+
+      - name: Sentry projects and DSNs
+        if: env.SENTRY_AUTH_TOKEN != '' && env.SENTRY_ORG != ''
+        continue-on-error: true
+        run: node infra/scripts/sentry-projects.mjs
+
+      - name: Deploy ops-api to Railway
+        if: env.RAILWAY_API_TOKEN != '' && env.DATABASE_URL != ''
+        run: |
+          npm install --global @railway/cli@5.79.0
+          node infra/scripts/railway-ops-api.mjs
+
+      - name: Deploy worker to Trigger.dev
         if: env.TRIGGER_ACCESS_TOKEN != '' && env.TRIGGER_PROJECT_REF != ''
         working-directory: apps/worker
-        run: node scripts/sync-assets.mjs && pnpm exec trigger deploy --env "$TRIGGER_DEPLOY_ENV"
+        env:
+          TRIGGER_SYNC_ENV: '1'
+          AGENT_RUNTIME: managed
+          LOG_LEVEL: info
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          export SENTRY_DSN="${SENTRY_DSN_WORKER:-}"
+          node scripts/sync-assets.mjs
+          pnpm exec trigger deploy --env "$TRIGGER_DEPLOY_ENV"
+
+      - name: Deploy storefront and dashboard to Vercel
+        if: env.VERCEL_TOKEN != ''
+        run: |
+          npm install --global vercel@68.9.0
+          node infra/scripts/vercel-apps.mjs

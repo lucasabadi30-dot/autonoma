@@ -2,6 +2,8 @@
 
 Todo lo de esta guía lo configura el Dueño en cada plataforma (OWNER_TODO #4–#10). Los valores secretos se cargan en la plataforma, nunca en el repo ni en el chat. Tabla de variables: `docs/integrations/ENV.md`.
 
+> **Desde 2026-12-09 (ADR-0008)** staging se aprovisiona solo: el workflow `deploy-staging` usa los secretos del environment `staging` de GitHub y los scripts de `infra/scripts/` para crear y desplegar Sentry, Railway, Trigger.dev y Vercel. Los pasos manuales de abajo quedan como referencia y para producción.
+
 ## Supabase (base de datos)
 
 1. Proyectos `autonoma-staging` y `autonoma-prod`.
