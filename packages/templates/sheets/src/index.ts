@@ -1,2 +1,10 @@
-/** @autonoma/template-sheets — esqueleto (Etapa 1). Se implementa en la Etapa 4. */
-export const PACKAGE_NAME = '@autonoma/template-sheets';
+export {
+  ALLOWED_FUNCTIONS,
+  COLUMN_TYPES,
+  SheetColumn,
+  SheetSpec,
+  SheetTable,
+  checkFormula,
+} from './spec.js';
+export { buildWorkbook, colLetter, type SheetTheme, type WorkbookBuild } from './workbook.js';
+export { validateXlsx, type FormulaError, type XlsxValidation } from './validate.js';

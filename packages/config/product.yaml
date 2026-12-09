@@ -1,0 +1,44 @@
+# Fábrica de productos (PROMPT_MAESTRO §12, Etapa 4; ADR-0010).
+qa:
+  # §12.5 / criterio Etapa 4: ≥ 40 páginas útiles en el e-book principal (o lo que justifique el architect).
+  min_useful_pages: 40
+  useful_page_min_chars: 400 # página "útil" = con al menos este texto
+  max_similarity_ratio: 0.02 # §12.3: 5-gramas compartidos con extractos de fuentes
+  max_repetition_ratio: 0.06 # 8-gramas repetidos dentro del propio texto (relleno)
+  rubric_min_average: 4 # §12.5: promedio ≥ 4
+  rubric_min_criterion: 3 # ningún criterio < 3
+writing:
+  max_words_per_session: 2500 # §12.2
+  max_fact_check_rounds: 1 # vuelve a content_written una vez y después failed (§9.1)
+# §12.4: descargos insertados según risk_flags de la oportunidad/producto.
+disclaimers:
+  always: >-
+    Este material es informativo y educativo. Se basa en fuentes públicas citadas al final;
+    revisá siempre tu situación particular. La autoría es de la marca: no se presenta como
+    obra de un profesional certificado.
+  by_flag:
+    health_claims: >-
+      No reemplaza la consulta, el diagnóstico ni el tratamiento de un médico u otro
+      profesional de la salud. Ante cualquier síntoma o condición, consultá a un profesional.
+    nutrition: >-
+      La información sobre alimentación es general y no reemplaza la indicación de un
+      nutricionista o médico, sobre todo si tenés una condición de salud, estás embarazada
+      o amamantando.
+    fitness: >-
+      Antes de empezar o cambiar una rutina de actividad física, consultá a un médico.
+      Detené el ejercicio ante dolor, mareo o falta de aire.
+    personal_finance: >-
+      Es información educativa general sobre finanzas personales, no asesoramiento financiero,
+      impositivo ni legal. Los montos y normas pueden cambiar: verificá con fuentes oficiales.
+    finance_investment: >-
+      No es una recomendación de inversión. Toda inversión tiene riesgo y rendimientos pasados
+      no garantizan resultados futuros.
+    mental_health: >-
+      No reemplaza la atención de un profesional de la salud mental. Si estás en crisis o en
+      riesgo, acudí a la guardia más cercana o llamá a emergencias.
+    legal: >-
+      Es información general y no constituye asesoramiento legal. Consultá a un abogado para
+      tu caso.
+    regulated: >-
+      El tema está regulado: la información es general y puede cambiar. Verificá la normativa
+      vigente con el organismo correspondiente.

@@ -7,11 +7,13 @@ import {
   DefaultsSchema,
   MediaModelsSchema,
   ModelsSchema,
+  ProductSchema,
   ScoringSchema,
   type AgentsConfig,
   type Defaults,
   type MediaModels,
   type Models,
+  type ProductConfig,
   type Scoring,
 } from './schemas.js';
 
@@ -39,6 +41,7 @@ export interface AppConfig {
   mediaModels: MediaModels;
   agents: AgentsConfig;
   scoring: Scoring;
+  product: ProductConfig;
 }
 
 export function loadConfig(dir = CONFIG_DIR): AppConfig {
@@ -48,6 +51,7 @@ export function loadConfig(dir = CONFIG_DIR): AppConfig {
     mediaModels: load('media-models.yaml', MediaModelsSchema, dir),
     agents: load('agents.yaml', AgentsSchema, dir),
     scoring: load('scoring.yaml', ScoringSchema, dir),
+    product: load('product.yaml', ProductSchema, dir),
   };
   if (cfg.scoring.approval_threshold !== cfg.defaults.scoring.approval_threshold) {
     throw new Error(
@@ -57,7 +61,22 @@ export function loadConfig(dir = CONFIG_DIR): AppConfig {
   if (cfg.agents.timezone !== cfg.defaults.agents.timezone) {
     throw new Error('agents.yaml timezone differs from defaults.yaml agents.timezone');
   }
+  for (const flag of cfg.scoring.blocking_risk_flags) {
+    if (!cfg.product.disclaimers.by_flag[flag]) {
+      throw new Error(`product.yaml has no disclaimer for blocking risk flag ${flag}`);
+    }
+  }
   return cfg;
+}
+
+/** §12.4: disclaimers for a product, always-on first, then one per known risk flag. */
+export function disclaimersFor(product: ProductConfig, riskFlags: string[]): string[] {
+  const out = [product.disclaimers.always.trim()];
+  for (const f of [...new Set(riskFlags)]) {
+    const d = product.disclaimers.by_flag[f];
+    if (d) out.push(d.trim());
+  }
+  return out;
 }
 
 /** Resolve an LLM alias to the request fields the Anthropic adapter may send. */

@@ -201,6 +201,26 @@ export const ScoringSchema = z
     message: 'scoring weights must sum to 100',
   });
 
+export const ProductSchema = z.strictObject({
+  qa: z.strictObject({
+    min_useful_pages: z.int().positive(),
+    useful_page_min_chars: z.int().positive(),
+    max_similarity_ratio: z.number().min(0).max(1),
+    max_repetition_ratio: z.number().min(0).max(1),
+    rubric_min_average: z.number().min(1).max(5),
+    rubric_min_criterion: z.number().min(1).max(5),
+  }),
+  writing: z.strictObject({
+    max_words_per_session: z.int().positive(),
+    max_fact_check_rounds: z.int().min(0),
+  }),
+  disclaimers: z.strictObject({
+    always: z.string().min(20),
+    by_flag: z.record(z.string().regex(/^[a-z][a-z0-9_]*$/), z.string().min(20)),
+  }),
+});
+export type ProductConfig = z.infer<typeof ProductSchema>;
+
 export type Defaults = z.infer<typeof DefaultsSchema>;
 export type Models = z.infer<typeof ModelsSchema>;
 export type MediaModels = z.infer<typeof MediaModelsSchema>;

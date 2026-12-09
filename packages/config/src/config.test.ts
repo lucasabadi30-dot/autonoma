@@ -2,7 +2,14 @@ import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { CONFIG_DIR, agentScopes, defaultsAsSettings, loadConfig, resolveModel } from './index.js';
+import {
+  CONFIG_DIR,
+  agentScopes,
+  defaultsAsSettings,
+  disclaimersFor,
+  loadConfig,
+  resolveModel,
+} from './index.js';
 
 function copyConfigWith(file: string, edit: (s: string) => string): string {
   const dir = mkdtempSync(join(tmpdir(), 'cfg-'));
@@ -86,5 +93,15 @@ describe('config', () => {
   it('flattens defaults into settings rows', () => {
     const rows = defaultsAsSettings(loadConfig().defaults);
     expect(rows.map((r) => r.key)).toContain('governor');
+  });
+
+  it('builds disclaimers from risk flags (always first, unknown flags ignored)', () => {
+    const { product, scoring } = loadConfig();
+    const d = disclaimersFor(product, ['nutrition', 'nutrition', 'not_a_flag']);
+    expect(d).toHaveLength(2);
+    expect(d[0]).toMatch(/informativo y educativo/);
+    expect(d[1]).toMatch(/nutricionista/);
+    for (const f of scoring.blocking_risk_flags)
+      expect(product.disclaimers.by_flag[f]).toBeTruthy();
   });
 });
