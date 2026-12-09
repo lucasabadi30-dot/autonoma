@@ -19,7 +19,9 @@
     "agents:render": "node dist/cli/render.js",
     "agents:provision": "node dist/cli/provision.js",
     "agents:run": "node dist/cli/run.js",
-    "agents:archive": "node dist/cli/archive.js"
+    "agents:archive": "node dist/cli/archive.js",
+    "agents:deployment-run": "node dist/cli/deployment-run.js",
+    "agents:report": "node dist/cli/report.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.18.0",

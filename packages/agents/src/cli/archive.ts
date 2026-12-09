@@ -21,7 +21,8 @@ for (const id of ids) {
     out(`archived environment ${id} (${e.name})`);
   } else if (id.startsWith('vlt_')) {
     const v = await client.beta.vaults.retrieve(id);
-    if (!v.display_name.startsWith(prefix)) throw new Error(`${id} (${v.display_name}) is not an ${env} resource`);
+    if (!v.display_name.startsWith(prefix))
+      throw new Error(`${id} (${v.display_name}) is not an ${env} resource`);
     if (!v.archived_at) await client.beta.vaults.archive(id);
     out(`archived vault ${id} (${v.display_name})`);
   } else {

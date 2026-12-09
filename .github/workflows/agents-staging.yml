@@ -9,9 +9,13 @@ on:
     inputs:
       mode:
         type: choice
-        options: [plan, apply, smoke]
+        options: [plan, apply, smoke, report]
         default: plan
       sdk:
+        type: boolean
+        default: false
+      deployment:
+        description: Also fire the smoke-daily deployment now and wait for its run
         type: boolean
         default: false
       archive_ids:
@@ -76,12 +80,12 @@ jobs:
         run: ant apply --dry-run -v agents environments vaults deployments
 
       - name: ant apply
-        if: inputs.mode != 'plan'
+        if: inputs.mode == 'apply' || inputs.mode == 'smoke'
         working-directory: agents/build/staging
         run: ant apply --yes agents environments vaults deployments
 
       - name: Commit the rendered project and claude-lock.json
-        if: always() && inputs.mode != 'plan'
+        if: always() && (inputs.mode == 'apply' || inputs.mode == 'smoke')
         run: |
           cat agents/build/staging/claude-lock.json || true
           git config user.name "github-actions[bot]"
@@ -103,3 +107,11 @@ jobs:
       - name: Run smoke (Agent SDK)
         if: inputs.mode == 'smoke' && inputs.sdk
         run: pnpm --filter @autonoma/agents agents:run -- --env staging --agent smoke --runtime sdk
+
+      - name: Run smoke (deployment)
+        if: inputs.mode == 'smoke' && inputs.deployment
+        run: pnpm --filter @autonoma/agents agents:deployment-run -- --env staging --agent smoke --deployment smoke-daily
+
+      - name: Report latest agent runs
+        if: always() && inputs.mode != 'plan'
+        run: pnpm --filter @autonoma/agents agents:report -- --env staging --limit 6
