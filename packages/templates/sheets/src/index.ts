@@ -5,6 +5,6 @@ export {
   SheetSpec,
   SheetTable,
   checkFormula,
-} from './spec.js';
+} from '@autonoma/product-spec';
 export { buildWorkbook, colLetter, type SheetTheme, type WorkbookBuild } from './workbook.js';
 export { validateXlsx, type FormulaError, type XlsxValidation } from './validate.js';

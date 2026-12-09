@@ -75,6 +75,9 @@ importers:
       '@autonoma/integration-research':
         specifier: workspace:*
         version: link:../../packages/integrations/research
+      '@autonoma/product-spec':
+        specifier: workspace:*
+        version: link:../../packages/product-spec
       '@autonoma/shared':
         specifier: workspace:*
         version: link:../../packages/shared
@@ -259,10 +262,17 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
 
-  packages/integrations/storage: {}
+  packages/integrations/storage:
+    dependencies:
+      '@supabase/supabase-js':
+        specifier: 2.120.0
+        version: 2.120.0(@opentelemetry/api@1.10.0)
 
   packages/product-qa:
     dependencies:
+      '@autonoma/shared':
+        specifier: workspace:*
+        version: link:../shared
       pdf-lib:
         specifier: 1.17.1
         version: 1.17.1
@@ -276,6 +286,12 @@ importers:
       playwright:
         specifier: 1.63.0
         version: 1.63.0
+
+  packages/product-spec:
+    dependencies:
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
 
   packages/shared:
     dependencies:
@@ -295,6 +311,12 @@ importers:
 
   packages/templates/ebook:
     dependencies:
+      '@autonoma/product-spec':
+        specifier: workspace:*
+        version: link:../../product-spec
+      '@autonoma/shared':
+        specifier: workspace:*
+        version: link:../../shared
       '@fontsource/inter':
         specifier: ^5.3.1
         version: 5.3.1
@@ -321,6 +343,9 @@ importers:
 
   packages/templates/sheets:
     dependencies:
+      '@autonoma/product-spec':
+        specifier: workspace:*
+        version: link:../../product-spec
       exceljs:
         specifier: 4.4.0
         version: 4.4.0
@@ -2025,6 +2050,38 @@ packages:
   '@standard-schema/spec@1.1.0':
     resolution: {integrity: sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w==}
 
+  '@supabase/auth-js@2.120.0':
+    resolution: {integrity: sha512-gORJ9uYl2pmREaLi54wGWeFisPibvbYPEzMrzH1DKbdGBDiDRJ1Us0nVGkwCBQ9xt24ETD5TO+3tjKHaVNd2Gg==}
+    engines: {node: '>=22.0.0'}
+
+  '@supabase/functions-js@2.120.0':
+    resolution: {integrity: sha512-67++k8ZFik1Yg4101cuCJ0hrYKyFMZTjUaqrq+l2fFk1EEfeyiBkiTBeGjSEvJKp+3PtNsFT6YuXFIElHSRp+w==}
+    engines: {node: '>=22.0.0'}
+
+  '@supabase/phoenix@0.4.5':
+    resolution: {integrity: sha512-aAn9H9ovVyeApKy11OWOrrOGq8DV68yWeH4ud2lN9fzn4aO8Zb5GLL9m1pUg9nLqIcT+ZDfAcsZe0E/nqdv2lw==}
+
+  '@supabase/postgrest-js@2.120.0':
+    resolution: {integrity: sha512-ApkAXcTuDEFqbOqHt0hjxvK/+bp7uUJ11xoDJeeoVpMmGy//O9+ubeFQIboo0aV8q32QU6IhChNB8g2WGVrMBw==}
+    engines: {node: '>=22.0.0'}
+
+  '@supabase/realtime-js@2.120.0':
+    resolution: {integrity: sha512-7cR0pLGlc4hVNROTNeF0WidA+s/UgHKDqADY0fYdCif2rhQxkPmLYIwFnStkI+l9F4tbK+8LX0lsI671a/97Mw==}
+    engines: {node: '>=22.0.0'}
+
+  '@supabase/storage-js@2.120.0':
+    resolution: {integrity: sha512-NzjmKCVs8WLrvxCoNM1ubIdxT1rOv3X9CtBp3u6/FhhFxJfbGEd56Z92LyfurBcGRv5avVgrnO4O8hS1tL7UNw==}
+    engines: {node: '>=22.0.0'}
+
+  '@supabase/supabase-js@2.120.0':
+    resolution: {integrity: sha512-OYTEJXaNElU3rx1lyIIsaA2kiGGN0yKDCWRhoYfL528hHyHAjiHaQw8Hulte+xRTaUkYLOCs2USyaGiL9xgRlA==}
+    engines: {node: '>=22.0.0'}
+    peerDependencies:
+      '@opentelemetry/api': '>=1.0.0'
+    peerDependenciesMeta:
+      '@opentelemetry/api':
+        optional: true
+
   '@swc/helpers@0.5.24':
     resolution: {integrity: sha512-6tcXo4kA8HgGO7AVmawB57RYi/piBPYVHVcO6dXjX+SZw8GoHmi262sp4v2Ha2kNP9Cx84qei27yT+fjS1lxgg==}
 
@@ -3135,6 +3192,10 @@ packages:
 
   humanize-duration@3.36.1:
     resolution: {integrity: sha512-bbbopuTnTvONUt3jFcYkxOnMmQL3XlYpi1zCE9h3GgjrwvoYZ3FGE5T0BTmp+QPNvfVOg/rmRfU+oTNr2eQfhQ==}
+
+  iceberg-js@0.8.1:
+    resolution: {integrity: sha512-1dhVQZXhcHje7798IVM+xoo/1ZdVfzOMIc8/rgVSijRK38EDqOJoGula9N/8ZI5RD8QTxNQtK/Gozpr+qUqRRA==}
+    engines: {node: '>=20.0.0'}
 
   iconv-lite@0.7.3:
     resolution: {integrity: sha512-IKXpvIzjnC9XTAUbVBcMfGS0EPaIXtW6v+zr+RRp+hqULEpo0owZax6wyRwPOJbWbzjYspQwusTsfVr0ifh4uQ==}
@@ -4284,6 +4345,9 @@ packages:
 
   tslib@1.14.1:
     resolution: {integrity: sha512-Xni35NKzjgMrwevysHTCArtLDpPvye8zV/0E4EyYn43P7/7qvQwPh9BGkHewbMulVntbigmcT7rdX3BNo9wRJg==}
+
+  tslib@2.8.1:
+    resolution: {integrity: sha512-oJFu94HQb+KVduSUQL7wnpmqnfmLsOA/nAh6b6EH0wCEoK0/mPeXU6c3wKDV83MkOuHPRHtSXKKU99IBazS/2w==}
 
   tslib@2.9.1:
     resolution: {integrity: sha512-a4Ux9VKuIMHsOS7ENbEq6hK2ZGYIT27Rtl0E4eD9KqwxhKiQeMZE/9xb3IdYwWaSOyIBQLExhQgXDTYoiCxnWA==}
@@ -5827,6 +5891,40 @@ snapshots:
 
   '@standard-schema/spec@1.1.0': {}
 
+  '@supabase/auth-js@2.120.0':
+    dependencies:
+      tslib: 2.8.1
+
+  '@supabase/functions-js@2.120.0':
+    dependencies:
+      tslib: 2.8.1
+
+  '@supabase/phoenix@0.4.5': {}
+
+  '@supabase/postgrest-js@2.120.0':
+    dependencies:
+      tslib: 2.8.1
+
+  '@supabase/realtime-js@2.120.0':
+    dependencies:
+      '@supabase/phoenix': 0.4.5
+      tslib: 2.8.1
+
+  '@supabase/storage-js@2.120.0':
+    dependencies:
+      iceberg-js: 0.8.1
+      tslib: 2.8.1
+
+  '@supabase/supabase-js@2.120.0(@opentelemetry/api@1.10.0)':
+    dependencies:
+      '@supabase/auth-js': 2.120.0
+      '@supabase/functions-js': 2.120.0
+      '@supabase/postgrest-js': 2.120.0
+      '@supabase/realtime-js': 2.120.0
+      '@supabase/storage-js': 2.120.0
+    optionalDependencies:
+      '@opentelemetry/api': 1.10.0
+
   '@swc/helpers@0.5.24': {}
 
   '@trigger.dev/build@4.9.4(magicast@0.3.5)(supports-color@10.2.2)(typescript@5.9.3)(zod@4.6.7)':
@@ -7128,6 +7226,8 @@ snapshots:
 
   humanize-duration@3.36.1: {}
 
+  iceberg-js@0.8.1: {}
+
   iconv-lite@0.7.3:
     dependencies:
       safer-buffer: 2.1.2
@@ -8415,6 +8515,8 @@ snapshots:
       typescript: 5.9.3
 
   tslib@1.14.1: {}
+
+  tslib@2.8.1: {}
 
   tslib@2.9.1:
     optional: true

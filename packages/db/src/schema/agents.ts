@@ -102,15 +102,28 @@ export const learnings = pgTable('learnings', {
   ...timestamps,
 });
 
-export const pipelineRuns = pgTable('pipeline_runs', {
-  id: idPk(),
-  productId: uuid('product_id').references(() => products.id),
-  state: text('state').notNull(),
-  steps: jsonb('steps').notNull(),
-  lastError: text('last_error'),
-  attempts: integer('attempts').notNull().default(0),
-  nextRetryAt: tstz('next_retry_at'),
-  startedAt: tstz('started_at'),
-  finishedAt: tstz('finished_at'),
-  ...timestamps,
-});
+export const pipelineRuns = pgTable(
+  'pipeline_runs',
+  {
+    id: idPk(),
+    productId: uuid('product_id').references(() => products.id),
+    state: text('state').notNull(),
+    steps: jsonb('steps').notNull(),
+    lastError: text('last_error'),
+    attempts: integer('attempts').notNull().default(0),
+    nextRetryAt: tstz('next_retry_at'),
+    startedAt: tstz('started_at'),
+    finishedAt: tstz('finished_at'),
+    ...timestamps,
+  },
+  (t) => [
+    // §9.1: one live pipeline per product.
+    uniqueIndex('pipeline_runs_live_product_key')
+      .on(t.productId)
+      .where(sql`${t.finishedAt} is null`),
+    check(
+      'pipeline_runs_state_chk',
+      sql`${t.state} in ('approved','brand_ready','outline_ready','content_written','fact_checked','designed','product_qa_passed','offer_set','page_published','delivery_tested','creatives_ready','ads_launched','monitoring','scaled','paused','retired','failed','waiting_owner')`,
+    ),
+  ],
+);

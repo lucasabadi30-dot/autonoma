@@ -1,5 +1,5 @@
 import ExcelJS from 'exceljs';
-import { SheetSpec, type SheetTable } from './spec.js';
+import { SheetSpec, type SheetTable } from '@autonoma/product-spec';
 
 export interface SheetTheme {
   brandName: string;

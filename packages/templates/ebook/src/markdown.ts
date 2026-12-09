@@ -1,9 +1,7 @@
 import { Marked, type Tokens } from 'marked';
+import { SOURCE_MARKER } from '@autonoma/shared';
 
-/** Marker the content-writer leaves on factual claims; must be gone before render. */
-export const CHECK_MARKER = /\[\[CHECK(?::[^\]]*)?\]\]/g;
-/** Citation marker: [[SRC:<source uuid>]] → numbered reference to the sources list. */
-export const SOURCE_MARKER = /\[\[SRC:([0-9a-f-]{36})\]\]/gi;
+export { CHECK_MARKER, SOURCE_MARKER, countWords } from '@autonoma/shared';
 
 export function escapeHtml(s: string): string {
   return s
@@ -70,12 +68,4 @@ export function markdownToHtml(md: string, cites: CitationContext): string {
     /@@REF(\d+)@@/g,
     (_m, n: string) => `<sup class="ref"><a href="#src-${n}">${n}</a></sup>`,
   );
-}
-
-export function countWords(md: string): number {
-  const plain = md
-    .replace(SOURCE_MARKER, '')
-    .replace(CHECK_MARKER, '')
-    .replace(/[#>*_`|[\]()-]/g, ' ');
-  return plain.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
 }

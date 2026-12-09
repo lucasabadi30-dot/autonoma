@@ -8,6 +8,7 @@ import {
   pgTable,
   text,
   unique,
+  uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
 import { idPk, timestamps, tstz } from './_common.js';
@@ -54,10 +55,25 @@ export const products = pgTable(
     qualityReport: jsonb('quality_report'),
     complianceReport: jsonb('compliance_report'),
     version: integer('version').notNull().default(1),
+    // Etapa 4 (ADR-0010): template style, inherited risk flags and the verified sources
+    // the product may cite (opportunity evidence plus what the fact-checker verifies).
+    style: text('style'),
+    riskFlags: text('risk_flags')
+      .array()
+      .notNull()
+      .default(sql`'{}'`),
+    sourceIds: uuid('source_ids')
+      .array()
+      .notNull()
+      .default(sql`'{}'`),
     ...timestamps,
   },
   (t) => [
     unique('products_brand_slug_uq').on(t.brandId, t.slug),
+    uniqueIndex('products_opportunity_key')
+      .on(t.opportunityId)
+      .where(sql`${t.opportunityId} is not null`),
+    check('products_style_chk', sql`${t.style} is null or ${t.style} in ('clasico','moderno')`),
     check(
       'products_status_chk',
       sql`${t.status} in ('planning','writing','fact_checking','designing','qa','ready','live','paused','retired','failed')`,
@@ -76,13 +92,68 @@ export const productComponents = pgTable(
     sortOrder: integer('sort_order').notNull(),
     spec: jsonb('spec').notNull(),
     status: text('status').notNull().default('pending'),
+    // Etapa 4: stable key from the outline, which offer it belongs to, and its QA result.
+    componentKey: text('component_key'),
+    offerRole: text('offer_role'),
+    qaReport: jsonb('qa_report'),
     ...timestamps,
   },
   (t) => [
+    uniqueIndex('product_components_product_key_key')
+      .on(t.productId, t.componentKey)
+      .where(sql`${t.componentKey} is not null`),
+    check(
+      'product_components_offer_role_chk',
+      sql`${t.offerRole} is null or ${t.offerRole} in ('main','bump')`,
+    ),
+    check(
+      'product_components_status_chk',
+      sql`${t.status} in ('pending','written','fact_checked','rendered','qa_passed','failed')`,
+    ),
     check(
       'product_components_kind_chk',
       sql`${t.kind} in ('ebook','spreadsheet','calendar','checklist','guide','bonus_ebook','video','audio','template')`,
     ),
+  ],
+);
+
+// Etapa 4: the text of ebook-like components, one row per outline section (§12.2).
+export const productSections = pgTable(
+  'product_sections',
+  {
+    id: idPk(),
+    componentId: uuid('component_id')
+      .notNull()
+      .references(() => productComponents.id),
+    sectionKey: text('section_key').notNull(),
+    chapterIndex: integer('chapter_index').notNull(),
+    sectionIndex: integer('section_index').notNull(),
+    chapterTitle: text('chapter_title').notNull(),
+    chapterObjective: text('chapter_objective'),
+    title: text('title'),
+    brief: text('brief').notNull(),
+    targetWords: integer('target_words').notNull(),
+    requiredSourceIds: uuid('required_source_ids')
+      .array()
+      .notNull()
+      .default(sql`'{}'`),
+    markdown: text('markdown'),
+    sourceIds: uuid('source_ids')
+      .array()
+      .notNull()
+      .default(sql`'{}'`),
+    wordCount: integer('word_count'),
+    checkMarkers: integer('check_markers').notNull().default(0),
+    status: text('status').notNull().default('pending'),
+    revision: integer('revision').notNull().default(0),
+    writtenByRunId: uuid('written_by_run_id'),
+    factReport: jsonb('fact_report'),
+    ...timestamps,
+  },
+  (t) => [
+    uniqueIndex('product_sections_component_key_key').on(t.componentId, t.sectionKey),
+    check('product_sections_status_chk', sql`${t.status} in ('pending','written','fact_checked')`),
+    check('product_sections_target_chk', sql`${t.targetWords} between 100 and 2500`),
   ],
 );
 

@@ -80,21 +80,21 @@ agents:
     triggers: [{ event: pipeline }]
     web: true
     budget_usd_per_session: 3
-    ops_tools: [memory_search, product_set_outline, render_request, render_status, alert_raise]
+    ops_tools: [memory_search, product_get_brief, product_set_outline, alert_raise]
     submit_tool: product_architect_submit_result
   content-writer:
     model: writer
     triggers: [{ event: pipeline }]
     web: true
     budget_usd_per_session: 6
-    ops_tools: [memory_search, product_write_section, alert_raise]
+    ops_tools: [memory_search, product_get_brief, product_write_section, alert_raise]
     submit_tool: content_writer_submit_result
   fact-checker:
     model: writer
     triggers: [{ event: pipeline }]
     web: true
     budget_usd_per_session: 4
-    ops_tools: [memory_search, product_fact_report, alert_raise]
+    ops_tools: [memory_search, product_get_brief, product_fact_report, alert_raise]
     submit_tool: fact_checker_submit_result
   compliance-reviewer:
     model: checker
@@ -102,7 +102,7 @@ agents:
     triggers: [{ event: pipeline }]
     web: false
     budget_usd_per_session: 1
-    ops_tools: [memory_search, product_compliance_report, alert_raise]
+    ops_tools: [memory_search, product_get_brief, product_compliance_report, alert_raise]
     submit_tool: compliance_submit_result
   brand-designer:
     model: strategic

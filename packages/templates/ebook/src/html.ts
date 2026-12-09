@@ -3,13 +3,8 @@ import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { z } from 'zod';
 import { fontFaceCss } from './fonts.js';
-import {
-  CHECK_MARKER,
-  countWords,
-  escapeHtml,
-  markdownToHtml,
-  newCitationContext,
-} from './markdown.js';
+import { CHECK_MARKER, countWords } from '@autonoma/shared';
+import { escapeHtml, markdownToHtml, newCitationContext } from './markdown.js';
 import {
   DEFAULT_THEME,
   EBOOK_STYLES,

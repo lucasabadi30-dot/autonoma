@@ -18,6 +18,7 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
+    "@autonoma/product-spec": "workspace:*",
     "exceljs": "4.4.0",
     "zod": "^4.6.7"
   }

@@ -1,4 +1,4 @@
-import { loadConfig, type Scoring } from '@autonoma/config';
+import { loadConfig, type ProductConfig, type Scoring } from '@autonoma/config';
 import {
   mlCategoriesFor,
   verifySources,
@@ -24,6 +24,7 @@ export interface AdIntelStatus {
 /** Dependencies of the research tools, injected so tests never touch the network. */
 export interface ToolServices {
   scoring: Scoring;
+  product: ProductConfig;
   verifySources: (items: readonly { url: string; title: string }[]) => Promise<VerifyResult[]>;
   trends: TrendsProvider;
   adIntel: AdIntelStatus;
@@ -31,8 +32,10 @@ export interface ToolServices {
 }
 
 export function defaultServices(): ToolServices {
+  const cfg = loadConfig();
   return {
-    scoring: loadConfig().scoring,
+    scoring: cfg.scoring,
+    product: cfg.product,
     verifySources: (items) => verifySources(items, { concurrency: 6, timeoutMs: 10_000 }),
     trends: {
       name: 'none',

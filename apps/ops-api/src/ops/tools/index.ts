@@ -14,6 +14,17 @@ import { researchMarketplaceAr } from './research-marketplace-ar.js';
 import { researchSaveFindings } from './research-save-findings.js';
 import { researchStartRun } from './research-start-run.js';
 import { researchSubmitResult } from './research-submit-result.js';
+import { productComplianceReport } from './product-compliance-report.js';
+import { productFactReport } from './product-fact-report.js';
+import { productGetBrief } from './product-get-brief.js';
+import { productSetOutline } from './product-set-outline.js';
+import {
+  complianceSubmitResult,
+  contentWriterSubmitResult,
+  factCheckerSubmitResult,
+  productArchitectSubmitResult,
+} from './product-submit-results.js';
+import { productWriteSection } from './product-write-section.js';
 
 export const ALL_TOOLS: readonly ToolDef[] = [
   memorySearch,
@@ -31,6 +42,15 @@ export const ALL_TOOLS: readonly ToolDef[] = [
   researchSubmitResult,
   opportunityUpsert,
   opportunitySubmitResult,
+  productGetBrief,
+  productSetOutline,
+  productWriteSection,
+  productFactReport,
+  productComplianceReport,
+  productArchitectSubmitResult,
+  contentWriterSubmitResult,
+  factCheckerSubmitResult,
+  complianceSubmitResult,
 ] as unknown as readonly ToolDef[];
 
 export function toolMap(tools: readonly ToolDef[] = ALL_TOOLS): ReadonlyMap<string, ToolDef> {

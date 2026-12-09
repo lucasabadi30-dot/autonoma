@@ -41,6 +41,7 @@ run('research tools (real Postgres)', () => {
   const verifyCalls: string[] = [];
   const services: ToolServices = {
     scoring: loadConfig().scoring,
+    product: loadConfig().product,
     verifySources: fakeVerify(verifyCalls),
     trends: { name: 'none', available: false, reason: 'sin acceso' },
     adIntel: { meta_ad_library_api: { available: false, reason: 'no sirve para comerciales' } },

@@ -44,6 +44,10 @@ Webhook de Anthropic (#11) y dominio (#10): no hacen falta para cerrar las Etapa
 
 - [ ] **11. Webhook de Managed Agents**: en Console → Manage → Webhooks, alta del endpoint `https://<ops-api>/internal/anthropic/webhook` (te paso la URL exacta en la Etapa 2) y guardar el secreto `whsec_…` en los secretos de ops-api como `ANTHROPIC_WEBHOOK_SIGNING_KEY`. Se muestra una sola vez.
 
+## 🔴 Pedido 2026-12-09 (Etapa 4, fábrica de productos)
+
+- [ ] **G. `SUPABASE_SECRET_KEY`** — Supabase → proyecto de staging → Settings → API Keys → *secret key* (`sb_secret_…`). Cargarla como secreto del environment `staging` de GitHub (<https://github.com/lucasabadi30-dot/autonoma/settings/environments>). Sirve para guardar los PDF/XLSX generados en un bucket **privado**. La URL del proyecto se deduce sola de `DATABASE_URL`.
+
 ## 🔑 Cuentas que ya existen (2026-12-09)
 
 Mercado Pago, ARCA (en pausa por pedido del Dueño), Google Cloud, OpenAI, fal/Higgsfield, ElevenLabs y Meta Business con cuenta publicitaria. No se vuelven a pedir: al llegar a cada etapa, Claude arma **un solo lote** con los nombres exactos de los secretos a cargar en GitHub `staging` (nunca por chat).
