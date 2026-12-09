@@ -1,0 +1,6 @@
+# yaml-language-server: $schema=https://platform.claude.com/schemas/ant/beta/vault.json
+# Generado por @autonoma/agents (pnpm agents:render). No editar: cambiar packages/config o agents/.
+display_name: "autonoma-staging ops token: compliance-reviewer"
+metadata:
+  autonoma_agent: compliance-reviewer
+  autonoma_env: staging

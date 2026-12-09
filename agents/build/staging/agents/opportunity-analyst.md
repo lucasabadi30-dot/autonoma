@@ -3,8 +3,8 @@
 name: autonoma-staging-opportunity-analyst
 description: Analista de oportunidades. Cruza la evidencia de EE.UU. y Argentina y puntúa oportunidades con la rúbrica.
 model:
-  id: claude-opus-5-5
-  effort: high
+  id: claude-sonnet-5-5
+  effort: medium
 mcp_servers:
   - type: url
     name: ops

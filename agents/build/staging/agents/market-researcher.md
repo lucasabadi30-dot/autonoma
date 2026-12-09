@@ -3,8 +3,7 @@
 name: autonoma-staging-market-researcher
 description: Investigador de mercado. Busca evidencia con fuentes de productos digitales que venden en EE.UU. y de demanda y oferta en Argentina.
 model:
-  id: claude-sonnet-5-5
-  effort: medium
+  id: claude-haiku-5-5
 mcp_servers:
   - type: url
     name: ops

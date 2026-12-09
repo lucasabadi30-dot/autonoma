@@ -14,20 +14,52 @@
       "remote_hash": "751ed8aa8878738799da337dd7495726",
       "stamp": "1"
     },
+    "./agents/compliance-reviewer.md": {
+      "kind": "agent",
+      "id": "agent_015LQU17iX6MJ895c9xUhPs4",
+      "version": "1",
+      "hash": "4ca22278bc23c8f096e486bf126164cc",
+      "remote_hash": "6c83c59864ff002cc93112c9b31e4e1d",
+      "stamp": "1"
+    },
+    "./agents/content-writer.md": {
+      "kind": "agent",
+      "id": "agent_012sASmhUw8TpiCyoX5YzErb",
+      "version": "1",
+      "hash": "75cac99827e93b16c06a54c0d8a8baf2",
+      "remote_hash": "fd9aa17b6291d7b318ba970f1b8ac604",
+      "stamp": "1"
+    },
+    "./agents/fact-checker.md": {
+      "kind": "agent",
+      "id": "agent_012sASmhUyMtx9xpcwyPj55U",
+      "version": "1",
+      "hash": "c47277d31b603d41f6ab62e64eff8897",
+      "remote_hash": "0aa36d8192396cc9f4fdfe417b9da394",
+      "stamp": "1"
+    },
     "./agents/market-researcher.md": {
       "kind": "agent",
       "id": "agent_01P7kDeh1jpM6hAG9NoK3a6z",
-      "version": "1",
-      "hash": "cb09c526db4f3355d2900abf5c1c9ff8",
-      "remote_hash": "10a943308f2082b68c3e40a7ef4fe56f",
-      "stamp": "1"
+      "version": "2",
+      "hash": "86037e8616c23818b90331e6fc2c9964",
+      "remote_hash": "d37e8caf5d7ab8e71a976430ae001961",
+      "stamp": "2"
     },
     "./agents/opportunity-analyst.md": {
       "kind": "agent",
       "id": "agent_01CFUvdenEtWCrHwnmAo7Avz",
+      "version": "2",
+      "hash": "cf722e91690d7408a7e562b69f62f84b",
+      "remote_hash": "a113f888147b0188afaf3f7590ab851a",
+      "stamp": "2"
+    },
+    "./agents/product-architect.md": {
+      "kind": "agent",
+      "id": "agent_017BqUvgPw9NiAZXybJmfznh",
       "version": "1",
-      "hash": "fdd2b36adb6ff206a93dadc9eabfe928",
-      "remote_hash": "1a10b19b94d3d336682870b6d800b462",
+      "hash": "40c8e3ed8b754813a164aed62bcdef1b",
+      "remote_hash": "76d72824efa2a1ae165b758bd11c9339",
       "stamp": "1"
     },
     "./agents/smoke.md": {
@@ -41,16 +73,16 @@
     "./deployments/research-ar-daily.md": {
       "kind": "deployment",
       "id": "depl_01GweAa9Ro2RsNpsd3QmRmbJ",
-      "hash": "21f54a3c5302e9286158bc03048cba0a",
-      "remote_hash": "21f54a3c5302e9286158bc03048cba0a",
-      "stamp": "2026-12-09T13:58:04.861790Z"
+      "hash": "bc4748a1747bc0b8fcbd5e60a81261b0",
+      "remote_hash": "eb0c117b503b90732f4511ffa1403033",
+      "stamp": "2026-12-09T17:35:07.353105Z"
     },
     "./deployments/research-us-daily.md": {
       "kind": "deployment",
       "id": "depl_01TouTbBfV7ZBCMQCmtthHs2",
-      "hash": "81c5a5011c29a43944a1c9b515ef04da",
-      "remote_hash": "81c5a5011c29a43944a1c9b515ef04da",
-      "stamp": "2026-12-09T13:58:05.364031Z"
+      "hash": "6d3a798f67c73b8fd13e0972efc93b9a",
+      "remote_hash": "00fa9124fa1cdd5d0f6871a2ae093ef5",
+      "stamp": "2026-12-09T17:35:07.734231Z"
     },
     "./deployments/smoke-daily.md": {
       "kind": "deployment",
@@ -80,6 +112,27 @@
       "remote_hash": "e99796fcb47c915e0261bb3d254fb66d",
       "stamp": "2026-12-09T13:12:47.544089Z"
     },
+    "./vaults/ops-compliance-reviewer.yaml": {
+      "kind": "vault",
+      "id": "vlt_011ChrZ9qCcfoHFmXPpPzis9",
+      "hash": "549ceb3c05c118877153aa6207f6b598",
+      "remote_hash": "549ceb3c05c118877153aa6207f6b598",
+      "stamp": "2026-12-09T17:35:05.570900Z"
+    },
+    "./vaults/ops-content-writer.yaml": {
+      "kind": "vault",
+      "id": "vlt_011ChrZ9qoav8mtNCRa8Vxok",
+      "hash": "94f5b725eb28a50b5b28b40b90f355be",
+      "remote_hash": "94f5b725eb28a50b5b28b40b90f355be",
+      "stamp": "2026-12-09T17:35:05.712219Z"
+    },
+    "./vaults/ops-fact-checker.yaml": {
+      "kind": "vault",
+      "id": "vlt_011ChrZ9rVGMqDVnu1JHRVow",
+      "hash": "89820003b276dd9c53b0817889665ad0",
+      "remote_hash": "89820003b276dd9c53b0817889665ad0",
+      "stamp": "2026-12-09T17:35:05.872137Z"
+    },
     "./vaults/ops-market-researcher.yaml": {
       "kind": "vault",
       "id": "vlt_011ChrGbwgnjyqki3qCb4hbs",
@@ -93,6 +146,13 @@
       "hash": "da36d373de0a8a692b0bcdc5504551f2",
       "remote_hash": "da36d373de0a8a692b0bcdc5504551f2",
       "stamp": "2026-12-09T13:58:03.983889Z"
+    },
+    "./vaults/ops-product-architect.yaml": {
+      "kind": "vault",
+      "id": "vlt_011ChrZ9sACQ9r3iwwjFSMYD",
+      "hash": "d73bf9ea6531659124a4a1296428023f",
+      "remote_hash": "d73bf9ea6531659124a4a1296428023f",
+      "stamp": "2026-12-09T17:35:06.029852Z"
     },
     "./vaults/ops-smoke.yaml": {
       "kind": "vault",
