@@ -58,7 +58,7 @@ Mercado Pago, ARCA (en pausa por pedido del Dueño), Google Cloud, OpenAI, fal/H
 
 - [ ] **12. Resend** ([resend.com](https://resend.com)) — cuenta y dominio de envío verificado (SPF/DKIM/DMARC).
 - [ ] **13. Mercado Pago** — ✅ cuenta existente (Dueño, 2026-12-09); falta cargar credenciales en la Etapa 7 (lote único con nombres exactos). ([panel de desarrolladores](https://www.mercadopago.com.ar/developers/panel)) — cuenta vendedor verificada; aplicación en "Tus integraciones"; credenciales de **prueba** y de **producción**; Webhooks configurados (URL te la paso en Etapa 7) y secreto de firma; decidir plazo de liberación / costo.
-- [ ] **14. ARCA** — ⏸️ cuenta existente; el Dueño pidió dejarla para después (2026-12-09). No bloquea hasta salir a producción. ([arca.gob.ar](https://www.arca.gob.ar)) (si corresponde por el punto 3) — punto de venta para Web Services; certificado digital WSAA de **homologación** y de **producción**. Consultá con tu contador: Concepto de facturación, IIBB, IVA y percepciones sobre la pauta de Meta.
+- [x] **14. ARCA** — ❌ **descartado por el Dueño (2026-12-09): el sistema no usa ARCA.** La facturación electrónica no se automatiza; si corresponde facturar (monotributo), la hace el Dueño por fuera del sistema. La Etapa 7 sale sin integración ARCA (ver ADR cuando se llegue).
 - [ ] **15. Abogado** — revisar términos, privacidad (Ley 25.326 e inscripción de base de datos), política de reembolsos y botón de arrepentimiento (borradores en `docs/legal/`).
 - [ ] **16. Datos del vendedor** para legales: razón social/nombre y CUIT a mostrar.
 
