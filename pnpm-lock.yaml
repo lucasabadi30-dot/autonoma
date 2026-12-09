@@ -268,6 +268,46 @@ importers:
         specifier: 2.120.0
         version: 2.120.0(@opentelemetry/api@1.10.0)
 
+  packages/product-build:
+    dependencies:
+      '@anthropic-ai/sdk':
+        specifier: 1.18.0
+        version: 1.18.0(zod@4.6.7)
+      '@autonoma/config':
+        specifier: workspace:*
+        version: link:../config
+      '@autonoma/integration-storage':
+        specifier: workspace:*
+        version: link:../integrations/storage
+      '@autonoma/product-qa':
+        specifier: workspace:*
+        version: link:../product-qa
+      '@autonoma/product-spec':
+        specifier: workspace:*
+        version: link:../product-spec
+      '@autonoma/shared':
+        specifier: workspace:*
+        version: link:../shared
+      '@autonoma/template-ebook':
+        specifier: workspace:*
+        version: link:../templates/ebook
+      '@autonoma/template-sheets':
+        specifier: workspace:*
+        version: link:../templates/sheets
+      postgres:
+        specifier: ^4.2.0
+        version: 4.2.0
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@autonoma/db':
+        specifier: workspace:*
+        version: link:../db
+      playwright:
+        specifier: 1.63.0
+        version: 1.63.0
+
   packages/product-qa:
     dependencies:
       '@autonoma/shared':

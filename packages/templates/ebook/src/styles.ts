@@ -72,7 +72,7 @@ body{margin:0;}
 .cover .edition{font-size:8.5pt;opacity:.8;margin-top:auto;}
 .front{page:front;break-after:page;}
 .front h2{font-family:${d.heading};color:var(--primary);font-size:14pt;margin:0 0 .8em;}
-.disclaimer{font-size:9pt;color:#333;border-left:3px solid var(--accent);padding:.2em 0 .2em .9em;margin:0 0 1em;}
+.disclaimer{hyphens:none;text-align:left;font-size:9pt;color:#333;border-left:3px solid var(--accent);padding:.2em 0 .2em .9em;margin:0 0 1em;}
 .toc ol{list-style:none;padding:0;margin:0;}
 .toc li{display:flex;align-items:baseline;margin:.35em 0;}
 .toc li a{color:inherit;text-decoration:none;flex:1;display:flex;align-items:baseline;}

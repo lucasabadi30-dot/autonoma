@@ -361,6 +361,9 @@ run('product tools (real Postgres)', () => {
       }),
     );
     expect(ok).toMatchObject({ verdict: 'fix', round: 1 });
+    const [rep] = await db.sql<{ r: Record<string, number> }[]>`
+      select compliance_report->'section_revisions' as r from products where id = ${productId}`;
+    expect(rep!.r).toEqual({ 'ebook/c01-s01': 1 });
     expect(
       err(
         await call('compliance-reviewer', 'compliance_submit_result', {

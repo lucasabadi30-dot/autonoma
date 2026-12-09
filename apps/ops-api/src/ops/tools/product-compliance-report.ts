@@ -54,12 +54,14 @@ export const productComplianceReport = defineTool({
   handler: async (ctx, input) => {
     const p = await loadProduct(ctx, input.product_id);
     const keys = [...new Set(input.issues.flatMap((i) => (i.section_key ? [i.section_key] : [])))];
+    // Revisions at review time: the pipeline knows a fix was applied when a revision moves on.
+    const sectionRevisions: Record<string, number> = {};
     if (keys.length) {
-      const rows = await ctx.sql<{ section_key: string }[]>`
-        select s.section_key from product_sections s join product_components c on c.id = s.component_id
+      const rows = await ctx.sql<{ section_key: string; revision: number }[]>`
+        select s.section_key, s.revision from product_sections s join product_components c on c.id = s.component_id
         where c.product_id = ${p.id} and s.section_key = any(${keys})`;
-      const found = new Set(rows.map((r) => r.section_key));
-      const unknown = keys.filter((k) => !found.has(k));
+      for (const r of rows) sectionRevisions[r.section_key] = r.revision;
+      const unknown = keys.filter((k) => !(k in sectionRevisions));
       if (unknown.length) throw new ToolInputError(`unknown section_keys: ${unknown.join(', ')}`);
     }
     const [prev] = await ctx.sql<{ round: number | null }[]>`
@@ -69,6 +71,7 @@ export const productComplianceReport = defineTool({
       issues: input.issues,
       summary: input.summary,
       round: (prev?.round ?? 0) + 1,
+      section_revisions: sectionRevisions,
       reviewed_by: ctx.caller.agent,
       reviewed_at: ctx.now().toISOString(),
     };

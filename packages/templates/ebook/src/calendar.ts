@@ -27,7 +27,7 @@ body{margin:0;}
 .cover .edition{margin-top:auto;font-size:8.5pt;opacity:.8;}
 h2{font:700 14pt 'Montserrat',sans-serif;color:${primary};margin:0 0 .7em;}
 .front{break-after:page;}
-.disclaimer{font-size:8.5pt;border-left:3px solid ${accent};padding-left:.8em;margin:0 0 .8em;}
+.disclaimer{hyphens:none;font-size:8.5pt;border-left:3px solid ${accent};padding-left:.8em;margin:0 0 .8em;}
 .howto li{margin:.3em 0;}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:5mm;}
 .day{border:1px solid #ccc;border-top:4px solid ${primary};border-radius:3px;padding:3mm 4mm;break-inside:avoid;}

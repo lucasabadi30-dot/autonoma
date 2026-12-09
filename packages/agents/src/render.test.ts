@@ -27,8 +27,12 @@ describe('agent project render (ADR-0006)', () => {
     const files = render();
     expect([...files.keys()].sort()).toEqual([
       'agents/ceo.md',
+      'agents/compliance-reviewer.md',
+      'agents/content-writer.md',
+      'agents/fact-checker.md',
       'agents/market-researcher.md',
       'agents/opportunity-analyst.md',
+      'agents/product-architect.md',
       'agents/smoke.md',
       'deployments/research-ar-daily.md',
       'deployments/research-us-daily.md',
@@ -36,8 +40,12 @@ describe('agent project render (ADR-0006)', () => {
       'environments/cloud-default.yaml',
       'environments/cloud-web.yaml',
       'vaults/ops-ceo.yaml',
+      'vaults/ops-compliance-reviewer.yaml',
+      'vaults/ops-content-writer.yaml',
+      'vaults/ops-fact-checker.yaml',
       'vaults/ops-market-researcher.yaml',
       'vaults/ops-opportunity-analyst.yaml',
+      'vaults/ops-product-architect.yaml',
       'vaults/ops-smoke.yaml',
     ]);
     const { meta, body } = splitFrontmatter(files.get('agents/smoke.md')!);
