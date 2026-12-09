@@ -25,10 +25,10 @@
     "./agents/content-writer.md": {
       "kind": "agent",
       "id": "agent_012sASmhUw8TpiCyoX5YzErb",
-      "version": "1",
-      "hash": "75cac99827e93b16c06a54c0d8a8baf2",
-      "remote_hash": "fd9aa17b6291d7b318ba970f1b8ac604",
-      "stamp": "1"
+      "version": "2",
+      "hash": "79bf600e4d294482804e8039b9331b3f",
+      "remote_hash": "08dd507d1c32b87a524c072799ac1ca4",
+      "stamp": "2"
     },
     "./agents/fact-checker.md": {
       "kind": "agent",
