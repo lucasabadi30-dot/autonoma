@@ -100,6 +100,12 @@ jobs:
           node scripts/sync-assets.mjs
           pnpm exec trigger deploy --env "$TRIGGER_DEPLOY_ENV"
 
+      - name: Worker heartbeat (last hour)
+        if: env.TRIGGER_SECRET_KEY != ''
+        continue-on-error: true
+        working-directory: apps/worker
+        run: node scripts/check-heartbeat.mjs
+
       - name: Deploy storefront and dashboard to Vercel
         if: env.VERCEL_TOKEN != ''
         run: |
