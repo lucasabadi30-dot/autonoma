@@ -46,4 +46,4 @@ jobs:
       - name: Deploy worker to Trigger.dev (staging)
         if: env.TRIGGER_ACCESS_TOKEN != '' && env.TRIGGER_PROJECT_REF != ''
         working-directory: apps/worker
-        run: pnpm exec trigger deploy --env staging
+        run: node scripts/sync-assets.mjs && pnpm exec trigger deploy --env staging

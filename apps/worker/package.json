@@ -8,13 +8,20 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint src",
     "test": "vitest run",
-    "dev": "trigger dev",
-    "deploy:staging": "trigger deploy --env staging"
+    "dev": "node scripts/sync-assets.mjs && trigger dev",
+    "deploy:staging": "node scripts/sync-assets.mjs && trigger deploy --env staging",
+    "deploy:production": "node scripts/sync-assets.mjs && trigger deploy --env prod"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "1.18.0",
+    "@autonoma/agents": "workspace:*",
+    "@autonoma/config": "workspace:*",
+    "@autonoma/db": "workspace:*",
+    "@autonoma/integration-anthropic": "workspace:*",
     "@autonoma/shared": "workspace:*",
     "@sentry/node": "11.24.0",
-    "@trigger.dev/sdk": "4.9.4"
+    "@trigger.dev/sdk": "4.9.4",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@trigger.dev/build": "4.9.4",
