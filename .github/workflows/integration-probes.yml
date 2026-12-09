@@ -1,0 +1,28 @@
+name: integration-probes
+
+# Manual, read-only probes of public third-party endpoints from a neutral network, used to
+# verify integration fiches (docs/integrations/*) when their docs are not reachable from the
+# development session. Prints status codes and a short, non-secret excerpt of each answer.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Mercado Libre public endpoints (no auth)
+        run: |
+          probe() {
+            echo "=== $1"
+            curl -sS -o /tmp/body -w 'http %{http_code} type %{content_type}\n' -H 'accept: application/json' "$1" || true
+            head -c 600 /tmp/body; echo
+          }
+          probe 'https://api.mercadolibre.com/sites/MLA'
+          probe 'https://api.mercadolibre.com/sites/MLA/search?q=planner%20digital&limit=3'
+          probe 'https://api.mercadolibre.com/sites/MLA/domain_discovery/search?q=planner%20digital&limit=3'
+          probe 'https://api.mercadolibre.com/trends/MLA'
+          probe 'https://api.mercadolibre.com/categories/MLA1132'
