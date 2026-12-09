@@ -13,7 +13,7 @@ Todo va como **secreto del environment `staging`** de GitHub (<https://github.co
 - [x] C. `ANTHROPIC_API_KEY` — key del workspace `staging` de Claude Console, con límite de gasto mensual.
 - [x] D. `TRIGGER_SECRET_KEY` — secret key del entorno *Production* del proyecto "Claude Code" de Trigger.dev.
 - [x] E. (Opcional) `SENTRY_AUTH_TOKEN` + variable `SENTRY_ORG`.
-- [ ] **F. (Sólo el Dueño, con tarjeta) Créditos de Anthropic: USD 10 alcanzan para staging.** ⛔ Único bloqueo de la Etapa 2: sin créditos la API rechaza crear agentes (`credit balance is too low`, 2026-12-09). Console → Billing → Buy credits.
+- [x] **F. Créditos de Anthropic** — ✅ hecho 2026-12-09 (USD 20 cargados). Etapa 2 cerrada con corridas reales.
 
 Webhook de Anthropic (#11) y dominio (#10): no hacen falta para cerrar las Etapas 1–2 (la conciliación cada 10 min cierra las corridas). Lo siguiente que requiere al Dueño es la Etapa 7 (Mercado Pago, ARCA, contador).
 

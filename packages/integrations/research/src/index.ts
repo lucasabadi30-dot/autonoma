@@ -1,2 +1,4 @@
-/** @autonoma/integration-research — esqueleto (Etapa 1). Se implementa en la Etapa 3. */
-export const PACKAGE_NAME = '@autonoma/integration-research';
+/** @autonoma/integration-research — source verification and research adapters (Etapa 3). */
+export * from './excerpt.js';
+export * from './net-guard.js';
+export * from './url-verifier.js';

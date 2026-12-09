@@ -73,7 +73,7 @@
 
 Etapa 1 **cerrada** con tag `stage-1-done` (local: la sesión no puede pushear tags).
 
-## Etapa 2 — en curso (parte local completa) — 2026-12-09
+## Etapa 2 — cerrada — 2026-12-09 (tag `stage-2-done`)
 
 Avance local según ADR-0005 (la etapa se cierra recién después de la Etapa 1). Diseño en ADR-0005 y **ADR-0006**.
 
@@ -100,9 +100,27 @@ Avance local según ADR-0005 (la etapa se cierra recién después de la Etapa 1)
 - Apply (corridas `48309330210` y `48309688901`): environment `env_01XLTQfLSn7sKzFyAXV7A12F` y vaults `vlt_011ChrD9iNme1ffGRPEhAaQv` (ceo), `vlt_011ChrD9isni4eBPuZsipY7D` (smoke) creados y en el lock. **Crear agentes falla con `400 Your credit balance is too low`**: la cuenta de Anthropic está en evaluación sin créditos (OWNER_TODO F). Los 3 recursos de la primera corrida (lock perdido) se archivaron con `agents:archive`.
 - Problemas resueltos: pnpm 10 pasa `--` a los scripts (`scriptArgv`); `ant` 2.17 exige Go 1.26 para `go install` (se usa el binario); el artifact de Actions no se puede bajar desde la sesión (el workflow commitea el lock).
 
+### Corridas reales en staging (con créditos, 2026-12-09)
+
+- Corrida `48311289284`: primera `smoke` managed manual (`sesn_016hBsrngh1zfA75on5a2rNk`) y sdk válidas.
+- Corrida `48312231345` destapó dos fallas, corregidas en `791f6b7`:
+  1. **Submit reutilizado**: una corrida que repetía la `idempotency_key` de una anterior recibía la respuesta reproducida por la Ops API y quedaba "válida" sin haber entregado nada nuevo. Ahora `checkSubmit` exige que la fila `ok` de `audit_log` sea de esta corrida (`created_at ≥ started_at − 60 s`). Las corridas manuales llevan una referencia única, y el deployment usa fecha más sufijo aleatorio. Test de integración del caso.
+  2. **SDK sin herramientas**: la corrida terminó sin llamar a ninguna herramienta. Ahora el runner despierta la Ops API (`/health`, hasta 90 s, porque Railway Free la duerme), carga las herramientas MCP desde el turno 1 (`alwaysLoad`, que también espera la conexión) y, si el servidor `ops` no conectó, falla con `ops mcp server <estado> at start`. `agents:report` muestra el error de cada corrida.
+- Evidencia final (corridas `48313403935` y `48313954040`, reporte `agents:report`):
+
+| Run | Disparo | Runtime | Sesión | Herramientas auditadas | Tokens in/out | Costo USD |
+|---|---|---|---|---|---|---|
+| `01a25b05-5429` | deployment `depl_01YW4hXWChUbWJHX914cMYez` (`drun_01Wedgc1fY8Bd1GVeKen5pJV`) | managed | `sesn_01LXLo9zuKrbacpQFqw8HvsQ` | `memory_search:ok`, `echo_submit_result:ok` | 8 / 736 | 0.0000* |
+| `01a25b04-cb54` | manual | managed | `sesn_014bS4QxCk2Q8zqeByYqe1Ej` | `memory_search:ok`, `echo_submit_result:ok` | 8 / 421 | 0.0000* |
+| `01a25b02-09e3` | manual | sdk | `5c7c4203-…` | `memory_search:ok`, `echo_submit_result:ok` | 1201 / 373 | 0.0010 |
+
+\* Managed Agents informa `list_cost` en centavos enteros: una sesión de menos de un centavo figura 0. Las de investigación (Etapa 3) cuestan dólares y sí se ven.
+
+- Control negativo: la corrida `01a25b02-695e` (deployment que repitió la referencia del día) quedó `failed` con `submit not recorded as ok by the Ops API during this run`, que es lo esperado.
+
 ### Criterios (§23 Etapa 2)
 
-- [ ] Sesión `smoke` por deployment y otra manual completan en Managed Agents, llaman 2 herramientas y quedan validadas en `agent_runs` con tokens y costo — **bloqueado sólo por créditos de Anthropic** (OWNER_TODO F). Con créditos: `agents-staging` modo `smoke` con `sdk=true` (todo lo demás ya está en staging).
-- [x] Agente sin scope recibe 403 (test).
-- [x] Con kill switch activo, herramientas de escritura externa responden `denied` (test).
-- [ ] Con `AGENT_RUNTIME=sdk` el mismo flujo funciona — probado con runtime simulado; falta la corrida real en staging.
+- [x] Una sesión `smoke` por deployment y otra manual completan en Managed Agents, llaman 2 herramientas y quedan validadas en `agent_runs` con tokens y costo (tabla de arriba).
+- [x] Un agente sin scope recibe 403 (test de integración con cliente MCP real).
+- [x] Con kill switch activo, las herramientas de escritura externa responden `denied` (test).
+- [x] Con `AGENT_RUNTIME=sdk` el mismo flujo funciona: corrida real `01a25b02-09e3` en staging.
