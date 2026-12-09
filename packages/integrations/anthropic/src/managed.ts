@@ -68,6 +68,11 @@ export class ManagedAgentRunner {
       },
       submit: extractSubmit(events),
       error: status === 'failed' ? `session ${session.status}${stop ? ` (${stop})` : ''}` : null,
+      session: {
+        agentName: session.agent?.name ?? null,
+        deploymentId: session.deployment_id ?? null,
+        metadata: { ...(session.metadata ?? {}) } as Record<string, string>,
+      },
     };
   }
 

@@ -1,0 +1,33 @@
+{
+  "name": "@autonoma/agents",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint src",
+    "test": "vitest run",
+    "agents:render": "node dist/cli/render.js",
+    "agents:provision": "node dist/cli/provision.js",
+    "agents:run": "node dist/cli/run.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.18.0",
+    "@autonoma/config": "workspace:*",
+    "@autonoma/db": "workspace:*",
+    "@autonoma/integration-anthropic": "workspace:*",
+    "@autonoma/shared": "workspace:*",
+    "postgres": "^4.2.0",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  }
+}

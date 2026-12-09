@@ -28,4 +28,10 @@ export interface RunReport {
   usage: RunUsage;
   submit: SubmitCall | null;
   error: string | null;
+  /** Managed runtime only: what the session says about itself (used to map deployment runs). */
+  session?: {
+    agentName: string | null;
+    deploymentId: string | null;
+    metadata: Record<string, string>;
+  };
 }
