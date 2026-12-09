@@ -28,15 +28,15 @@ Dos proyectos importados desde el repo, plan **Pro** (ADR-0003 M8):
 - Servicio desde el repo, **Dockerfile path** `infra/docker/ops-api.Dockerfile`, build context = raíz.
 - Healthcheck path: `/health` (responde 503 si la DB no contesta).
 - Variables: `APP_ENV=staging`, `DATABASE_URL` (pooler compartido, **modo sesión**, puerto 5432), `SENTRY_DSN`, `LOG_LEVEL=info`. `PORT` la inyecta Railway.
-- Etapa 2 (agentes): `OPS_API_TOKEN_SALT` (valor aleatorio de ≥ 48 caracteres, generado con un gestor de contraseñas; no se reutiliza en producción), `ANTHROPIC_WEBHOOK_SIGNING_KEY` (el `whsec_…` del paso de webhooks), `TRIGGER_SECRET_KEY` (clave con nombre de acceso **Trigger only** del entorno staging de Trigger.dev).
+- Etapa 2 (agentes): `OPS_API_TOKEN_SALT` (valor aleatorio de ≥ 48 caracteres, generado con un gestor de contraseñas; no se reutiliza en producción), `ANTHROPIC_WEBHOOK_SIGNING_KEY` (el `whsec_…` del paso de webhooks), `TRIGGER_SECRET_KEY` (clave con nombre de acceso **Trigger only** del entorno *Production* del proyecto de staging en Trigger.dev — ADR-0007).
 - Generar un dominio público (Settings → Networking → Generate Domain): esa URL `https://…` es la `OPS_API_URL`.
 
 ## Trigger.dev (worker)
 
-1. Proyecto en Trigger.dev (plan Hobby para staging, Pro para prod — ADR-0003 M3).
-2. En GitHub, environment `staging`: secreto `TRIGGER_ACCESS_TOKEN` (token personal o de proyecto para deploy) y variable `TRIGGER_PROJECT_REF`.
-3. En el dashboard de Trigger.dev, variables del entorno staging: `APP_ENV=staging`, `SENTRY_DSN`, `WORKER_HEARTBEAT_URL` (opcional). Etapa 2: `DATABASE_URL` (pooler, modo sesión), `AUTONOMA_ENV=staging`, `ANTHROPIC_API_KEY` (del workspace `staging`), `OPS_API_URL`, `AGENT_RUNTIME=managed`.
-4. El workflow `deploy-staging` corre `trigger deploy --env staging`. La tarea `worker-heartbeat` corre cada 10 min: su éxito es el `/health` del worker.
+1. Un proyecto de Trigger.dev **por entorno de AUTÓNOMA** (ADR-0007): el proyecto de staging está en plan Free, que sólo tiene los entornos Dev y Prod, así que staging se despliega a su entorno `prod`. Producción usará otro proyecto (plan Pro cuando haya ventas — ADR-0003 M3).
+2. En GitHub, environment `staging`: secreto `TRIGGER_ACCESS_TOKEN` (token personal o de proyecto para deploy) y variable `TRIGGER_PROJECT_REF`. Opcional: variable `TRIGGER_DEPLOY_ENV` (por defecto `prod`; `staging` sólo si el proyecto pasa a Hobby/Pro).
+3. En el dashboard de Trigger.dev, variables del entorno **Production** del proyecto de staging: `APP_ENV=staging`, `SENTRY_DSN`, `WORKER_HEARTBEAT_URL` (opcional). Etapa 2: `DATABASE_URL` (pooler, modo sesión), `AUTONOMA_ENV=staging`, `ANTHROPIC_API_KEY` (del workspace `staging`), `OPS_API_URL`, `AGENT_RUNTIME=managed`.
+4. El workflow `deploy-staging` corre `trigger deploy --env $TRIGGER_DEPLOY_ENV` (por defecto `prod`). La tarea `worker-heartbeat` corre cada 10 min: su éxito es el `/health` del worker.
 
 ## Anthropic (agentes, Etapa 2 — ADR-0006)
 

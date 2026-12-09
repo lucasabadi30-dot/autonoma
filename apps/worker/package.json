@@ -9,7 +9,7 @@
     "lint": "eslint src",
     "test": "vitest run",
     "dev": "node scripts/sync-assets.mjs && trigger dev",
-    "deploy:staging": "node scripts/sync-assets.mjs && trigger deploy --env staging",
+    "deploy:staging": "node scripts/sync-assets.mjs && trigger deploy --env ${TRIGGER_DEPLOY_ENV:-prod}",
     "deploy:production": "node scripts/sync-assets.mjs && trigger deploy --env prod"
   },
   "dependencies": {
