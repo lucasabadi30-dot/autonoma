@@ -142,6 +142,13 @@ jobs:
         timeout-minutes: 15
         run: node scripts/render-selftest.mjs
 
+      - name: Store legal texts (Shopify policies, botón de arrepentimiento)
+        if: steps.worker_deploy.outcome == 'success' && env.TRIGGER_SECRET_KEY != '' && env.SHOPIFY_CLIENT_ID != ''
+        continue-on-error: true
+        working-directory: apps/worker
+        timeout-minutes: 5
+        run: node scripts/shop-legal-sync.mjs
+
       - name: Deploy storefront and dashboard to Vercel
         if: env.VERCEL_TOKEN != '' && !inputs.worker_only
         run: |
