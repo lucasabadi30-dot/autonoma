@@ -306,3 +306,16 @@ Avance local según ADR-0005 (la etapa se cierra recién después de la Etapa 1)
 - Shopify: app «autonoma» instalada con `SHOPIFY_CLIENT_ID/SECRET` en staging. Faltan los 3 scopes legales: mientras falten, el worker deja el listado **en espera** (no cuenta como intento).
 - Meta: Página 1429310930272230 y píxel 1189512626834780 en `defaults.yaml` (`seller`). El seed los carga en la marca `dumo`, cierra sus 2 tareas y la activa.
 - Mercado Pago activo en el checkout de Shopify.
+
+## Etapa 9 — compra de medios (ADR-0014) — 2026-12-10
+
+- `packages/governor`: reglas puras con 13 tests (tope diario USD 20, mensual, campañas por día, tests simultáneos, +30%/24 h, tope de test, aprobación del Dueño, cortes, CPA de equilibrio).
+- `packages/integrations/meta`: MarketingApi v26.0 (verificada 2026-12-10), errores clasificados y token sólo en el header. 3 tests.
+- `packages/ads`: `launchTest` (PAUSED → verificación → gates → ACTIVE → verificación) y `governorWatch` (insights, cortes, kill switch). 4 tests de integración con Postgres real y Meta falsa:
+  - el segundo producto se achica a USD 10 y el tercero se deniega por el tope;
+  - un error de verificación no hace loop;
+  - un anuncio con 1,5× CPA sin ventas se pausa;
+  - el kill switch pausa todo.
+- Creatividades estáticas sin IA (3 ángulos × 2 formatos) e imagen de producto para Shopify.
+- Worker: `meta-launch-test` (después de publicar), `meta-launch-pending` (cada 2 h) y `governor-watch` (cada hora).
+- Cuenta «Dumo shop»: ACTIVE, USD, con medio de pago, mínimo diario USD 1 (leído con la herramienta de Meta Ads). Verificación de identidad en curso: si Meta la exige, la campaña queda bloqueada con alerta, sin loop.

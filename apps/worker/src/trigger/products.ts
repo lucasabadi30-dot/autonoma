@@ -212,6 +212,12 @@ export const productPublish = task({
       );
       await recordListing(rt.deps.sql, productId, { listing });
       logger.info('product listed in Shopify', { productId, url: listing.onlineStoreUrl });
+      // ADR-0014: the test campaign follows the listing (the governor decides if and how much).
+      await tasks.trigger(
+        'meta-launch-test',
+        { productId },
+        { idempotencyKey: `launch-${productId}-first` },
+      );
     } catch (e) {
       const scope = /access denied.*?`(\w+)`/i.exec(String(e))?.[1];
       if (scope) {

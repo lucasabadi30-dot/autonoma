@@ -72,6 +72,13 @@ const SECRET_VARS = [
   // ADR-0013: seller identity shown in the store policies (kept out of the repo).
   'SELLER_LEGAL_NAME',
   'SELLER_CUIT',
+  // ADR-0014: Meta test campaigns + owner alerts by email.
+  'META_SYSTEM_USER_TOKEN',
+  'META_AD_ACCOUNT_ID',
+  'META_APP_SECRET',
+  'RESEND_API_KEY',
+  'OWNER_EMAIL',
+  'HOUSE_DOMAIN',
 ];
 
 function workerEnvFromCi(): { name: string; value: string; isSecret?: boolean }[] {

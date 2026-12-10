@@ -14,10 +14,13 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.18.0",
+    "@autonoma/ads": "workspace:*",
     "@autonoma/agents": "workspace:*",
     "@autonoma/config": "workspace:*",
     "@autonoma/db": "workspace:*",
     "@autonoma/integration-anthropic": "workspace:*",
+    "@autonoma/integration-email": "workspace:*",
+    "@autonoma/integration-meta": "workspace:*",
     "@autonoma/integration-shopify": "workspace:*",
     "@autonoma/integration-storage": "workspace:*",
     "@autonoma/product-build": "workspace:*",

@@ -1,6 +1,6 @@
 # Meta — Marketing API, Conversions API, Pages, Instagram, Ad Library
 
-- **Estado**: 🟡 PARCIAL — versión, acceso, CAPI y Ad Library verificados; endpoints de campañas pendientes de leer en Etapa 9.
+- **Estado**: ✅ VERIFICADO para Etapa 9 (campañas, conjuntos, imágenes, creatividades, anuncios, estados, insights, rate limits) — 2026-12-10. Quedan sin documentar en Meta: código de error de verificación de identidad del anunciante (se clasifica por texto).
 - **Doc oficial**: https://developers.facebook.com/docs/marketing-api
 - **Se necesita a partir de la Etapa**: 9
 - **Regla**: nada de esta ficha se usa para codear hasta que tenga versión, endpoints, permisos, límites y fecha de verificación completos (regla 0.2.2).
@@ -65,6 +65,38 @@
   - límite diario de Meta USD 223,97;
   - **sin límite de gasto de cuenta** (el tope de USD 20/día lo pone el código como presupuesto de campaña);
   - cobros fallidos el 6/12 y el 8/12 (uno se reintentó y quedó pagado).
-- **Campañas existentes**: «CBO testeo cepillo 9 en 1» (completada, ajena a AUTÓNOMA). **No crear ni modificar campañas sin orden del Dueño**: la Etapa 9 lanza sólo con aprobación explícita (human_task) hasta nuevo aviso.
+- **Campañas existentes**: «CBO testeo cepillo 9 en 1» (completada, ajena a AUTÓNOMA): no se toca. **Orden del Dueño 2026-12-10**: «quiero que vos hagas, publiques y vendas» → AUTÓNOMA lanza sola sus campañas de test (nombre `AUT | …`), siempre dentro del gobernador (USD 20/día).
 - **Píxel**: 1189512626834780 «pixel shopify», con acceso parcial del system user (sin audiencias). No usar 2250617198860373.
 - dumora.store es pública (sin contraseña).
+
+## Verificado 2026-12-10 — Etapa 9 (developers.facebook.com/documentation/ads-commerce/marketing-api/…)
+
+- Versiones: v27.0 (04/11/2026) es la última; **v26.0 sin fecha de caducidad** → seguimos en v26.0.
+- `POST /act_{id}/campaigns`:
+  - único obligatorio: `special_ad_categories` (Meta usa `[]` en su ejemplo);
+  - `objective=OUTCOME_SALES`, `status` sólo ACTIVE|PAUSED al crear, `buying_type` AUCTION;
+  - presupuesto en campaña **o** en conjunto, no ambos; `bid_strategy=LOWEST_COST_WITHOUT_CAP` explícito (el default es ambiguo);
+  - `is_adset_budget_sharing_enabled` no hace falta con presupuesto de campaña.
+- Advantage+ legacy (`smart_promotion_type=AUTOMATED_SHOPPING_ADS`) no se puede crear desde v25. `advantage_state_info` es de sólo lectura: se activa con presupuesto de campaña + Advantage+ audience + sin restricción de ubicaciones.
+- Presupuestos en la unidad mínima de la moneda: el ejemplo oficial `daily_budget=100000` = USD 1000. La cuenta USD tiene offset 100 y mínimo diario 100 (USD 1), leído con la herramienta de Meta Ads.
+- `POST /act_{id}/adsets`:
+  - `optimization_goal=OFFSITE_CONVERSIONS`, `billing_event=IMPRESSIONS`, `destination_type=WEBSITE`;
+  - `promoted_object {pixel_id, custom_event_type: PURCHASE}`;
+  - `targeting.geo_locations.countries` obligatorio;
+  - `targeting_automation.advantage_audience=1` (con él, `age_min` entre 18 y 25 y sin `age_max`);
+  - `bid_amount` no hace falta con LOWEST_COST_WITHOUT_CAP.
+- `POST /act_{id}/adimages` con `bytes` en base64 → `images.{name}.hash`.
+- `POST /act_{id}/adcreatives`:
+  - `object_story_spec.page_id` + `link_data {link, message, name, description, image_hash, call_to_action {type: SHOP_NOW, value {link}}}`;
+  - Instagram: `instagram_user_id` (`instagram_actor_id` deprecado en v22);
+  - mejoras de creatividad opcionales (`degrees_of_freedom_spec`), no se envían.
+- `POST /act_{id}/ads`: `name`, `adset_id`, `creative {creative_id}`, `status`.
+- Estados: `POST /{id} status`. `effective_status` incluye CAMPAIGN_PAUSED, PENDING_REVIEW, DISAPPROVED y WITH_ISSUES.
+- Insights: `level=ad`, `time_increment=1`, `time_range {since, until}` en fechas.
+  - Compras: `actions` / `action_values` con `offsite_conversion.fb_pixel_purchase`, o en su defecto `omni_purchase`.
+  - `spend` viene en unidades de la moneda.
+- Rate limits:
+  - headers `X-Business-Use-Case-Usage`, `X-Ad-Account-Usage` y `X-FB-Ads-Insights-Throttle`;
+  - códigos 4, 17 (2446079), 613 (1487742, 5044001, 1487632) y 80000–80014. El tope de acceso estándar es 9000 de puntaje.
+- `account_status`: 1 ACTIVE, 2 DISABLED, 3 UNSETTLED, 7 PENDING_RISK_REVIEW, 8 PENDING_SETTLEMENT, 9 IN_GRACE_PERIOD, 100/101 cierre.
+- Implementación: `packages/integrations/meta` (MarketingApi; el token va en `Authorization: Bearer`, nunca en la URL, con `appsecret_proof`) y `packages/ads` (ADR-0014).

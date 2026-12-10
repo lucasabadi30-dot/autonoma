@@ -56,6 +56,10 @@ jobs:
       SELLER_CUIT: ${{ secrets.SELLER_CUIT }}
       RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
       OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
+      # ADR-0014: test campaigns in the house ad account (worker only).
+      META_SYSTEM_USER_TOKEN: ${{ secrets.META_SYSTEM_USER_TOKEN }}
+      META_AD_ACCOUNT_ID: ${{ secrets.META_AD_ACCOUNT_ID }}
+      META_APP_SECRET: ${{ secrets.META_APP_SECRET }}
       # Brands live at <slug>.<HOUSE_DOMAIN> (ADR-0011): the Shopify store's domain, DNS by hand.
       HOUSE_DOMAIN: ${{ secrets.HOUSE_DOMAIN || vars.HOUSE_DOMAIN || 'dumoshop.com' }}
     steps:
