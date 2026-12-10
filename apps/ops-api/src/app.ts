@@ -10,6 +10,7 @@ import type { ToolDef } from './ops/types.js';
 import { BUILD } from './version.js';
 import { handleAnthropicWebhook, type AnthropicWebhookDeps } from './webhooks/anthropic.js';
 import { page, shopifyDownload, type DownloadDeps } from './delivery/shopify-download.js';
+import { regretForm, submitRegret, type RegretDeps } from './regret/regret.js';
 
 export interface AppDeps {
   /** Returns true when the database answers; omitted when no DB is configured. */
@@ -26,6 +27,8 @@ export interface AppDeps {
   anthropicWebhook?: AnthropicWebhookDeps;
   /** Download page linked from Shopify's order email (ADR-0012). Omitted → 503. */
   delivery?: DownloadDeps;
+  /** Botón de arrepentimiento (Res. SCI 424/2020). Omitted → 503. */
+  regret?: RegretDeps;
 }
 
 const DB_TIMEOUT_MS = 2_000;
@@ -113,6 +116,25 @@ export function createApp(deps: AppDeps = {}) {
       ip: ip && /^[0-9a-f.:]{3,45}$/i.test(ip) ? ip : null,
       userAgent: c.req.header('user-agent') ?? null,
     });
+    return c.html(res.html, res.status);
+  });
+
+  app.get('/arrepentimiento', (c) => {
+    c.header('cache-control', 'no-store');
+    return c.html(regretForm());
+  });
+  app.post('/arrepentimiento', async (c) => {
+    c.header('cache-control', 'no-store');
+    if (!deps.regret)
+      return c.html(
+        page('Servicio en mantenimiento', '<p>Probá de nuevo en unos minutos.</p>'),
+        503,
+      );
+    const body = await c.req.parseBody();
+    const form: Record<string, string> = {};
+    for (const k of ['email', 'order', 'message', 'website'])
+      if (typeof body[k] === 'string') form[k] = body[k];
+    const res = await submitRegret(deps.regret, form);
     return c.html(res.html, res.status);
   });
 

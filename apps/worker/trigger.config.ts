@@ -69,6 +69,9 @@ const SECRET_VARS = [
   // ADR-0012: Shopify Dev Dashboard app (client credentials grant).
   'SHOPIFY_CLIENT_ID',
   'SHOPIFY_CLIENT_SECRET',
+  // ADR-0013: seller identity shown in the store policies (kept out of the repo).
+  'SELLER_LEGAL_NAME',
+  'SELLER_CUIT',
 ];
 
 function workerEnvFromCi(): { name: string; value: string; isSecret?: boolean }[] {

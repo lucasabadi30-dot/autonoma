@@ -12,6 +12,12 @@ export const DefaultsSchema = z
       /** §13.1: each brand means a Facebook Page, a pixel and operational risk. */
       max_active_brands: z.int().positive(),
     }),
+    seller: z.strictObject({
+      store_name: z.string().min(1),
+      contact_email: z.email(),
+      address: z.string().min(5),
+      regret_window_days: z.int().min(10),
+    }),
     budgets: z.strictObject({
       global_daily_cap_ars: z.int().nonnegative(),
       global_monthly_cap_ars: z.int().nonnegative(),

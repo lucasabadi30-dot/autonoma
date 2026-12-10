@@ -16,6 +16,7 @@
     "@autonoma/brand-kit": "workspace:*",
     "@autonoma/config": "workspace:*",
     "@autonoma/db": "workspace:*",
+    "@autonoma/integration-email": "workspace:*",
     "@autonoma/integration-research": "workspace:*",
     "@autonoma/integration-shopify": "workspace:*",
     "@autonoma/integration-storage": "workspace:*",

@@ -58,6 +58,15 @@ export interface OrderCheck {
   lines: { productId: string | null; variantTitle: string | null }[];
 }
 
+export type ShopPolicyType =
+  | 'CONTACT_INFORMATION'
+  | 'LEGAL_NOTICE'
+  | 'PRIVACY_POLICY'
+  | 'REFUND_POLICY'
+  | 'SHIPPING_POLICY'
+  | 'TERMS_OF_SALE'
+  | 'TERMS_OF_SERVICE';
+
 const money = (cents: bigint) => `${cents / 100n}.${(cents % 100n).toString().padStart(2, '0')}`;
 
 export class ShopifyClient {
@@ -209,6 +218,107 @@ export class ShopifyClient {
     );
     const errs = d.publishablePublish.userErrors;
     if (errs.length) throw new ShopifyError(`publish: ${errs.map((e) => e.message).join('; ')}`);
+  }
+
+  /** Replaces one store policy (Settings → Policies). Needs write_legal_policies. */
+  async setPolicy(type: ShopPolicyType, body: string): Promise<void> {
+    const d = await this.graphql<{
+      shopPolicyUpdate: { userErrors: { message: string }[] };
+    }>(
+      `mutation Pol($p: ShopPolicyInput!) { shopPolicyUpdate(shopPolicy: $p) { userErrors { message } } }`,
+      { p: { type, body } },
+    );
+    const errs = d.shopPolicyUpdate.userErrors;
+    if (errs.length)
+      throw new ShopifyError(`policy ${type}: ${errs.map((e) => e.message).join('; ')}`);
+  }
+
+  /** Creates or updates a published Online Store page by handle. Needs write_online_store_pages. */
+  async upsertPage(handle: string, title: string, body: string): Promise<string> {
+    const found = await this.graphql<{ pages: { nodes: { id: string; handle: string }[] } }>(
+      `query Pg($q: String!) { pages(first: 5, query: $q) { nodes { id handle } } }`,
+      { q: `handle:${handle}` },
+    );
+    const existing = found.pages.nodes.find((p) => p.handle === handle);
+    type R = { page: { id: string } | null; userErrors: { message: string }[] };
+    let r: R;
+    if (existing) {
+      r = (
+        await this.graphql<{ pageUpdate: R }>(
+          `mutation U($id: ID!, $page: PageUpdateInput!) { pageUpdate(id: $id, page: $page) { page { id } userErrors { message } } }`,
+          { id: existing.id, page: { title, body, isPublished: true } },
+        )
+      ).pageUpdate;
+    } else {
+      r = (
+        await this.graphql<{ pageCreate: R }>(
+          `mutation C($page: PageCreateInput!) { pageCreate(page: $page) { page { id } userErrors { message } } }`,
+          { page: { handle, title, body, isPublished: true } },
+        )
+      ).pageCreate;
+    }
+    if (r.userErrors.length || !r.page)
+      throw new ShopifyError(
+        `page ${handle}: ${r.userErrors.map((e) => e.message).join('; ') || 'no page'}`,
+      );
+    return r.page.id;
+  }
+
+  /**
+   * Ensures a top-level link with this title in the given menu (default: the footer), keeping the
+   * other items as they are. Needs write_online_store_navigation.
+   */
+  async ensureMenuLink(
+    link: { title: string; type: 'PAGE' | 'HTTP'; resourceId?: string; url?: string },
+    menuHandle = 'footer',
+  ): Promise<void> {
+    type Item = {
+      id: string;
+      title: string;
+      type: string;
+      url: string | null;
+      resourceId: string | null;
+      tags: string[];
+      items: Item[];
+    };
+    const fields = 'id title type url resourceId tags';
+    const d = await this.graphql<{
+      menus: { nodes: { id: string; handle: string; title: string; items: Item[] }[] };
+    }>(
+      `{ menus(first: 25) { nodes { id handle title items { ${fields} items { ${fields} items { ${fields} } } } } } }`,
+    );
+    const menu = d.menus.nodes.find((m) => m.handle === menuHandle);
+    if (!menu) throw new ShopifyError(`menu ${menuHandle} not found`);
+    const toInput = (i: Item): Record<string, unknown> => ({
+      id: i.id,
+      title: i.title,
+      type: i.type,
+      ...(i.resourceId ? { resourceId: i.resourceId } : i.url ? { url: i.url } : {}),
+      tags: i.tags,
+      items: (i.items ?? []).map(toInput),
+    });
+    const items = menu.items.filter((i) => i.title !== link.title).map(toInput);
+    const mine = {
+      title: link.title,
+      type: link.type,
+      ...(link.resourceId ? { resourceId: link.resourceId } : { url: link.url }),
+    };
+    const current = menu.items.find((i) => i.title === link.title);
+    if (
+      current &&
+      current.type === link.type &&
+      (link.resourceId ? current.resourceId === link.resourceId : current.url === link.url)
+    )
+      return;
+    const r = await this.graphql<{ menuUpdate: { userErrors: { message: string }[] } }>(
+      `mutation M($id: ID!, $title: String!, $items: [MenuItemUpdateInput!]!) {
+        menuUpdate(id: $id, title: $title, items: $items) { userErrors { message } }
+      }`,
+      { id: menu.id, title: menu.title, items: [mine, ...items] },
+    );
+    const errs = r.menuUpdate.userErrors;
+    if (errs.length)
+      throw new ShopifyError(`menu ${menuHandle}: ${errs.map((e) => e.message).join('; ')}`);
   }
 
   /** Reads an order (no customer fields: protected data level 1 only). */

@@ -52,7 +52,8 @@ Webhook de Anthropic (#11) y dominio (#10): no hacen falta para cerrar las Etapa
 
 ## 🛒 Pedido 2026-12-10 — vender por Shopify con una sola marca (ADR-0012)
 
-- [ ] **I. App «autonoma» en el Dev Dashboard de Shopify** con scopes `write_products`, `write_files`, `read_orders`, `read_publications`, `write_publications`; datos protegidos sólo nivel 1; instalada en Dumo. Secretos `SHOPIFY_CLIENT_ID` y `SHOPIFY_CLIENT_SECRET` en GitHub `staging`.
+- [ ] **I. App «autonoma» en el Dev Dashboard de Shopify** con scopes `write_products`, `write_files`, `read_orders`, `read_publications`, `write_publications`, `write_legal_policies`, `write_online_store_pages`, `write_online_store_navigation` (los 3 últimos: políticas y botón de arrepentimiento, ADR-0013); datos protegidos sólo nivel 1; instalada en Dumo. Secretos `SHOPIFY_CLIENT_ID` y `SHOPIFY_CLIENT_SECRET` en GitHub `staging`.
+- [ ] **I-bis. Nombre legal y CUIT del vendedor** como secretos `SELLER_LEGAL_NAME` y `SELLER_CUIT` en GitHub `staging` (salen en Contacto y Términos de la tienda; la ley de defensa del consumidor los pide). No se escriben en el repo.
 - [ ] **J. Una Página de Facebook y un píxel para todo**, conectados a Shopify con el canal «Facebook e Instagram». Pasar los dos IDs (no son secretos).
 - [ ] **K. Mercado Pago activo como medio de pago en Shopify.**
 - [ ] **L. Pegar el link de descarga en el email de confirmación** (una vez): Shopify → Configuración → Notificaciones → **Confirmación de pedido** → Editar código → pegar este bloque justo antes de la lista de productos y guardar. Después hacé un pedido de prueba y abrí el link (si no muestra los archivos, avisá).
@@ -63,6 +64,9 @@ Webhook de Anthropic (#11) y dominio (#10): no hacen falta para cerrar las Etapa
   <p style="margin:16px 0"><a href="https://ops-api-production-0213bc43.up.railway.app/d/{{ autonoma_oid }}?n={{ autonoma_num }}" style="background:#1f4e5f;color:#fff;padding:12px 18px;border-radius:8px;text-decoration:none;display:inline-block">Descargá tus archivos</a></p>
   <p style="font-size:13px;color:#555">Si el pago todavía no se acreditó, el enlace te avisa: volvé a abrirlo en unos minutos.</p>
   ```
+
+- [ ] **M. Revisión legal (antes de subir el presupuesto de anuncios)**: un abogado revisa los textos que Claude carga solo en la tienda (Términos, Reembolsos, Privacidad, Entrega, Contacto y la página «Botón de arrepentimiento»; fuente en `packages/product-build/src/legal.ts`). Son **borrador**.
+- [ ] **N. Arrepentimientos**: cuando llegue un mail «[Dumo] Arrepentimiento ARR-…», reembolsá el pedido desde Shopify (Pedidos → Reembolsar). Claude no toca dinero.
 
 ## 💲 Costos a decidir (recomendación de Claude, 2026-12-09)
 

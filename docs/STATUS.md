@@ -292,3 +292,11 @@ Avance local según ADR-0005 (la etapa se cierra recién después de la Etapa 1)
 - [x] Un agente sin scope recibe 403 (test de integración con cliente MCP real).
 - [x] Con kill switch activo, las herramientas de escritura externa responden `denied` (test).
 - [x] Con `AGENT_RUNTIME=sdk` el mismo flujo funciona: corrida real `01a25b02-09e3` en staging.
+
+### Textos legales y botón de arrepentimiento (ADR-0013) — 2026-12-10
+
+- ops-api `GET/POST /arrepentimiento`: sin login, guarda en `regret_requests`, muestra el código `ARR-XXXX-XXXX` al instante y lo manda por email (Resend) al cliente y al Dueño. Test de integración: 3 casos.
+- Shopify: `setPolicy`, `upsertPage` y `ensureMenuLink` (footer). `legalDocs()`/`syncShopLegal()` en product-build. El worker los sincroniza antes de listar y bajo demanda con `shop-legal-sync`.
+- `@autonoma/integration-email`: `resendMailer` (verificado 2026-12-10).
+- Worker deployado al fin (corrida `48452149674`). **Render selftest OK**: Chromium, fuentes y LibreOffice en la imagen.
+- Aprobación del primer producto (`presupuesto-familiar-inflacion-planilla-ebook`): la corrida anterior falló por falta de `approve_reason`; se re-despachó con motivo.

@@ -10,6 +10,8 @@ import {
   recordBuild,
   recordListing,
   recordRubric,
+  syncShopLegal,
+  type SellerInfo,
 } from '@autonoma/product-build';
 import { inspectPdf } from '@autonoma/product-qa';
 import { SCHEDULE_TZ } from '@autonoma/shared';
@@ -201,6 +203,7 @@ export const productPublish = task({
       return { skipped: 'no_shopify' };
     }
     try {
+      await ensureShopLegal(shopify);
       const listing = await publishListing(
         { sql: rt.deps.sql, shopify, product: appConfig().product },
         productId,
@@ -213,6 +216,42 @@ export const productPublish = task({
     }
     await productPipelineAdvance.trigger({ pipelineRunId });
     return { productId };
+  },
+});
+
+/** Store policies + botón de arrepentimiento (ADR-0013); once per worker process. */
+let legalSynced = false;
+function sellerInfo(): SellerInfo {
+  const s = appConfig().defaults.seller;
+  // Same public URL the order email's download link uses (OWNER_TODO L).
+  const ops = process.env.OPS_API_URL || 'https://ops-api-production-0213bc43.up.railway.app';
+  return {
+    storeName: s.store_name,
+    contactEmail: s.contact_email,
+    address: s.address,
+    regretWindowDays: s.regret_window_days,
+    regretUrl: `${ops.replace(/\/+$/, '')}/arrepentimiento`,
+    legalName: process.env.SELLER_LEGAL_NAME || undefined,
+    cuit: process.env.SELLER_CUIT || undefined,
+  };
+}
+async function ensureShopLegal(shopify: NonNullable<ReturnType<typeof shopifyFromEnv>>) {
+  if (legalSynced) return;
+  await syncShopLegal(shopify, sellerInfo());
+  legalSynced = true;
+}
+
+/** On demand: re-push the legal texts after editing them or the seller data. */
+export const shopLegalSync = task({
+  id: 'shop-legal-sync',
+  maxDuration: 120,
+  retry: { maxAttempts: 2 },
+  run: async () => {
+    const shopify = shopifyFromEnv(process.env);
+    if (!shopify) return { skipped: 'no_shopify' };
+    legalSynced = false;
+    await ensureShopLegal(shopify);
+    return { synced: true };
   },
 });
 

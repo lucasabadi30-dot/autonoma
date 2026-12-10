@@ -140,6 +140,9 @@ async function main() {
     // ADR-0012: download page reads Shopify orders.
     SHOPIFY_CLIENT_ID: process.env.SHOPIFY_CLIENT_ID,
     SHOPIFY_CLIENT_SECRET: process.env.SHOPIFY_CLIENT_SECRET,
+    // ADR-0013: botón de arrepentimiento emails (consumer confirmation + owner heads-up).
+    RESEND_API_KEY: process.env.RESEND_API_KEY,
+    OWNER_EMAIL: process.env.OWNER_EMAIL,
   };
   let changed = 0;
   for (const [key, value] of Object.entries(desired)) {
