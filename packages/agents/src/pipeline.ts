@@ -118,7 +118,7 @@ export const DEFAULT_PLAN_OPTIONS: PlanOptions = {
   maxSessionWords: 2500,
   maxParallelSessions: 2,
   maxAttempts: 2,
-  maxComplianceRounds: 2,
+  maxComplianceRounds: 3,
 };
 
 export type PipelineAction =
@@ -729,5 +729,57 @@ export async function approveOpportunity(
       values (${newId()}, ${input.decidedBy}, 'opportunity_approved', 'opportunity', ${opp.id}, ${input.reason},
               ${tx.json({ opportunity_key: opp.key, product_id: productId, pipeline_run_id: pipelineRunId } as never)})`;
     return { productId, pipelineRunId, created: true };
+  });
+}
+
+export interface RetryInput {
+  productSlug: string;
+  decidedBy: string;
+  reason: string;
+}
+
+/**
+ * Reopen a product whose last pipeline failed (§9.1: "el CEO decide si reintentar"): a new
+ * pipeline run starts in the state the failed one stopped at, keeping the written content, and
+ * the compliance rounds start over (the last review's fixes are still pending, so the writers
+ * apply them first). Idempotent: an already reopened product returns its live run.
+ */
+export async function retryPipeline(
+  sql: Sql,
+  input: RetryInput,
+): Promise<{ productId: string; pipelineRunId: string; state: FactoryState; created: boolean }> {
+  return sql.begin(async (tx) => {
+    const [p] = await tx<{ id: string }[]>`
+      select id from products where slug = ${input.productSlug} for update`;
+    if (!p) throw new Error(`unknown product ${input.productSlug}`);
+    const [live] = await tx<{ id: string; state: FactoryState }[]>`
+      select id, state from pipeline_runs where product_id = ${p.id} and finished_at is null`;
+    if (live) return { productId: p.id, pipelineRunId: live.id, state: live.state, created: false };
+    const [last] = await tx<
+      { id: string; state: string; steps: { event?: string; from?: string }[] }[]
+    >`
+      select id, state, steps from pipeline_runs where product_id = ${p.id}
+      order by created_at desc limit 1`;
+    if (last?.state !== 'failed')
+      throw new Error(`last pipeline of ${input.productSlug} did not fail`);
+    const from = [...last.steps].reverse().find((s) => s.event === 'failed')?.from;
+    if (!from || !(FACTORY_STATES as readonly string[]).includes(from))
+      throw new Error(`cannot tell where the pipeline of ${input.productSlug} stopped`);
+    const state = from as FactoryState;
+    const pipelineRunId = newId();
+    await tx`
+      insert into pipeline_runs (id, product_id, state, steps, started_at)
+      values (${pipelineRunId}, ${p.id}, ${state},
+              ${tx.json([{ at: new Date().toISOString(), event: 'retried', by: input.decidedBy, after: last.id }] as never)}, now())`;
+    await tx`
+      update products set status = ${PRODUCT_STATUS[state]},
+        compliance_report = case when compliance_report is null then null
+                                 else jsonb_set(compliance_report, '{round}', '0'::jsonb) end
+      where id = ${p.id}`;
+    await tx`
+      insert into decisions (id, made_by, kind, subject_type, subject_id, rationale_md, inputs)
+      values (${newId()}, ${input.decidedBy}, 'pipeline_retried', 'product', ${p.id}, ${input.reason},
+              ${tx.json({ failed_run_id: last.id, pipeline_run_id: pipelineRunId, state } as never)})`;
+    return { productId: p.id, pipelineRunId, state, created: true };
   });
 }

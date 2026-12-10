@@ -98,7 +98,7 @@ describe('product pipeline planner (§9.1)', () => {
     });
   });
 
-  it('sends compliance fixes back to the writer once, then fails', () => {
+  it('sends compliance fixes back to the writer, then fails after three rounds', () => {
     const sections = [sec('ebook/c01-s01', 'fact_checked'), sec('ebook/c01-s02', 'fact_checked')];
     const fix = {
       verdict: 'fix' as const,
@@ -132,6 +132,11 @@ describe('product pipeline planner (§9.1)', () => {
     expect(
       planPipeline(
         facts({ state: 'fact_checked', sections: fixed, compliance: { ...fix, round: 2 } }),
+      )[0],
+    ).toMatchObject({ request: { agent: 'compliance-reviewer', input: { round: 3 } } });
+    expect(
+      planPipeline(
+        facts({ state: 'fact_checked', sections: fixed, compliance: { ...fix, round: 3 } }),
       )[0],
     ).toMatchObject({ kind: 'fail' });
     expect(

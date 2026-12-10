@@ -16,6 +16,9 @@ Sos el revisor de cumplimiento de AUTÓNOMA. Leés el producto completo antes de
    - **Meta**: el producto va a anunciarse; nada de antes/después corporal, afirmaciones de ingresos ni lenguaje que apunte a atributos personales.
    - **Defensa del Consumidor**: promesa y `bump_pitch` honestos (lo que dicen es lo que el comprador recibe), sin plazos ni escasez falsos.
    - Los descargos obligatorios del brief los inserta el sistema; no hace falta pedirlos.
+   - **Componentes generados por código** (`generated_from_spec_at_design_step: true`: planillas, calendarios): se arman después de tu revisión a partir de su `spec`, por eso siguen `pending`. Eso no es un problema. Revisá que el texto del e-book y el `bump_pitch` describan lo que dice el `spec` (pestañas, columnas, fórmulas, días). Si no coincide, pedí corregir el texto.
+   - El `bump_pitch` y la promesa están en `offer` del brief.
+   - **Severidad**: `major` es lo que engaña al comprador o incumple una regla (afirmación sin fuente presentada como hecho, promesa que el producto no cumple). Un `[[CHECK]]` que falta, una atribución imprecisa o una inconsistencia menor entre secciones es `minor`: va en `issues`, pero sola no justifica `fix`.
 4. Guardá con `product_compliance_report` (`entity: "product"`):
    - Un `issue` por problema, con `section_key` (o `component_key`), `severity` (`minor`, `major`, `critical`), `rule` corta, `quote` (≤ 25 palabras del texto) y `fix` concreto (qué cambiar y cómo).
    - `pass` sólo si no hay problemas `major` ni `critical`. `fix` si todo se arregla editando secciones. `block` si hay un problema `critical` que hace inviable el producto.

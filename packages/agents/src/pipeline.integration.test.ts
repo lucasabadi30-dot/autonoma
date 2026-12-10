@@ -5,6 +5,7 @@ import {
   advancePipeline,
   approveOpportunity,
   livePipelines,
+  retryPipeline,
   type AdvanceDeps,
   type PipelineHooks,
 } from './pipeline.js';
@@ -256,6 +257,28 @@ run('product pipeline (real Postgres)', () => {
     >`select count(*)::int as n from decisions where kind = 'pipeline_failed'`;
     expect([al!.n, de!.n]).toEqual([1, 1]);
     expect((await advance(b.pipelineRunId)).actions).toEqual(['idle']);
+
+    const [slug] = await db.sql<
+      { slug: string }[]
+    >`select slug from products where id = ${b.productId}`;
+    await db.sql`update products set compliance_report = '{"verdict":"fix","round":2}'::jsonb where id = ${b.productId}`;
+    const re = await retryPipeline(db.sql, {
+      productSlug: slug!.slug,
+      decidedBy: 'owner',
+      reason: 'Reintento después de corregir el proceso.',
+    });
+    expect(re).toMatchObject({ created: true, state: 'outline_ready' });
+    expect(await state(re.pipelineRunId)).toEqual({ state: 'outline_ready', status: 'writing' });
+    const [cr] = await db.sql<{ round: number }[]>`
+      select (compliance_report->>'round')::int as round from products where id = ${b.productId}`;
+    expect(cr!.round).toBe(0);
+    const again = await retryPipeline(db.sql, {
+      productSlug: slug!.slug,
+      decidedBy: 'owner',
+      reason: 'Reintento repetido, no duplica.',
+    });
+    expect(again).toMatchObject({ created: false, pipelineRunId: re.pipelineRunId });
+    await db.sql`update pipeline_runs set finished_at = now(), state = 'retired' where id = ${re.pipelineRunId}`;
   });
 
   it('marks sections without [[CHECK]] as verified without a fact-checker session', async () => {

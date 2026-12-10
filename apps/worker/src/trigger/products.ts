@@ -42,7 +42,7 @@ function advanceDeps(): AdvanceDeps {
       maxSessionWords: appConfig().product.writing.max_words_per_session,
       maxParallelSessions: 2,
       maxAttempts: 2,
-      maxComplianceRounds: 2,
+      maxComplianceRounds: 3,
       maxActiveBrands: appConfig().defaults.cadence.max_active_brands,
     },
     hooks: {

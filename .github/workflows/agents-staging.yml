@@ -9,7 +9,7 @@ on:
     inputs:
       mode:
         type: choice
-        options: [plan, apply, smoke, deployment, report, approve]
+        options: [plan, apply, smoke, deployment, report, approve, retry]
         default: plan
       sdk:
         type: boolean
@@ -23,11 +23,11 @@ on:
         type: string
         default: smoke/smoke-daily
       opportunity_key:
-        description: For mode=approve, the scored opportunity to produce (opens its product pipeline)
+        description: For mode=approve, the scored opportunity to produce (opens its product pipeline); for mode=retry, the failed product's slug
         type: string
         default: ''
       approve_reason:
-        description: For mode=approve, why (recorded in decisions)
+        description: For mode=approve or retry, why (recorded in decisions)
         type: string
         default: ''
       archive_ids:
@@ -92,12 +92,12 @@ jobs:
         run: ant apply --dry-run -v agents environments vaults deployments
 
       - name: ant apply
-        if: inputs.mode == 'apply' || inputs.mode == 'smoke' || inputs.mode == 'deployment' || inputs.mode == 'approve'
+        if: inputs.mode == 'apply' || inputs.mode == 'smoke' || inputs.mode == 'deployment' || inputs.mode == 'approve' || inputs.mode == 'retry'
         working-directory: agents/build/staging
         run: ant apply --yes agents environments vaults deployments
 
       - name: Commit the rendered project and claude-lock.json
-        if: always() && (inputs.mode == 'apply' || inputs.mode == 'smoke' || inputs.mode == 'deployment' || inputs.mode == 'approve')
+        if: always() && (inputs.mode == 'apply' || inputs.mode == 'smoke' || inputs.mode == 'deployment' || inputs.mode == 'approve' || inputs.mode == 'retry')
         run: |
           cat agents/build/staging/claude-lock.json || true
           git config user.name "github-actions[bot]"
@@ -109,7 +109,7 @@ jobs:
           exit 1
 
       - name: Provision ops tokens into vaults
-        if: inputs.mode == 'smoke' || inputs.mode == 'deployment' || inputs.mode == 'approve'
+        if: inputs.mode == 'smoke' || inputs.mode == 'deployment' || inputs.mode == 'approve' || inputs.mode == 'retry'
         run: pnpm --filter @autonoma/agents agents:provision -- --env staging --ops-url "$OPS_API_URL"
 
       - name: Run smoke (managed)
@@ -144,6 +144,15 @@ jobs:
         run: |
           pnpm --filter @autonoma/agents agents:approve -- --env staging \
             --opportunity "$OPPORTUNITY_KEY" --by owner --reason "$APPROVE_REASON"
+
+      - name: Reopen a failed product pipeline where it stopped
+        if: inputs.mode == 'retry'
+        env:
+          PRODUCT_SLUG: ${{ inputs.opportunity_key }}
+          APPROVE_REASON: ${{ inputs.approve_reason }}
+        run: |
+          pnpm --filter @autonoma/agents agents:retry -- --env staging \
+            --product "$PRODUCT_SLUG" --by owner --reason "$APPROVE_REASON"
 
       - name: Report latest agent runs
         if: always() && inputs.mode != 'plan'
