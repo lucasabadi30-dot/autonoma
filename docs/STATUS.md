@@ -319,3 +319,19 @@ Avance local según ADR-0005 (la etapa se cierra recién después de la Etapa 1)
 - Creatividades estáticas sin IA (3 ángulos × 2 formatos) e imagen de producto para Shopify.
 - Worker: `meta-launch-test` (después de publicar), `meta-launch-pending` (cada 2 h) y `governor-watch` (cada hora).
 - Cuenta «Dumo shop»: ACTIVE, USD, con medio de pago, mínimo diario USD 1 (leído con la herramienta de Meta Ads). Verificación de identidad en curso: si Meta la exige, la campaña queda bloqueada con alerta, sin loop.
+
+### Primer producto — falla de cumplimiento y reintento (2026-12-10)
+
+- `presupuesto-familiar-inflacion` quedó `failed` en `fact_checked` con «compliance still asks for fixes after 2 rounds». Tenía 32/32 secciones verificadas.
+- Causa de fondo:
+  - el resumen que leía compliance-reviewer no incluía el `spec` de la planilla ni del calendario, que se generan por código en el paso de diseño, después de cumplimiento;
+  - tampoco incluía el `bump_pitch`.
+  - Por eso los marcó como «entregable no verificable» (major) en cada ronda.
+  - El resto eran correcciones de fuentes y marcadores `[[CHECK]]`.
+- Corrección (45c9911):
+  - el resumen ahora incluye `offer` y el `spec` de los componentes generados;
+  - el prompt aclara que lo `minor` solo no justifica `fix`;
+  - máximo 3 rondas;
+  - `agents:retry` (modo `retry` de agents-staging) reabre el producto donde se cortó, conserva el texto y reinicia las rondas.
+- Falso positivo del detector de afirmaciones: «No promete resultados garantizados». Ahora ignora las garantías negadas (9dc8069).
+- Tienda: políticas, página y enlace del botón de arrepentimiento verificados en Shopify (Admin API, 2026-12-10).
