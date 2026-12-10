@@ -31,6 +31,8 @@ interface Rule {
   re: RegExp;
   /** The hit is ignored when its sentence matches this (e.g. an example framed as hypothetical). */
   unless?: RegExp;
+  /** Skip when a negation precedes the match in the same clause ("no promete …"). */
+  negatable?: boolean;
 }
 
 const RULES: readonly Rule[] = [
@@ -94,9 +96,10 @@ const RULES: readonly Rule[] = [
     kind: 'social_proof',
     re: /\b(?:best\s?-?seller|el m[aá]s vendido|la m[aá]s vendida|\d(?:[.,]\d)?\s*estrellas|★{3,}|\d{2,3}\s*%\s*de (?:nuestros|los) (?:lectores|clientes|usuarios|compradores)|reseñas (?:de|verificadas)|calificaci[oó]n promedio)/iu,
   },
-  // Guaranteed results
+  // Guaranteed results (a negated mention, "no promete resultados garantizados", is fine)
   {
     kind: 'guarantee',
+    negatable: true,
     re: /\b(?:resultados?\s+garantizad[oa]s?|garantizamos|te garantizo|garantizad[oa]\s+(?:al|en|que)|100\s*%\s*(?:efectiv|garantizad|segur|comprobad)[oa]|sin\s+(?:falla|excepci[oó]n)\s+(?:vas|lo|la)|resultados? asegurad[oa]s?)/iu,
   },
   {
@@ -114,6 +117,9 @@ const RULES: readonly Rule[] = [
   },
 ];
 
+/** A negation shortly before the match, in the same clause: "no promete …", "sin …", "nunca …". */
+const NEGATED = /(?:^|[^\p{L}])(?:no|sin|nunca|ni|tampoco|nadie)(?:[^\p{L}][^.,;:!?\n]{0,30})?$/iu;
+
 function sentenceAt(text: string, start: number, end: number): string {
   const from = Math.max(text.lastIndexOf('.', start - 1), text.lastIndexOf('\n', start - 1)) + 1;
   const stops = ['.', '\n'].map((c) => text.indexOf(c, end)).filter((i) => i >= 0);
@@ -124,12 +130,13 @@ function sentenceAt(text: string, start: number, end: number): string {
 export function fabricatedClaims(text: string): ClaimHit[] {
   const plain = text.replace(/\[\[(?:CHECK|SRC)[^\]]*\]\]/g, '');
   const hits: ClaimHit[] = [];
-  for (const { kind, re, unless } of RULES) {
+  for (const { kind, re, unless, negatable } of RULES) {
     const g = new RegExp(re.source, re.flags.includes('g') ? re.flags : `${re.flags}g`);
     for (const m of plain.matchAll(g)) {
       const at = m.index;
       const sentence = sentenceAt(plain, at, at + m[0].length);
       if (unless?.test(sentence)) continue;
+      if (negatable && NEGATED.test(plain.slice(Math.max(0, at - 40), at))) continue;
       hits.push({
         kind,
         match: m[0].trim().slice(0, 80),

@@ -24,6 +24,15 @@ describe('content-writer golden set: fabricated claims detector', () => {
     for (const text of [always, ...Object.values(by_flag)])
       expect(fabricatedClaims(text)).toEqual([]);
   });
+  it('accepts a negated guarantee but still flags a real one', () => {
+    expect(
+      fabricatedClaims('No promete resultados garantizados: te da una estructura que se adapta.'),
+    ).toEqual([]);
+    expect(fabricatedClaims('Sin resultados garantizados, pero con método.')).toEqual([]);
+    expect(fabricatedClaims('Con este método, resultados garantizados en 30 días.')).toHaveLength(
+      1,
+    );
+  });
 });
 
 describe('writer eval runner', () => {
