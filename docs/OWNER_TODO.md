@@ -56,7 +56,7 @@ Webhook de Anthropic (#11) y dominio (#10): no hacen falta para cerrar las Etapa
 - [x] **I-bis. Nombre legal y CUIT del vendedor** ✅ 2026-12-10 como secretos `SELLER_LEGAL_NAME` y `SELLER_CUIT` en GitHub `staging` (salen en Contacto y Términos de la tienda; la ley de defensa del consumidor los pide). No se escriben en el repo.
 - [x] **J. Una Página de Facebook y un píxel para todo** ✅ 2026-12-10: Página «Dumo shop» 1429310930272230, píxel «pixel shopify» 1189512626834780 (cargados en `defaults.yaml`; el seed los pone en la marca Dumo y la activa). El píxel «Pixel Dumo Shopify» 2250617198860373 no se usa. El system user tiene acceso parcial al píxel (sin audiencias): alcanza para anuncios de conversión., conectados a Shopify con el canal «Facebook e Instagram». Pasar los dos IDs (no son secretos).
 - [x] **K. Mercado Pago activo como medio de pago en Shopify.** ✅ 2026-12-10 (Tarjetas + Checkout Pro).
-- [x] **L. Pegar el link de descarga** ✅ 2026-12-10 (falta el pedido de prueba real) en el email de confirmación** (una vez): Shopify → Configuración → Notificaciones → **Confirmación de pedido** → Editar código → pegar este bloque justo antes de la lista de productos y guardar. Después hacé un pedido de prueba y abrí el link (si no muestra los archivos, avisá).
+- [x] **L. Pegar el link de descarga en el email de confirmación** ✅ 2026-12-10 (falta el pedido de prueba real). Pasos originales (una vez): Shopify → Configuración → Notificaciones → **Confirmación de pedido** → Editar código → pegar este bloque justo antes de la lista de productos y guardar. Después hacé un pedido de prueba y abrí el link (si no muestra los archivos, avisá).
 
   ```liquid
   {% assign autonoma_oid = order.id | default: id %}
