@@ -774,7 +774,12 @@ export async function retryPipeline(
     await tx`
       update products set status = ${PRODUCT_STATUS[state]},
         compliance_report = case when compliance_report is null then null
-                                 else jsonb_set(compliance_report, '{round}', '0'::jsonb) end
+                                 else jsonb_set(compliance_report, '{round}', '0'::jsonb) end,
+        -- A check that failed is run again: drop its result (and attempts) so the planner redoes it.
+        quality_report = case when quality_report is null then null else quality_report
+          - (case when quality_report->'deterministic'->>'passed' = 'false' then 'deterministic' else '' end)
+          - (case when quality_report->'rubric'->>'passed' = 'false' then 'rubric' else '' end)
+          - (case when quality_report->'listing'->>'passed' = 'false' then 'listing' else '' end) end
       where id = ${p.id}`;
     await tx`
       insert into decisions (id, made_by, kind, subject_type, subject_id, rationale_md, inputs)

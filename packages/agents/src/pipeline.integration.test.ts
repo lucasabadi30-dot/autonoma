@@ -261,7 +261,9 @@ run('product pipeline (real Postgres)', () => {
     const [slug] = await db.sql<
       { slug: string }[]
     >`select slug from products where id = ${b.productId}`;
-    await db.sql`update products set compliance_report = '{"verdict":"fix","round":2}'::jsonb where id = ${b.productId}`;
+    await db.sql`update products set compliance_report = '{"verdict":"fix","round":2}'::jsonb,
+                 quality_report = '{"deterministic":{"passed":false,"attempts":1},"cost":{"total_usd_micros":5}}'::jsonb
+                 where id = ${b.productId}`;
     const re = await retryPipeline(db.sql, {
       productSlug: slug!.slug,
       decidedBy: 'owner',
@@ -272,6 +274,9 @@ run('product pipeline (real Postgres)', () => {
     const [cr] = await db.sql<{ round: number }[]>`
       select (compliance_report->>'round')::int as round from products where id = ${b.productId}`;
     expect(cr!.round).toBe(0);
+    const [qr] = await db.sql<{ q: Record<string, unknown> }[]>`
+      select quality_report as q from products where id = ${b.productId}`;
+    expect(Object.keys(qr!.q)).toEqual(['cost']);
     const again = await retryPipeline(db.sql, {
       productSlug: slug!.slug,
       decidedBy: 'owner',
