@@ -40,6 +40,16 @@ export const DefaultsSchema = z
       validated_min_purchases: z.int().positive(),
       breakeven_basis_min_orders_for_aov: z.int().positive(),
     }),
+    ads: z.strictObject({
+      daily_cap_usd: z.number().positive(),
+      monthly_cap_usd: z.number().positive(),
+      campaign_daily_budget_usd: z.number().positive(),
+      ars_per_usd: z.number().positive(),
+      ad_tax_rate: nonNeg,
+      fee_rates: z.array(z.number().min(0).max(0.5)).max(10),
+      country: z.string().regex(/^[A-Z]{2}$/),
+      min_age: z.int().min(18).max(65),
+    }),
     governor: z.strictObject({
       max_budget_increase_pct_24h: z.number().min(0).max(100),
       max_new_campaigns_per_day: z.int().nonnegative(),

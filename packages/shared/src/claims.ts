@@ -86,7 +86,7 @@ const RULES: readonly Rule[] = [
   {
     kind: 'social_proof',
     re: new RegExp(
-      `\\b(?:m[aá]s de\\s+[\\d.,]+(?:\\s*mil)?|\\+\\s?[\\d.,]+|miles de|cientos de|millones de)\\s+${READERS}\\s+(?:ya\\s+)?(?:compraron|descargaron|usan|usaron|conf[ií]an|eligieron|lo (?:usan|eligieron|compraron)|la (?:usan|eligieron|compraron)|transformaron|lograron|aplicaron)`,
+      `\\b(?:m[aá]s de\\s+[\\d.,]+(?:\\s*mil)?|\\+\\s?[\\d.,]+|miles de|cientos de|millones de)\\s+${READERS}(?:\\s+(?:felices|satisfech[oa]s|content[oa]s))?\\s+(?:ya\\s+)?(?:compraron|descargaron|usan|usaron|conf[ií]an|eligieron|lo (?:usan|eligieron|compraron)|la (?:usan|eligieron|compraron)|transformaron|lograron|aplicaron)`,
       'iu',
     ),
   },

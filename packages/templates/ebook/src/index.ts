@@ -22,3 +22,11 @@ export {
   renderListingImage,
   type ListingImageSpec,
 } from './listing-image.js';
+export {
+  AD_SIZES,
+  adImageHtml,
+  renderAdImage,
+  type AdFormat,
+  type AdImageSpec,
+  type AdLayout,
+} from './ad-image.js';

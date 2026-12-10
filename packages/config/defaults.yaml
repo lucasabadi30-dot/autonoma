@@ -27,6 +27,15 @@ test:
   extended_cap_multiple: 6
   validated_min_purchases: 3
   breakeven_basis_min_orders_for_aov: 30
+ads: # ADR-0014: compra de medios en la cuenta USD act_1086802057735807 (Dueño, 2026-12-10)
+  daily_cap_usd: 20 # tope del Dueño: Σ presupuestos diarios activos
+  monthly_cap_usd: 600
+  campaign_daily_budget_usd: 10 # presupuesto CBO de cada test
+  ars_per_usd: 1700 # conservador: más bajo → CPA de equilibrio más bajo → cortes antes
+  ad_tax_rate: 0.21 # IVA sobre la pauta
+  fee_rates: [0.0531, 0.02, 0.03] # MP 4,39% + IVA, Shopify Basic 2% (pasarela externa), IIBB
+  country: AR
+  min_age: 18
 governor:
   max_budget_increase_pct_24h: 30
   max_new_campaigns_per_day: 2
