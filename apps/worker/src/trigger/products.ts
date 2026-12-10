@@ -211,6 +211,15 @@ export const productPublish = task({
       await recordListing(rt.deps.sql, productId, { listing });
       logger.info('product listed in Shopify', { productId, url: listing.onlineStoreUrl });
     } catch (e) {
+      const scope = /access denied.*?`(\w+)`/i.exec(String(e))?.[1];
+      if (scope) {
+        // Not an attempt: the app lacks a scope the owner has to grant (OWNER_TODO I).
+        await recordListing(rt.deps.sql, productId, {
+          skipped: `waiting for Shopify scope ${scope}`,
+        });
+        logger.warn('Shopify scope missing; listing postponed', { productId, scope });
+        return { skipped: 'missing_scope', scope };
+      }
       await recordListing(rt.deps.sql, productId, { error: String(e) });
       logger.error('Shopify listing failed', { productId, error: String(e) });
     }

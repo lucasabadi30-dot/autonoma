@@ -300,3 +300,9 @@ Avance local según ADR-0005 (la etapa se cierra recién después de la Etapa 1)
 - `@autonoma/integration-email`: `resendMailer` (verificado 2026-12-10).
 - Worker deployado al fin (corrida `48452149674`). **Render selftest OK**: Chromium, fuentes y LibreOffice en la imagen.
 - Aprobación del primer producto (`presupuesto-familiar-inflacion-planilla-ebook`): la corrida anterior falló por falta de `approve_reason`; se re-despachó con motivo.
+
+### Lote del Dueño 2026-12-10 (Shopify, Meta, MP)
+
+- Shopify: app «autonoma» instalada con `SHOPIFY_CLIENT_ID/SECRET` en staging. Faltan los 3 scopes legales: mientras falten, el worker deja el listado **en espera** (no cuenta como intento).
+- Meta: Página 1429310930272230 y píxel 1189512626834780 en `defaults.yaml` (`seller`). El seed los carga en la marca `dumo`, cierra sus 2 tareas y la activa.
+- Mercado Pago activo en el checkout de Shopify.

@@ -52,10 +52,10 @@ Webhook de Anthropic (#11) y dominio (#10): no hacen falta para cerrar las Etapa
 
 ## 🛒 Pedido 2026-12-10 — vender por Shopify con una sola marca (ADR-0012)
 
-- [ ] **I. App «autonoma» en el Dev Dashboard de Shopify** con scopes `write_products`, `write_files`, `read_orders`, `read_publications`, `write_publications`, `write_legal_policies`, `write_online_store_pages`, `write_online_store_navigation` (los 3 últimos: políticas y botón de arrepentimiento, ADR-0013); datos protegidos sólo nivel 1; instalada en Dumo. Secretos `SHOPIFY_CLIENT_ID` y `SHOPIFY_CLIENT_SECRET` en GitHub `staging`.
+- [x] **I. App «autonoma» en el Dev Dashboard de Shopify** ✅ 2026-12-10 (versión autonoma-1, instalada, secretos cargados). **Falta sólo una cosa:** nueva versión de la app sumando los 3 scopes de abajo marcados con (*) y volver a instalar/actualizar en Dumo. Hasta entonces los productos quedan listos pero esperando para publicarse (no se pierde nada). con scopes `write_products`, `write_files`, `read_orders`, `read_publications`, `write_publications`, `write_legal_policies` (*), `write_online_store_pages` (*), `write_online_store_navigation` (*) (los 3 últimos: políticas y botón de arrepentimiento, ADR-0013); datos protegidos sólo nivel 1; instalada en Dumo. Secretos `SHOPIFY_CLIENT_ID` y `SHOPIFY_CLIENT_SECRET` en GitHub `staging`.
 - [ ] **I-bis. Nombre legal y CUIT del vendedor** como secretos `SELLER_LEGAL_NAME` y `SELLER_CUIT` en GitHub `staging` (salen en Contacto y Términos de la tienda; la ley de defensa del consumidor los pide). No se escriben en el repo.
-- [ ] **J. Una Página de Facebook y un píxel para todo**, conectados a Shopify con el canal «Facebook e Instagram». Pasar los dos IDs (no son secretos).
-- [ ] **K. Mercado Pago activo como medio de pago en Shopify.**
+- [x] **J. Una Página de Facebook y un píxel para todo** ✅ 2026-12-10: Página «Dumo shop» 1429310930272230, píxel «pixel shopify» 1189512626834780 (cargados en `defaults.yaml`; el seed los pone en la marca Dumo y la activa). El píxel «Pixel Dumo Shopify» 2250617198860373 no se usa. El system user tiene acceso parcial al píxel (sin audiencias): alcanza para anuncios de conversión., conectados a Shopify con el canal «Facebook e Instagram». Pasar los dos IDs (no son secretos).
+- [x] **K. Mercado Pago activo como medio de pago en Shopify.** ✅ 2026-12-10 (Tarjetas + Checkout Pro).
 - [ ] **L. Pegar el link de descarga en el email de confirmación** (una vez): Shopify → Configuración → Notificaciones → **Confirmación de pedido** → Editar código → pegar este bloque justo antes de la lista de productos y guardar. Después hacé un pedido de prueba y abrí el link (si no muestra los archivos, avisá).
 
   ```liquid
@@ -65,6 +65,7 @@ Webhook de Anthropic (#11) y dominio (#10): no hacen falta para cerrar las Etapa
   <p style="font-size:13px;color:#555">Si el pago todavía no se acreditó, el enlace te avisa: volvé a abrirlo en unos minutos.</p>
   ```
 
+- [ ] **Verificación del negocio y de la cuenta publicitaria en Meta** (la hacés vos): sin eso Meta no deja publicar anuncios nuevos (Etapa 9).
 - [ ] **M. Revisión legal (antes de subir el presupuesto de anuncios)**: un abogado revisa los textos que Claude carga solo en la tienda (Términos, Reembolsos, Privacidad, Entrega, Contacto y la página «Botón de arrepentimiento»; fuente en `packages/product-build/src/legal.ts`). Son **borrador**.
 - [ ] **N. Arrepentimientos**: cuando llegue un mail «[Dumo] Arrepentimiento ARR-…», reembolsá el pedido desde Shopify (Pedidos → Reembolsar). Claude no toca dinero.
 

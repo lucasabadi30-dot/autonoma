@@ -135,6 +135,19 @@ export async function seed(sql: Sql): Promise<void> {
                   ${`brand:${b!.id}:${t.kind.replace('brand_', '')}`}, ${tx.json([field] as never)})
           on conflict (dedupe_key) where dedupe_key is not null do nothing`;
       }
+      // Page and pixel already given by the owner (defaults.seller): load them and close the tasks.
+      const { meta_page_id: page, meta_pixel_id: pixel } = defaults.seller;
+      if (page && pixel) {
+        await tx`update brands set meta_page_id = coalesce(meta_page_id, ${page}),
+                                   meta_pixel_id = coalesce(meta_pixel_id, ${pixel}),
+                                   status = case when status = 'pending_owner_assets' then 'active' else status end,
+                                   updated_at = now()
+                 where id = ${b!.id}`;
+        await tx`update human_tasks set status = 'done', done_at = now(),
+                                        done_note = 'loaded from defaults.yaml (seller)', updated_at = now()
+                 where blocking_entity_type = 'brand' and blocking_entity_id = ${b!.id}
+                   and kind in ('brand_facebook_page', 'brand_meta_pixel') and status <> 'done'`;
+      }
     }
   });
 }

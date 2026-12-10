@@ -17,6 +17,14 @@ export const DefaultsSchema = z
       contact_email: z.email(),
       address: z.string().min(5),
       regret_window_days: z.int().min(10),
+      meta_page_id: z
+        .string()
+        .regex(/^[0-9]{5,25}$/)
+        .nullable(),
+      meta_pixel_id: z
+        .string()
+        .regex(/^[0-9]{5,25}$/)
+        .nullable(),
     }),
     budgets: z.strictObject({
       global_daily_cap_ars: z.int().nonnegative(),
