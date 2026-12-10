@@ -343,6 +343,13 @@ Avance local según ADR-0005 (la etapa se cierra recién después de la Etapa 1)
 - Arreglo (62b1f49): `resolveColumnKeys` en `@autonoma/product-spec` convierte una clave de la tabla en la celda de esa columna en la misma fila (`real` → `D{r}`); el armado de la planilla la aplica, y el esquema rechaza cualquier otro nombre suelto (`unknownName`). Tests con LibreOffice: 6/6.
 - El deploy del worker chocó con el límite de deploys de Trigger.dev ("deploy limit for now"). Para no esperarlo, `agents:retry` (9b37537) reescribe las fórmulas guardadas a referencias de celda antes de reabrir: 3 + 3 fórmulas reescritas, pipeline `01a2611a` reabierto en `fact_checked`.
 
+### Primer producto publicado (2026-12-10 18:47Z)
+
+- El reintento `01a2611a` falló sin renderizar: `retryPipeline` no limpiaba el `quality_report.deterministic` fallido y el planner volvía a fallar. Arreglo be5abd2: el reintento borra los chequeos con `passed=false` (deterministic, rubric, listing); test de integración actualizado.
+- Pipeline `01a26142`: render + QA ✅ → designed → rubric 4.17 → offer_set → publish → `page_published`, estado `live`. Costo IA del pipeline: USD 0.11 (sin contar las sesiones de agentes).
+- Shopify (MCP): «Presupuesto Familiar con Inflación: Planilla + Guía», ACTIVE, `https://dumora.store/products/presupuesto-familiar-inflacion`, variantes «Versión completa» ARS 19.900 y «con bono» ARS 24.900.
+- Falta la campaña de Meta: bloqueada por «API access blocked» (OWNER_TODO 21b). Se lanza sola (`meta-launch-pending`) cuando el Dueño levante el bloqueo.
+
 ### Bloqueos 2026-12-10 tarde
 
 - Meta: el token del system user recibe «API access blocked» (código 200) en todas las llamadas desde ~15:30 UTC (meta-preflight 48587754296). El conector Ads MCP no está habilitado para «Dumo shop» (rollout gradual de Meta). La campaña queda en espera hasta que el Dueño levante la restricción (OWNER_TODO 21b).
