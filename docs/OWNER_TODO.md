@@ -50,6 +50,13 @@ Webhook de Anthropic (#11) y dominio (#10): no hacen falta para cerrar las Etapa
 
 - [ ] **H. Créditos de Anthropic para la Etapa 4** — saldo informado por el Dueño 2026-12-09: **USD 18,80** (alcanza para el primer producto; no cargar hasta que Claude mida su costo real). — Estimación por producto (e-book de ~40 páginas útiles + planilla/calendario + bono): **USD 8–12** (arquitecto con Opus, ~5 sesiones de redacción y ~5 de verificación con Sonnet, cumplimiento con Haiku, rúbrica). El criterio pide **2 productos** → ~USD 20, más la investigación (lun, mié y vie; medido USD 1,28 por ciclo antes de pasar el investigador a Haiku). Con los créditos actuales alcanza para el primero; para el segundo probablemente haga falta cargar ~USD 20 más en <https://console.anthropic.com> → Billing. Claude arranca de a un producto y anota el costo real medido en `docs/STATUS.md` antes de pedir más.
 
+## 🛒 Pedido 2026-12-10 — vender por Shopify con una sola marca (ADR-0012)
+
+- [ ] **I. App «autonoma» en el Dev Dashboard de Shopify** con scopes `write_products`, `write_files`, `read_orders`, `read_publications`, `write_publications`; datos protegidos sólo nivel 1; instalada en Dumo. Secretos `SHOPIFY_CLIENT_ID` y `SHOPIFY_CLIENT_SECRET` en GitHub `staging`.
+- [ ] **J. Una Página de Facebook y un píxel para todo**, conectados a Shopify con el canal «Facebook e Instagram». Pasar los dos IDs (no son secretos).
+- [ ] **K. Mercado Pago activo como medio de pago en Shopify.**
+- [ ] **L. (después) Pegar el bloque del link de descarga** en Shopify → Configuración → Notificaciones → Confirmación de pedido. Claude lo pasa listo cuando esté el endpoint.
+
 ## 💲 Costos a decidir (recomendación de Claude, 2026-12-09)
 
 - **OpenAI, fal y Higgsfield (USD 0)**: no cargar todavía. Recién en la Etapa 8 (creatividades) hacen falta, y alcanza con **uno** para imágenes; Claude pide el monto exacto ahí.
@@ -70,7 +77,7 @@ Mercado Pago, ARCA (descartado), Google Cloud, OpenAI, fal/Higgsfield, ElevenLab
 - [x] **13. Mercado Pago** — ✅ **hecho 2026-12-09**: producción activada, app «autonoma» (Checkout Pro), `MP_ACCESS_TOKEN`/`MP_PUBLIC_KEY`/`MP_WEBHOOK_SECRET` en `staging` y `MP_ACCESS_TOKEN`/`MP_PUBLIC_KEY` en `production`; webhook de prueba en `https://autonoma-storefront.vercel.app/api/webhooks/mercadopago` (evento `payment`); liberación a 10 días, comisión 4,39 % + IVA. (Texto original:) cuenta existente (Dueño, 2026-12-09); falta cargar credenciales en la Etapa 7 (lote único con nombres exactos). ([panel de desarrolladores](https://www.mercadopago.com.ar/developers/panel)) — cuenta vendedor verificada; aplicación en "Tus integraciones"; credenciales de **prueba** y de **producción**; Webhooks configurados (URL te la paso en Etapa 7) y secreto de firma; decidir plazo de liberación / costo.
 - [x] **14. ARCA** — ❌ **descartado por el Dueño (2026-12-09): el sistema no usa ARCA.** La facturación electrónica no se automatiza; si corresponde facturar (monotributo), la hace el Dueño por fuera del sistema. La Etapa 7 sale sin integración ARCA (ver ADR cuando se llegue).
 - [ ] **15. Abogado** — revisar términos, privacidad (Ley 25.326 e inscripción de base de datos), política de reembolsos y botón de arrepentimiento (borradores en `docs/legal/`).
-- [ ] **16. Datos del vendedor** para legales: nombre y CUIT ✅ informados (2026-12-09; el CUIT no se copia acá, va como configuración en la Etapa 6). Domicilio a mostrar: **Alfredo Bufano 1557** — falta **localidad y provincia**. Email de contacto público: **dumoshop.ar@gmail.com** ✅.
+- [ ] **16. Datos del vendedor** para legales: nombre y CUIT ✅ informados (2026-12-09; el CUIT no se copia acá, va como configuración en la Etapa 6). Domicilio a mostrar: **Alfredo Bufano 1557, CABA, Buenos Aires** ✅. Email de contacto público: **dumoshop.ar@gmail.com** ✅.
 
 ## 🟡 Bloquean Etapa 8 (creatividades)
 
