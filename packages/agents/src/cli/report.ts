@@ -122,6 +122,29 @@ try {
         `cost_usd=${p.quality?.cost?.total_usd_micros ? (p.quality.cost.total_usd_micros / 1e6).toFixed(2) : '-'}` +
         (p.last_error ? ` | error=${p.last_error}` : ''),
     );
+  // The latest compliance review of each product in a pipeline above (rules and fixes only).
+  const reviews = await sql<
+    {
+      product: string;
+      report: {
+        verdict?: string;
+        round?: number;
+        issues?: { section_key?: string; severity: string; rule: string; fix: string }[];
+      } | null;
+    }[]
+  >`select p.slug as product, p.compliance_report as report from products p
+     where p.compliance_report is not null
+     order by p.updated_at desc limit ${limit}`;
+  for (const r of reviews) {
+    out(
+      `compliance ${r.product} | verdict=${r.report?.verdict ?? '-'} round=${r.report?.round ?? '-'} ` +
+        `issues=${r.report?.issues?.length ?? 0}`,
+    );
+    for (const i of r.report?.issues ?? [])
+      out(
+        `  issue ${i.severity} ${i.section_key ?? '-'} | ${i.rule} | fix=${i.fix.replace(/\s+/g, ' ').slice(0, 240)}`,
+      );
+  }
 } finally {
   await sql.end();
 }
