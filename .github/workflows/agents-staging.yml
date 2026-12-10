@@ -157,3 +157,7 @@ jobs:
       - name: Report latest agent runs
         if: always() && inputs.mode != 'plan'
         run: pnpm --filter @autonoma/agents agents:report -- --env staging --limit 6
+
+      - name: Report latest worker runs (Trigger.dev)
+        if: always() && inputs.mode == 'report'
+        run: node apps/worker/scripts/runs-report.mjs
