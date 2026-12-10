@@ -1,5 +1,5 @@
 import ExcelJS from 'exceljs';
-import { SheetSpec, type SheetTable } from '@autonoma/product-spec';
+import { SheetSpec, resolveColumnKeys, type SheetTable } from '@autonoma/product-spec';
 
 export interface SheetTheme {
   brandName: string;
@@ -68,6 +68,7 @@ function addTable(wb: ExcelJS.Workbook, t: SheetTable, primary: string): number 
   const first = HEADER + 1;
   const last = HEADER + t.rows;
   let formulas = 0;
+  const keys = t.columns.map((c) => c.key);
 
   ws.getCell('A1').value = t.title;
   ws.getCell('A1').font = { bold: true, size: 14, color: { argb: primary } };
@@ -90,7 +91,7 @@ function addTable(wb: ExcelJS.Workbook, t: SheetTable, primary: string): number 
       const fmt = NUM_FMT[c.type];
       if (fmt) cell.numFmt = fmt;
       if (c.formula) {
-        cell.value = { formula: c.formula.replaceAll('{r}', String(r)) };
+        cell.value = { formula: resolveColumnKeys(c.formula, keys).replaceAll('{r}', String(r)) };
         cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF2F2F2' } };
         formulas++;
         return;

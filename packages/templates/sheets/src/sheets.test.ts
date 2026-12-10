@@ -53,6 +53,12 @@ describe('sheet spec', () => {
     expect(checkFormula('IFERROR(C{r}*D{r},0)')).toBeNull();
   });
 
+  it('rejects bare names that are not column keys of the table', () => {
+    expect(() => spec('Precio*cantidad')).toThrow(/unknown name Precio/);
+    expect(() => spec('IF(qty=0,0,price*qty)')).not.toThrow();
+    expect(() => spec('IF(item="Pan",0,price)')).not.toThrow();
+  });
+
   it('letters columns like Excel', () => {
     expect([colLetter(0), colLetter(25), colLetter(26), colLetter(27)]).toEqual([
       'A',
@@ -73,6 +79,13 @@ describe.skipIf(!hasSoffice && process.env.CI !== 'true')(
       const v = await validateXlsx(xlsx);
       expect(v.sheets).toEqual(['Instrucciones', 'Gastos']);
       expect(v.formulaCells).toBe(32);
+      expect(v.errors).toEqual([]);
+      expect(v.ok).toBe(true);
+    }, 120_000);
+
+    it('turns column keys into same-row references', async () => {
+      const { xlsx } = await buildWorkbook(spec('IF(qty=0,0,price*qty)'), theme);
+      const v = await validateXlsx(xlsx);
       expect(v.errors).toEqual([]);
       expect(v.ok).toBe(true);
     }, 120_000);

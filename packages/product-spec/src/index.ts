@@ -5,6 +5,9 @@ export {
   SheetSpec,
   SheetTable,
   checkFormula,
+  columnLetter,
+  resolveColumnKeys,
+  unknownName,
 } from './sheet.js';
 export { CalendarSpec } from './calendar.js';
 export * from './outline.js';

@@ -70,6 +70,60 @@ export function checkFormula(formula: string): string | null {
   return null;
 }
 
+/** Spreadsheet column letter for a 0-based column index (0 → A, 26 → AA). */
+export function columnLetter(index: number): string {
+  let n = index + 1;
+  let out = '';
+  while (n > 0) {
+    const m = (n - 1) % 26;
+    out = String.fromCharCode(65 + m) + out;
+    n = Math.floor((n - 1) / 26);
+  }
+  return out;
+}
+
+const WORD = /[A-Za-z_áéíóúñÁÉÍÓÚÑ][A-Za-z0-9_.áéíóúñÁÉÍÓÚÑ]*(\s*\()?/g;
+
+/** Applies fn to the parts of a formula outside quoted strings. */
+function outsideQuotes(formula: string, fn: (part: string) => string): string {
+  return formula
+    .split(/("[^"]*")/)
+    .map((part, i) => (i % 2 ? part : fn(part)))
+    .join('');
+}
+
+/**
+ * A formula may name a column of its own table by key ("real-previsto"): that means the cell of
+ * that column in the same row. Rewrites those keys to references ("D{r}-C{r}").
+ */
+export function resolveColumnKeys(formula: string, keys: readonly string[]): string {
+  return outsideQuotes(formula, (part) =>
+    part.replace(WORD, (word, call?: string) => {
+      if (call) return word;
+      const i = keys.indexOf(word);
+      return i < 0 ? word : `${columnLetter(i)}{r}`;
+    }),
+  );
+}
+
+/**
+ * The first word in a formula that is not a function call, a cell or column reference, a
+ * boolean or a column key of its table; LibreOffice computes such a name as #NAME?.
+ */
+export function unknownName(formula: string, keys: readonly string[]): string | null {
+  const resolved = resolveColumnKeys(formula, keys).replaceAll('{r}', '1');
+  let found: string | null = null;
+  outsideQuotes(resolved, (part) => {
+    for (const m of part.matchAll(WORD)) {
+      const word = m[0];
+      if (m[1] || /^[A-Z]{1,3}\d*$/.test(word) || word === 'TRUE' || word === 'FALSE') continue;
+      found ??= word;
+    }
+    return part;
+  });
+  return found;
+}
+
 const Formula = z
   .string()
   .min(1)
@@ -137,9 +191,16 @@ export const SheetTable = z
     const keys = new Set(t.columns.map((c) => c.key));
     if (keys.size !== t.columns.length)
       ctx.addIssue({ code: 'custom', message: 'duplicate column keys' });
+    const order = t.columns.map((c) => c.key);
     for (const c of t.columns) {
       if (c.type === 'list' && !c.options)
         ctx.addIssue({ code: 'custom', message: `column ${c.key}: list needs options` });
+      const name = c.formula ? unknownName(c.formula, order) : null;
+      if (name)
+        ctx.addIssue({
+          code: 'custom',
+          message: `column ${c.key}: unknown name ${name} in formula (use cell references like C{r} or column keys of this table)`,
+        });
     }
     for (const x of [...t.totals, ...t.highlights]) {
       if (!keys.has(x.key))
