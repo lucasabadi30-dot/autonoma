@@ -335,3 +335,9 @@ Avance local según ADR-0005 (la etapa se cierra recién después de la Etapa 1)
   - `agents:retry` (modo `retry` de agents-staging) reabre el producto donde se cortó, conserva el texto y reinicia las rondas.
 - Falso positivo del detector de afirmaciones: «No promete resultados garantizados». Ahora ignora las garantías negadas (9dc8069).
 - Tienda: políticas, página y enlace del botón de arrepentimiento verificados en Shopify (Admin API, 2026-12-10).
+
+### Bloqueos 2026-12-10 tarde
+
+- Meta: el token del system user recibe «API access blocked» (código 200) en todas las llamadas desde ~15:30 UTC (meta-preflight 48587754296). El conector Ads MCP no está habilitado para «Dumo shop» (rollout gradual de Meta). La campaña queda en espera hasta que el Dueño levante la restricción (OWNER_TODO 21b).
+- Producto: falló en la ronda 3 de cumplimiento (1 major + 8 minor) porque el límite de 5 rondas (c19c00c) no se había deployado (deploy salteado). Se redeploya el worker y se reabre.
+- Cumplimiento ahora acota promesa, bump y spec con `product_revise_offer` (abfe933). Las observaciones mayores bajaron de 13 a 1 entre las rondas 1 y 3.
