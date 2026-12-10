@@ -31,6 +31,7 @@
     "@autonoma/config": "workspace:*",
     "@autonoma/db": "workspace:*",
     "@autonoma/integration-anthropic": "workspace:*",
+    "@autonoma/product-spec": "workspace:*",
     "@autonoma/shared": "workspace:*",
     "postgres": "^4.2.0",
     "yaml": "^2.9.1",

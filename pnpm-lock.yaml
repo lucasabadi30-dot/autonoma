@@ -262,6 +262,9 @@ importers:
       '@autonoma/integration-anthropic':
         specifier: workspace:*
         version: link:../integrations/anthropic
+      '@autonoma/product-spec':
+        specifier: workspace:*
+        version: link:../product-spec
       '@autonoma/shared':
         specifier: workspace:*
         version: link:../shared
