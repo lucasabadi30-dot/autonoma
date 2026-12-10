@@ -145,6 +145,29 @@ try {
         `  issue ${i.severity} ${i.section_key ?? '-'} | ${i.rule} | fix=${i.fix.replace(/\s+/g, ' ').slice(0, 240)}`,
       );
   }
+  // Formulas of spreadsheet components that failed QA (to see why LibreOffice rejects them).
+  const sheets = await sql<
+    {
+      product: string;
+      key: string;
+      spec: {
+        tables?: {
+          name?: string;
+          columns?: { key: string; formula?: string }[];
+          totals?: unknown;
+        }[];
+      };
+    }[]
+  >`
+    select p.slug as product, c.component_key as key, c.spec from product_components c
+      join products p on p.id = c.product_id
+     where c.kind = 'spreadsheet' and p.status = 'failed'
+     order by p.updated_at desc limit 6`;
+  for (const s of sheets)
+    for (const t of s.spec.tables ?? [])
+      for (const c of t.columns ?? [])
+        if (c.formula)
+          out(`  formula ${s.product}/${s.key}/${t.name ?? '-'}.${c.key} = ${c.formula}`);
 } finally {
   await sql.end();
 }
