@@ -83,6 +83,8 @@ export interface ListingDeps {
   sql: Sql;
   shopify: ShopifyClient;
   product: ProductConfig;
+  /** Store image URLs (see listingImageUrls); none → the listing goes out without images. */
+  imageUrls?: string[];
 }
 
 export type ListingOutcome = { listing: Listing } | { error: string } | { skipped: string };
@@ -131,7 +133,7 @@ export async function publishListing(deps: ListingDeps, productId: string): Prom
     seoDescription: doc.seoDescription,
     vendor: p.brand ?? 'Dumo',
     variants,
-    imageUrls: [],
+    imageUrls: deps.imageUrls ?? [],
   });
   const [v] = await deps.sql<{ version: number }[]>`
     select coalesce(max(version), 0)::int + 1 as version from pages

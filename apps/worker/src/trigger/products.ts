@@ -12,6 +12,7 @@ import {
   recordRubric,
   syncShopLegal,
   type SellerInfo,
+  listingImageUrls,
 } from '@autonoma/product-build';
 import { inspectPdf } from '@autonoma/product-qa';
 import { SCHEDULE_TZ } from '@autonoma/shared';
@@ -204,8 +205,9 @@ export const productPublish = task({
     }
     try {
       await ensureShopLegal(shopify);
+      const imageUrls = await storeImages(rt.deps.sql, productId);
       const listing = await publishListing(
-        { sql: rt.deps.sql, shopify, product: appConfig().product },
+        { sql: rt.deps.sql, shopify, product: appConfig().product, imageUrls },
         productId,
       );
       await recordListing(rt.deps.sql, productId, { listing });
@@ -227,6 +229,24 @@ export const productPublish = task({
     return { productId };
   },
 });
+
+/** Store image (no AI): best effort, a listing without image beats no listing. */
+async function storeImages(sql: AdvanceDeps['sql'], productId: string): Promise<string[]> {
+  const store = assetStoreFromEnv(process.env);
+  if (!store) return [];
+  let browser: Awaited<ReturnType<typeof launchBrowser>> | null = null;
+  try {
+    return await listingImageUrls(
+      { sql, store, browser: async () => (browser ??= await launchBrowser()) },
+      productId,
+    );
+  } catch (e) {
+    logger.warn('listing image failed; publishing without it', { productId, error: String(e) });
+    return [];
+  } finally {
+    await (browser as Awaited<ReturnType<typeof launchBrowser>> | null)?.close();
+  }
+}
 
 /** Store policies + botón de arrepentimiento (ADR-0013); once per worker process. */
 let legalSynced = false;

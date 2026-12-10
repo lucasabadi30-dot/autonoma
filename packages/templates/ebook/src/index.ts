@@ -16,3 +16,9 @@ export {
 export { FONT_LICENSE, fontFaceCss } from './fonts.js';
 export { launchBrowser, printPdf, type PdfResult, type PrintOptions } from './pdf.js';
 export { buildCalendarHtml, CalendarSpec } from './calendar.js';
+export {
+  LISTING_IMAGE_PX,
+  listingImageHtml,
+  renderListingImage,
+  type ListingImageSpec,
+} from './listing-image.js';
