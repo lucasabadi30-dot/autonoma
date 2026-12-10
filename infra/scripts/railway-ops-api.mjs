@@ -137,6 +137,9 @@ async function main() {
     // Brand kits (Supabase Storage; the URL is derived from DATABASE_URL) and the house domain.
     SUPABASE_SECRET_KEY: process.env.SUPABASE_SECRET_KEY,
     HOUSE_DOMAIN: process.env.HOUSE_DOMAIN,
+    // ADR-0012: download page reads Shopify orders.
+    SHOPIFY_CLIENT_ID: process.env.SHOPIFY_CLIENT_ID,
+    SHOPIFY_CLIENT_SECRET: process.env.SHOPIFY_CLIENT_SECRET,
   };
   let changed = 0;
   for (const [key, value] of Object.entries(desired)) {
