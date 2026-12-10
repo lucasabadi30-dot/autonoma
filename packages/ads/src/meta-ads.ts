@@ -40,6 +40,21 @@ export interface MetaAds {
     description: string;
     imageHash: string;
   }): Promise<string>;
+  /** Upload a video Meta fetches from a URL (POST /act_{id}/advideos file_url); returns its id. */
+  uploadVideo(i: { fileUrl: string; name: string }): Promise<string>;
+  /** Processing state of an uploaded video ('ready', 'processing', 'error' or 'unknown'). */
+  videoStatus(videoId: string): Promise<string>;
+  createVideoCreative(i: {
+    name: string;
+    pageId: string;
+    link: string;
+    message: string;
+    headline: string;
+    description: string;
+    videoId: string;
+    /** Thumbnail from the ad image library. */
+    imageHash: string;
+  }): Promise<string>;
   createAd(i: { adsetId: string; creativeId: string; name: string }): Promise<string>;
   setStatus(id: string, status: EntityStatus): Promise<void>;
   /** status / effective_status / daily_budget for verification. */

@@ -4,7 +4,7 @@ import { loadConfig } from '@autonoma/config';
 import { mailerFromEnv } from '@autonoma/integration-email';
 import { marketingApiFromEnv } from '@autonoma/integration-meta';
 import { assetStoreFromEnv } from '@autonoma/integration-storage';
-import { ensureAdCreatives } from '@autonoma/product-build';
+import { ensureAdCreatives, ensureAdReels } from '@autonoma/product-build';
 import { newId, SCHEDULE_TZ } from '@autonoma/shared';
 import { launchBrowser } from '@autonoma/template-ebook';
 import { z } from 'zod';
@@ -49,7 +49,7 @@ async function alertOnce(code: string, message: string, context: unknown): Promi
 
 export const metaLaunchTest = task({
   id: 'meta-launch-test',
-  maxDuration: 600,
+  maxDuration: 1800,
   retry: { maxAttempts: 1 },
   queue: { concurrencyLimit: 1 },
   run: async (
@@ -83,6 +83,18 @@ export const metaLaunchTest = task({
               { sql, store, browser: async () => (browser ??= await launchBrowser()) },
               id,
             ),
+          // 9:16 reels rendered by code (HTML → MP4 with ffmpeg); best effort.
+          reels: (id) =>
+            ensureAdReels(
+              {
+                sql,
+                store,
+                browser: async () => (browser ??= await launchBrowser()),
+                domain: d.seller.store_domain,
+              },
+              id,
+            ),
+          log: (msg, c) => logger.warn(msg, c),
           pageOk,
           correlationId: ctx.run.id,
         },

@@ -44,6 +44,17 @@ class FakeMeta implements MetaAds {
   async createCreative() {
     return this.id('cr');
   }
+  videoStates: string[] = ['processing', 'ready'];
+  async uploadVideo(i: { fileUrl: string }) {
+    this.calls.push(`video ${i.fileUrl}`);
+    return this.id('v');
+  }
+  async videoStatus() {
+    return this.videoStates.shift() ?? 'ready';
+  }
+  async createVideoCreative() {
+    return this.id('vcr');
+  }
   async createAd() {
     const id = this.id('a');
     this.status.set(id, 'PAUSED');
@@ -150,6 +161,44 @@ run('meta launch + governor-watch (real Postgres, fake Meta)', () => {
     const d = await db.sql`select verdict from governor_decisions order by created_at`;
     expect(d.map((x) => x.verdict)).toEqual(['allow', 'allow']);
     expect((await launchTest(deps(meta), pid)).status).toBe('exists');
+  });
+
+  it('adds reel ads next to the static ones, and skips a reel that fails', async () => {
+    const meta = new FakeMeta();
+    const pid = await product('presupuesto-reels');
+    const reel = async (productId: string, layout: 'promise' | 'contents') => {
+      const id = newId();
+      await db.sql`insert into creatives (id, product_id, format, asset_ids, status) values (${id}, ${productId}, 'reel', '{}', 'approved')`;
+      const f = { bucket: 'products', path: `${layout}.mp4` };
+      const copy = {
+        layout,
+        hook: 'h',
+        bullets: [],
+        primaryText: 't',
+        headline: 'h',
+        description: 'd',
+      };
+      return { creativeId: id, layout, copy, video: f, thumb: f };
+    };
+    meta.videoStates = ['processing', 'ready', 'error'];
+    const r = await launchTest(
+      deps(meta, {
+        reels: async (id) => [await reel(id, 'promise'), await reel(id, 'contents')],
+        videoPollMs: 0,
+        policy: { ...POLICY, maxNewCampaignsPerDay: 10 },
+      }),
+      pid,
+    );
+    expect(r.status).toBe('launched');
+    expect(meta.calls.filter((c) => c.startsWith('video'))).toHaveLength(2);
+    const ads = await db.sql<{ name: string; status_desired: string }[]>`
+      select a.name, a.status_desired from ads a join adsets s on s.id = a.adset_id
+      join campaigns c on c.id = s.campaign_id where c.product_id = ${pid} order by a.name`;
+    expect(ads.map((a) => a.name.split(' | ').at(-1))).toEqual(['promise', 'promise reel']);
+    expect(ads.every((a) => a.status_desired === 'ACTIVE')).toBe(true);
+    // Out of the way of the budget tests below.
+    await db.sql`update campaigns set status_desired = 'PAUSED', created_at = now() - interval '3 days',
+                   launched_at = now() - interval '3 days' where product_id = ${pid}`;
   });
 
   it('shrinks the second campaign to the USD 20/day room and denies a third', async () => {

@@ -30,3 +30,4 @@ export {
   type AdImageSpec,
   type AdLayout,
 } from './ad-image.js';
+export { REEL, adVideoHtml, renderAdVideo, type AdVideoSpec, type ReelOutput } from './ad-video.js';

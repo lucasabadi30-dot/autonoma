@@ -11,6 +11,7 @@ seller: # datos públicos de la tienda (nombre legal y CUIT van por env: SELLER_
   contact_email: dumoshop.ar@gmail.com
   address: Alfredo Bufano 1557, Ciudad Autónoma de Buenos Aires, Argentina
   regret_window_days: 10 # Ley 24.240 art. 34
+  store_domain: dumora.store # public storefront domain (ads, end cards)
   # ADR-0012: la Página y el píxel únicos de la marca de la casa (no son secretos; Dueño, 2026-12-10).
   # El otro píxel del porfolio («Pixel Dumo Shopify», 2250617198860373) NO se usa.
   meta_page_id: '1429310930272230'

@@ -2,6 +2,7 @@ import {
   additionalFiles,
   additionalPackages,
   aptGet,
+  ffmpeg,
   syncEnvVars,
 } from '@trigger.dev/build/extensions/core';
 import { playwright } from '@trigger.dev/build/extensions/playwright';
@@ -24,6 +25,8 @@ export default defineConfig({
       // Etapa 4 render: Chromium for Paged.js → PDF, LibreOffice headless to recalculate XLSX.
       playwright({ browsers: ['chromium'] }),
       aptGet({ packages: ['libreoffice-calc-nogui'] }),
+      // Etapa 9: ad reels (HTML frames → H.264 MP4); sets FFMPEG_PATH.
+      ffmpeg(),
       // Read through createRequire at runtime (Paged.js polyfill, OFL font files): the bundler
       // cannot follow them, so the build asks to install them in the image (deploy 2026-12-09).
       additionalPackages({

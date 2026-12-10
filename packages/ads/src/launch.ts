@@ -8,7 +8,7 @@ import {
 } from '@autonoma/governor';
 import { MetaError } from '@autonoma/integration-meta';
 import type { AssetStore } from '@autonoma/integration-storage';
-import type { StoredCreative } from '@autonoma/product-build';
+import type { StoredCreative, StoredReel } from '@autonoma/product-build';
 import { newId } from '@autonoma/shared';
 import type { MetaAds } from './meta-ads.js';
 import { loadGovernorState } from './policy.js';
@@ -26,6 +26,11 @@ export interface LaunchDeps {
   campaignDailyBudgetCents: bigint;
   /** Renders/stores the static creatives once (product-build ensureAdCreatives). */
   creatives: (productId: string) => Promise<StoredCreative[]>;
+  /** Renders/stores the 9:16 reels once (ensureAdReels); optional, best effort. */
+  reels?: (productId: string) => Promise<StoredReel[]>;
+  /** Wait between video status reads (tests pass 0). */
+  videoPollMs?: number;
+  log?: (msg: string, ctx: Record<string, unknown>) => void;
   /** GET the store URL: true on HTTP 200. */
   pageOk: (url: string) => Promise<boolean>;
   correlationId: string;
@@ -54,6 +59,13 @@ export async function recordDecision(
     values (${newId()}, ${req.kind}, ${sql.json(json(req))}, ${d.verdict}, ${sql.json(json(d.reasons))},
             ${sql.json(json(policy))}, ${correlationId})`;
 }
+
+const reelsFailed =
+  (deps: LaunchDeps) =>
+  (e: unknown): StoredReel[] => {
+    deps.log?.('reels not rendered; launching static ads only', { error: String(e) });
+    return [];
+  };
 
 async function ensureAdAccount(sql: Sql, metaId: string, currency: string): Promise<string> {
   const [r] = await sql<{ id: string }[]>`
@@ -242,6 +254,48 @@ async function buildPaused(
       name: `${name} | ${c.layout}`,
     });
     await sql`update ads set meta_ad_id = ${metaAdId}, updated_at = now() where id = ${adId}`;
+  }
+
+  // Reels (Reels/Stories placements). Best effort: the static ads already make the test valid,
+  // so a reel that fails is logged and skipped; a verification/permission error still stops.
+  for (const r of deps.reels ? await deps.reels(productId).catch(reelsFailed(deps)) : []) {
+    const adName = `${name} | ${r.layout} reel`;
+    try {
+      const fileUrl = await deps.store.signedUrl(r.video.bucket, r.video.path, 3600);
+      const videoId = await meta.uploadVideo({ fileUrl, name: `${p!.slug}-${r.layout}.mp4` });
+      for (let i = 0; i < 12; i++) {
+        const st = await meta.videoStatus(videoId);
+        if (st === 'ready' || st === 'unknown') break;
+        if (st === 'error') throw new Error(`video ${videoId} failed processing`);
+        await new Promise((res) => setTimeout(res, deps.videoPollMs ?? 15_000));
+      }
+      const thumb = await deps.store.get(r.thumb.bucket, r.thumb.path);
+      const hash = await meta.uploadImage({ png: thumb, name: `${p!.slug}-${r.layout}-reel.png` });
+      const metaCreativeId = await meta.createVideoCreative({
+        name: adName,
+        pageId: deps.pageId,
+        link,
+        message: r.copy.primaryText,
+        headline: r.copy.headline,
+        description: r.copy.description,
+        videoId,
+        imageHash: hash,
+      });
+      await sql`update creatives set meta_creative_id = ${metaCreativeId}, updated_at = now() where id = ${r.creativeId}`;
+      const adId = newId();
+      await sql`
+        insert into ads (id, adset_id, creative_id, name, status_desired)
+        values (${adId}, ${adsetId}, ${r.creativeId}, ${adName}, 'PAUSED')`;
+      const metaAdId = await meta.createAd({
+        adsetId: metaAdsetId,
+        creativeId: metaCreativeId,
+        name: adName,
+      });
+      await sql`update ads set meta_ad_id = ${metaAdId}, updated_at = now() where id = ${adId}`;
+    } catch (e) {
+      if (e instanceof MetaError && (e.kind === 'verification' || e.kind === 'permission')) throw e;
+      deps.log?.('reel ad skipped', { layout: r.layout, error: String(e) });
+    }
   }
   return { campaignId, metaCampaignId };
 }

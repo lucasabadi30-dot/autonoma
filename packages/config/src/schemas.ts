@@ -17,6 +17,10 @@ export const DefaultsSchema = z
       contact_email: z.email(),
       address: z.string().min(5),
       regret_window_days: z.int().min(10),
+      store_domain: z
+        .string()
+        .regex(/^[a-z0-9.-]+\.[a-z]{2,}$/)
+        .default('dumora.store'),
       meta_page_id: z
         .string()
         .regex(/^[0-9]{5,25}$/)

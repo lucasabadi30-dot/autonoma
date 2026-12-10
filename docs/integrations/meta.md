@@ -100,3 +100,10 @@
   - códigos 4, 17 (2446079), 613 (1487742, 5044001, 1487632) y 80000–80014. El tope de acceso estándar es 9000 de puntaje.
 - `account_status`: 1 ACTIVE, 2 DISABLED, 3 UNSETTLED, 7 PENDING_RISK_REVIEW, 8 PENDING_SETTLEMENT, 9 IN_GRACE_PERIOD, 100/101 cierre.
 - Implementación: `packages/integrations/meta` (MarketingApi; el token va en `Authorization: Bearer`, nunca en la URL, con `appsecret_proof`) y `packages/ads` (ADR-0014).
+
+## Video (reels) — leído 2026-12-10
+
+- `POST /act_{id}/advideos` con `file_url`; devuelve `id`/`video_id`. Errores: 389 (no pudo bajar el archivo de la URL), 352 (formato no soportado) y 382 (archivo muy chico). Fuente: reference/ad-account/advideos.
+- Creatividad: `object_story_spec.video_data {video_id, image_hash|image_url (miniatura), message, title, link_description, call_to_action}`. La miniatura no figura como obligatoria, pero todos los ejemplos de Meta la incluyen, así que se manda siempre. Fuente: reference/ad-creative-video-data, guía videoads.
+- ⚠️ **No documentado**: el campo `status.video_status` de `/{video_id}`. Se lee de forma defensiva (si no viene, se sigue adelante).
+- ⚠️ La página de especificaciones de Reels da 404. Usamos 9:16 1080×1920, H.264 con AAC estéreo y 12 s.

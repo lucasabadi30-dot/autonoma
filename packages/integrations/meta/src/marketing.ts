@@ -133,6 +133,52 @@ export class MarketingApi {
     await this.api.call('POST', id, { status });
   }
 
+  async uploadVideo(i: { fileUrl: string; name: string }): Promise<string> {
+    const r = await this.api.call<{ id?: string; video_id?: string }>(
+      'POST',
+      `${this.api.account}/advideos`,
+      { file_url: i.fileUrl, name: i.name },
+    );
+    const id = r.id ?? r.video_id;
+    if (!id) throw new Error('advideos response without id');
+    return id;
+  }
+
+  /** Not in the reference Meta documents for /video: read defensively, 'unknown' when absent. */
+  async videoStatus(videoId: string): Promise<string> {
+    const r = await this.api.call<{ status?: { video_status?: string } }>('GET', videoId, {
+      fields: 'status',
+    });
+    return r.status?.video_status ?? 'unknown';
+  }
+
+  async createVideoCreative(i: {
+    name: string;
+    pageId: string;
+    link: string;
+    message: string;
+    headline: string;
+    description: string;
+    videoId: string;
+    imageHash: string;
+  }): Promise<string> {
+    const r = await this.api.call<{ id: string }>('POST', `${this.api.account}/adcreatives`, {
+      name: i.name,
+      object_story_spec: {
+        page_id: i.pageId,
+        video_data: {
+          video_id: i.videoId,
+          image_hash: i.imageHash,
+          message: i.message,
+          title: i.headline,
+          link_description: i.description,
+          call_to_action: { type: 'SHOP_NOW', value: { link: i.link } },
+        },
+      },
+    });
+    return r.id;
+  }
+
   async read(id: string) {
     const r = await this.api.call<{
       status: string;

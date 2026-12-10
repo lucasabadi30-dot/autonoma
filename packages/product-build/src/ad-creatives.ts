@@ -5,6 +5,7 @@ import { describeClaims, fabricatedClaims, newId } from '@autonoma/shared';
 import {
   DEFAULT_THEME,
   renderAdImage,
+  renderAdVideo,
   type AdFormat,
   type AdLayout,
   type BrandTheme,
@@ -180,6 +181,110 @@ export async function ensureAdCreatives(
               ${deps.sql.json({ status: 'pass', guard: 'fabricatedClaims', at: new Date().toISOString() } as never)},
               'approved')`;
     out.push({ creativeId, layout: copy.layout, copy, images });
+  }
+  return out;
+}
+
+export interface StoredReel {
+  creativeId: string;
+  layout: AdLayout;
+  copy: AdCopy;
+  video: { bucket: string; path: string };
+  thumb: { bucket: string; path: string };
+}
+
+const REEL_CTA: Record<AdLayout, string> = {
+  promise: 'Empezá hoy',
+  contents: 'Todo listo para usar',
+  audience: 'Hecho para vos',
+};
+
+/**
+ * Renders and stores one 9:16 reel per angle (HTML animation → MP4 by code, no AI) and records
+ * it in `creatives` with format 'reel'. Same deterministic copy as the static ads. Idempotent.
+ */
+export async function ensureAdReels(
+  deps: AdCreativeDeps & { domain: string; ffmpegPath?: string },
+  productId: string,
+): Promise<StoredReel[]> {
+  const [p] = await deps.sql<
+    {
+      slug: string;
+      outline: unknown;
+      brand_name: string | null;
+      primary: string | null;
+      accent: string | null;
+    }[]
+  >`
+    select p.slug, p.outline, b.name as brand_name,
+           b.identity->'palette'->>'primary' as primary, b.identity->'palette'->>'accent' as accent
+    from products p left join brands b on b.id = p.brand_id where p.id = ${productId}`;
+  if (!p) throw new Error(`unknown product ${productId}`);
+  const outline = ProductOutline.parse(p.outline);
+  const theme: BrandTheme = {
+    name: p.brand_name ?? 'Dumo',
+    primary: p.primary ?? DEFAULT_THEME.primary,
+    accent: p.accent ?? DEFAULT_THEME.accent,
+  };
+  const existing = await deps.sql<{ id: string; script: Omit<StoredReel, 'creativeId'> }[]>`
+    select id, script from creatives
+    where product_id = ${productId} and format = 'reel' and status in ('approved','live')`;
+  const out: StoredReel[] = existing.map((e) => ({ creativeId: e.id, ...e.script }));
+  const main = outline.components.filter((c) => c.offer === 'main');
+  const included = main.map((c) => clip(`${KIND[c.kind] ?? 'Material'}: ${c.title}`, 40));
+  for (const copy of adCopies(outline)) {
+    if (out.some((c) => c.layout === copy.layout)) continue;
+    const bullets = [...included.slice(0, 2), 'Descarga inmediata'];
+    const reel = await renderAdVideo(
+      {
+        hook: copy.hook,
+        title: outline.name,
+        bullets,
+        cta: REEL_CTA[copy.layout],
+        domain: deps.domain,
+        theme,
+      },
+      await deps.browser(),
+      deps.ffmpegPath ? { ffmpegPath: deps.ffmpegPath } : {},
+    );
+    const base = `${p.slug}/ads/${copy.layout}-reel`;
+    const vid = await deps.store.put(
+      PRODUCTS_BUCKET,
+      `${base}.mp4`,
+      new Uint8Array(reel.mp4),
+      'video/mp4',
+    );
+    const th = await deps.store.put(
+      PRODUCTS_BUCKET,
+      `${base}-thumb.png`,
+      new Uint8Array(reel.thumbnail),
+      'image/png',
+    );
+    const assetIds = [newId(), newId()];
+    await deps.sql`
+      insert into assets (id, owner_type, owner_id, kind, storage_bucket, storage_path, bytes, sha256,
+                          width, height, duration_ms, generator, ai_generated)
+      values (${assetIds[0]!}, 'product', ${productId}, 'ad_reel', ${vid.bucket}, ${vid.path}, ${vid.bytes},
+              ${vid.sha256}, 1080, 1920, ${reel.durationMs},
+              ${deps.sql.json({ template: 'ad-video', layout: copy.layout } as never)}, false),
+             (${assetIds[1]!}, 'product', ${productId}, 'ad_reel_thumb', ${th.bucket}, ${th.path}, ${th.bytes},
+              ${th.sha256}, 1080, 1920, null,
+              ${deps.sql.json({ template: 'ad-video', layout: copy.layout } as never)}, false)`;
+    const script = {
+      layout: copy.layout,
+      copy,
+      video: { bucket: vid.bucket, path: vid.path },
+      thumb: { bucket: th.bucket, path: th.path },
+    };
+    const creativeId = newId();
+    await deps.sql`
+      insert into creatives (id, product_id, format, hook, primary_text, headline, description, cta,
+                             asset_ids, script, compliance, status)
+      values (${creativeId}, ${productId}, 'reel', ${copy.hook}, ${copy.primaryText}, ${copy.headline},
+              ${copy.description}, 'SHOP_NOW', ${assetIds}, ${deps.sql.json(script as never)},
+              ${deps.sql.json({ status: 'pass', guard: 'fabricatedClaims', at: new Date().toISOString() } as never)},
+              'approved')`;
+    out.push({ creativeId, ...script });
   }
   return out;
 }
