@@ -54,3 +54,17 @@
 - **Acceso**: "Si tu app solo administra tu cuenta publicitaria, el **acceso estándar** a `ads_read` y `ads_management` es suficiente"; acceso avanzado sólo para cuentas de terceros. ✅ coincide. (La doc de Marketing API se mudó a `developers.facebook.com/documentation/ads-commerce/...`.)
 - **CAPI**: parámetros `event_time`, `event_id`, `action_source`, `event_source_url`, `user_data`, `test_event_code`. `client_ip_address`, `client_user_agent`, `fbc`, `fbp` **sin hash**; email (`em`) con hash. ✅
 - **Ad Library API**: devuelve anuncios sobre temas sociales/elecciones/política de cualquier país (7 años) y **anuncios de cualquier tipo entregados en UK/UE (último año)**. ✅ coincide: no sirve para anuncios comerciales sólo-EE.UU. o sólo-AR.
+
+## Estado de la cuenta (Dueño, 2026-12-10)
+
+- **Negocio** (porfolio dumo.ar 2184188339148954): sin verificar, no aplica (persona física monotributista). No bloquea anuncios.
+- **Cuenta publicitaria** act_1086802057735807 «Dumo shop»: verificación de identidad (DNI) en curso. El nombre verificado se ve en la Biblioteca de anuncios.
+  - Hasta que se apruebe, crear anuncios puede fallar con error de verificación. Ese error **no se reintenta en loop**: se registra, se avisa al Dueño y se espera.
+- **Facturación**:
+  - pagos automáticos con 2 MasterCard; umbral USD 12;
+  - límite diario de Meta USD 223,97;
+  - **sin límite de gasto de cuenta** (el tope de USD 20/día lo pone el código como presupuesto de campaña);
+  - cobros fallidos el 6/12 y el 8/12 (uno se reintentó y quedó pagado).
+- **Campañas existentes**: «CBO testeo cepillo 9 en 1» (completada, ajena a AUTÓNOMA). **No crear ni modificar campañas sin orden del Dueño**: la Etapa 9 lanza sólo con aprobación explícita (human_task) hasta nuevo aviso.
+- **Píxel**: 1189512626834780 «pixel shopify», con acceso parcial del system user (sin audiencias). No usar 2250617198860373.
+- dumora.store es pública (sin contraseña).

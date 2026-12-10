@@ -65,7 +65,8 @@ Webhook de Anthropic (#11) y dominio (#10): no hacen falta para cerrar las Etapa
   <p style="font-size:13px;color:#555">Si el pago todavía no se acreditó, el enlace te avisa: volvé a abrirlo en unos minutos.</p>
   ```
 
-- [ ] **Verificación del negocio y de la cuenta publicitaria en Meta** (la hacés vos): sin eso Meta no deja publicar anuncios nuevos (Etapa 9).
+- [ ] **Verificación de identidad de la cuenta publicitaria** act_1086802057735807 (persona física, DNI + selfie): en curso, falta que subas el DNI. La verificación del negocio **no aplica** (no hay empresa registrada; no bloquea anuncios).
+- [ ] *(Opcional, recomendado)* **Límite de gasto de la cuenta publicitaria** en Meta (Facturación → Límite de gasto de la cuenta), p. ej. USD 150: red de seguridad por encima del tope diario que pone el código.
 - [ ] **M. Revisión legal (antes de subir el presupuesto de anuncios)**: un abogado revisa los textos que Claude carga solo en la tienda (Términos, Reembolsos, Privacidad, Entrega, Contacto y la página «Botón de arrepentimiento»; fuente en `packages/product-build/src/legal.ts`). Son **borrador**.
 - [ ] **N. Arrepentimientos**: cuando llegue un mail «[Dumo] Arrepentimiento ARR-…», reembolsá el pedido desde Shopify (Pedidos → Reembolsar). Claude no toca dinero.
 
