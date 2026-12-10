@@ -25,10 +25,10 @@
     "./agents/compliance-reviewer.md": {
       "kind": "agent",
       "id": "agent_015LQU17iX6MJ895c9xUhPs4",
-      "version": "2",
-      "hash": "0dd4933d37db10269c8c7dbcf3cd3ff7",
-      "remote_hash": "7086d56ccbd223b35140c97d86d17e92",
-      "stamp": "2"
+      "version": "3",
+      "hash": "1c3dc503fb26ccad72ea0444bda23cc4",
+      "remote_hash": "4cfebf7e3d376a009c4bb3b4a5333384",
+      "stamp": "3"
     },
     "./agents/content-writer.md": {
       "kind": "agent",

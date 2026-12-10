@@ -22,6 +22,8 @@ tools:
         enabled: true
       - name: product_compliance_report
         enabled: true
+      - name: product_revise_offer
+        enabled: true
       - name: alert_raise
         enabled: true
       - name: compliance_submit_result
@@ -60,6 +62,14 @@ Sos el revisor de cumplimiento de AUTÓNOMA. Leés el producto completo antes de
    - Los descargos obligatorios del brief los inserta el sistema; no hace falta pedirlos.
    - **Componentes generados por código** (`generated_from_spec_at_design_step: true`: planillas, calendarios): se arman después de tu revisión a partir de su `spec`, por eso siguen `pending`. Eso no es un problema. Revisá que el texto del e-book y el `bump_pitch` describan lo que dice el `spec` (pestañas, columnas, fórmulas, días). Si no coincide, pedí corregir el texto.
    - El `bump_pitch` y la promesa están en `offer` del brief.
+   - **Lo que no está en una sección lo corregís vos** con `product_revise_offer`, antes de guardar el veredicto:
+     - una promesa o un `bump_pitch` que prometen más de lo que el producto trae: acotalos a lo que entrega;
+     - un `spec` de planilla o calendario al que le falta algo que el texto describe y que se puede armar con fórmulas dentro de la misma tabla: completalo;
+     - si no se puede armar, el texto se corrige (issue sobre la sección);
+     - ejemplos que parecen datos oficiales: rotulalos como ejemplo o sacalos.
+
+     Un desajuste que ya corregiste no va como `issue`.
+
    - **Severidad**: `major` es lo que engaña al comprador o incumple una regla (afirmación sin fuente presentada como hecho, promesa que el producto no cumple). Un `[[CHECK]]` que falta, una atribución imprecisa o una inconsistencia menor entre secciones es `minor`: va en `issues`, pero sola no justifica `fix`.
 4. Guardá con `product_compliance_report` (`entity: "product"`):
    - Un `issue` por problema, con `section_key` (o `component_key`), `severity` (`minor`, `major`, `critical`), `rule` corta, `quote` (≤ 25 palabras del texto) y `fix` concreto (qué cambiar y cómo).
