@@ -336,6 +336,13 @@ Avance local según ADR-0005 (la etapa se cierra recién después de la Etapa 1)
 - Falso positivo del detector de afirmaciones: «No promete resultados garantizados». Ahora ignora las garantías negadas (9dc8069).
 - Tienda: políticas, página y enlace del botón de arrepentimiento verificados en Shopify (Admin API, 2026-12-10).
 
+### Primer producto — planillas con #NAME? (2026-12-10 17:50Z)
+
+- Cumplimiento pasó en la ronda 2 del reintento `01a260b5`; el render falló en QA determinístico: `planilla-presupuesto` 35 y `planilla-cuotas` 91 celdas `#NAME?`.
+- Causa: las fórmulas nombraban columnas por su clave (`real-previsto`, `IF(n=0,0,total/n)`), que LibreOffice no conoce. `checkFormula` dejaba pasar cualquier palabra.
+- Arreglo (62b1f49): `resolveColumnKeys` en `@autonoma/product-spec` convierte una clave de la tabla en la celda de esa columna en la misma fila (`real` → `D{r}`); el armado de la planilla la aplica, y el esquema rechaza cualquier otro nombre suelto (`unknownName`). Tests con LibreOffice: 6/6.
+- El deploy del worker chocó con el límite de deploys de Trigger.dev ("deploy limit for now"). Para no esperarlo, `agents:retry` (9b37537) reescribe las fórmulas guardadas a referencias de celda antes de reabrir: 3 + 3 fórmulas reescritas, pipeline `01a2611a` reabierto en `fact_checked`.
+
 ### Bloqueos 2026-12-10 tarde
 
 - Meta: el token del system user recibe «API access blocked» (código 200) en todas las llamadas desde ~15:30 UTC (meta-preflight 48587754296). El conector Ads MCP no está habilitado para «Dumo shop» (rollout gradual de Meta). La campaña queda en espera hasta que el Dueño levante la restricción (OWNER_TODO 21b).
