@@ -16,6 +16,7 @@ import { researchSaveFindings } from './research-save-findings.js';
 import { researchStartRun } from './research-start-run.js';
 import { researchSubmitResult } from './research-submit-result.js';
 import { productComplianceReport } from './product-compliance-report.js';
+import { productReviseOffer } from './product-revise-offer.js';
 import { productFactReport } from './product-fact-report.js';
 import { productGetBrief } from './product-get-brief.js';
 import { productSetOutline } from './product-set-outline.js';
@@ -51,6 +52,7 @@ export const ALL_TOOLS: readonly ToolDef[] = [
   productWriteSection,
   productFactReport,
   productComplianceReport,
+  productReviseOffer,
   productArchitectSubmitResult,
   contentWriterSubmitResult,
   factCheckerSubmitResult,

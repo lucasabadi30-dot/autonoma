@@ -388,4 +388,53 @@ run('product tools (real Postgres)', () => {
       }),
     );
   });
+
+  it('compliance: revises the promise, the bump pitch and a generated spec, never the writer', async () => {
+    const sheet = {
+      title: 'Gastos del mes',
+      instructions: ['Cargá cada gasto con su cantidad y precio.'],
+      tables: [
+        {
+          name: 'Gastos',
+          title: 'Gastos',
+          rows: 31,
+          columns: [
+            { key: 'item', header: 'Ítem', type: 'text' },
+            { key: 'cantidad', header: 'Cantidad', type: 'integer' },
+            { key: 'precio', header: 'Precio', type: 'currency_ars' },
+            { key: 'monto', header: 'Monto', type: 'currency_ars', formula: 'B{r}*C{r}' },
+          ],
+          totals: [{ key: 'monto', fn: 'SUM' }],
+        },
+      ],
+    };
+    const input = {
+      product_id: productId,
+      reason: 'La promesa decía más de lo que trae la planilla.',
+      promise: 'Ordenar los gastos del hogar con una planilla que suma sola el mes.',
+      bump_pitch: 'Sumá la planilla que calcula el monto de cada gasto y el total del mes.',
+      components: [{ component_key: 'planilla', sheet }],
+    };
+    expect(err(await call('content-writer', 'product_revise_offer', input))).toMatch(
+      /scope|not allowed|forbidden/i,
+    );
+    expect(
+      err(
+        await call('compliance-reviewer', 'product_revise_offer', {
+          ...input,
+          promise: 'Resultados garantizados: vas a ahorrar seguro con este método.',
+        }),
+      ),
+    ).toMatch(/invented claims/);
+    const r = data(await call('compliance-reviewer', 'product_revise_offer', input));
+    expect(r).toMatchObject({ promise: input.promise, components: ['planilla'] });
+    const [c] = await db.sql<{ spec: { tables: { columns: unknown[] }[]; value_note: string } }[]>`
+      select spec from product_components where product_id = ${productId} and component_key = 'planilla'`;
+    expect(c!.spec.tables[0]!.columns).toHaveLength(4);
+    expect(c!.spec.value_note).toMatch(/totales/);
+    const [p] = await db.sql<
+      { promise: string }[]
+    >`select promise from products where id = ${productId}`;
+    expect(p!.promise).toBe(input.promise);
+  });
 });

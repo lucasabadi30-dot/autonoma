@@ -103,7 +103,14 @@ agents:
     triggers: [{ event: pipeline }]
     web: false
     budget_usd_per_session: 1
-    ops_tools: [memory_search, product_get_brief, product_compliance_report, alert_raise]
+    ops_tools:
+      [
+        memory_search,
+        product_get_brief,
+        product_compliance_report,
+        product_revise_offer,
+        alert_raise,
+      ]
     submit_tool: compliance_submit_result
   brand-designer:
     model: writer # costo (2026-12-09): Sonnet; la regla 13.1 y el kit se resuelven en código
