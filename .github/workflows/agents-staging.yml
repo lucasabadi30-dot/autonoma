@@ -9,7 +9,7 @@ on:
     inputs:
       mode:
         type: choice
-        options: [plan, apply, smoke, deployment, report, approve, retry]
+        options: [plan, apply, smoke, deployment, report, approve, retry, provision]
         default: plan
       sdk:
         type: boolean
@@ -111,6 +111,14 @@ jobs:
       - name: Provision ops tokens into vaults
         if: inputs.mode == 'smoke' || inputs.mode == 'deployment' || inputs.mode == 'approve' || inputs.mode == 'retry'
         run: pnpm --filter @autonoma/agents agents:provision -- --env staging --ops-url "$OPS_API_URL"
+
+      - name: Provision the ops token of one agent (deployment_name = the agent)
+        if: inputs.mode == 'provision'
+        env:
+          AGENT_NAME: ${{ inputs.deployment_name }}
+        run: |
+          pnpm --filter @autonoma/agents agents:provision -- --env staging --ops-url "$OPS_API_URL" \
+            --agent "$AGENT_NAME"
 
       - name: Run smoke (managed)
         if: inputs.mode == 'smoke'
