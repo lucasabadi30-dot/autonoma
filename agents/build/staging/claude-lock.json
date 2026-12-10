@@ -25,18 +25,18 @@
     "./agents/compliance-reviewer.md": {
       "kind": "agent",
       "id": "agent_015LQU17iX6MJ895c9xUhPs4",
-      "version": "3",
-      "hash": "1c3dc503fb26ccad72ea0444bda23cc4",
-      "remote_hash": "4cfebf7e3d376a009c4bb3b4a5333384",
-      "stamp": "3"
+      "version": "4",
+      "hash": "88e0455fab5a1d63c857795420efe943",
+      "remote_hash": "2b244f3aabd80c583d336e2c4efb9326",
+      "stamp": "4"
     },
     "./agents/content-writer.md": {
       "kind": "agent",
       "id": "agent_012sASmhUw8TpiCyoX5YzErb",
-      "version": "2",
-      "hash": "79bf600e4d294482804e8039b9331b3f",
-      "remote_hash": "08dd507d1c32b87a524c072799ac1ca4",
-      "stamp": "2"
+      "version": "3",
+      "hash": "38cf0b2f936c55bb1e944945a88b4e2c",
+      "remote_hash": "8757a465c6470e05912da0a363c48dd5",
+      "stamp": "3"
     },
     "./agents/fact-checker.md": {
       "kind": "agent",
