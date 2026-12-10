@@ -17,6 +17,7 @@
     "@autonoma/config": "workspace:*",
     "@autonoma/db": "workspace:*",
     "@autonoma/integration-research": "workspace:*",
+    "@autonoma/integration-shopify": "workspace:*",
     "@autonoma/integration-storage": "workspace:*",
     "@autonoma/product-spec": "workspace:*",
     "@autonoma/shared": "workspace:*",

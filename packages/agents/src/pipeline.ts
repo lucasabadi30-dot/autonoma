@@ -18,6 +18,7 @@ export const FACTORY_STATES = [
   'designed',
   'product_qa_passed',
   'offer_set',
+  'page_published',
 ] as const;
 export type FactoryState = (typeof FACTORY_STATES)[number];
 
@@ -30,6 +31,7 @@ export const PRODUCT_STATUS: Record<FactoryState, string> = {
   designed: 'qa',
   product_qa_passed: 'qa',
   offer_set: 'ready',
+  page_published: 'live',
 };
 
 export const PIPELINE_STEPS = ['brand', 'outline', 'write', 'fact_check', 'compliance'] as const;
@@ -87,6 +89,8 @@ export interface PipelineFacts {
   hasOutline: boolean;
   /** products.brand_id is set (reused or created brand, §13). */
   hasBrand: boolean;
+  /** The oldest active brand: with a single-brand catalog it is assigned without an agent. */
+  houseBrandId?: string | null;
   sections: SectionFact[];
   runs: StepRunFact[];
   compliance: ComplianceFact | null;
@@ -94,6 +98,8 @@ export interface PipelineFacts {
   render: CheckFact;
   /** LLM rubric (quality_report.rubric). */
   rubric: CheckFact;
+  /** Shopify listing (quality_report.listing, ADR-0012). */
+  listing?: CheckFact;
   offers: number;
 }
 
@@ -104,6 +110,8 @@ export interface PlanOptions {
   maxAttempts: number;
   /** Compliance reviews (the first plus fix rounds). */
   maxComplianceRounds: number;
+  /** §13.1 cap; 1 = single-brand store (ADR-0012): the house brand is assigned in code. */
+  maxActiveBrands?: number;
 }
 
 export const DEFAULT_PLAN_OPTIONS: PlanOptions = {
@@ -118,7 +126,9 @@ export type PipelineAction =
   | { kind: 'transition'; to: FactoryState }
   | { kind: 'render'; idempotencyKey: string }
   | { kind: 'rubric'; idempotencyKey: string }
+  | { kind: 'publish'; idempotencyKey: string }
   | { kind: 'offers' }
+  | { kind: 'assign_brand'; brandId: string }
   | { kind: 'autoverify'; sectionKeys: string[] }
   | { kind: 'fail'; reason: string }
   | { kind: 'wait'; reason: string }
@@ -324,6 +334,18 @@ export function planPipeline(
       case 'product_qa_passed':
         if (f.offers > 0) return [{ kind: 'transition', to: 'offer_set' }];
         return [{ kind: 'offers' }];
+      case 'offer_set': {
+        const l = f.listing ?? { passed: null, attempts: 0 };
+        if (l.passed === true) return [{ kind: 'transition', to: 'page_published' }];
+        if (l.attempts >= o.maxAttempts + 1)
+          return [
+            {
+              kind: 'fail',
+              reason: `Shopify listing failed ${l.attempts} times: ${l.reason ?? ''}`,
+            },
+          ];
+        return [{ kind: 'publish', idempotencyKey: `pl-${f.runId}-publish-a${l.attempts}` }];
+      }
       default:
         return [{ kind: 'idle' }];
     }
@@ -332,6 +354,8 @@ export function planPipeline(
   // The brand (§13) is decided in parallel with the content; rendering waits for it because
   // the PDFs use the brand's name and colors.
   if (f.hasBrand || !BRAND_STATES.includes(f.state)) return byState();
+  if (o.maxActiveBrands === 1 && f.houseBrandId)
+    return [{ kind: 'assign_brand', brandId: f.houseBrandId }];
   const brand = single('brand', 0);
   if (brand[0]?.kind === 'fail') return brand;
   const rest = byState().filter((a) => a.kind !== 'render');
@@ -363,18 +387,21 @@ export async function loadPipelineFacts(sql: Db, runId: string): Promise<Pipelin
       state: string;
       has_outline: boolean;
       has_brand: boolean;
+      house_brand_id: string | null;
       compliance: {
         verdict: ComplianceFact['verdict'];
         round: number;
         section_revisions?: Record<string, number>;
         issues: ComplianceIssueFact[];
       } | null;
-      quality: { deterministic?: CheckJson; rubric?: CheckJson } | null;
+      quality: { deterministic?: CheckJson; rubric?: CheckJson; listing?: CheckJson } | null;
       offers: number;
     }[]
   >`
     select r.product_id, r.state, p.outline is not null as has_outline,
            p.brand_id is not null as has_brand,
+           (select b.id from brands b where b.status in ('draft','pending_owner_assets','active')
+             order by b.created_at limit 1) as house_brand_id,
            p.compliance_report as compliance, p.quality_report as quality,
            (select count(*)::int from offers o where o.product_id = p.id) as offers
     from pipeline_runs r join products p on p.id = r.product_id
@@ -401,6 +428,7 @@ export async function loadPipelineFacts(sql: Db, runId: string): Promise<Pipelin
     state: run.state,
     hasOutline: run.has_outline,
     hasBrand: run.has_brand,
+    houseBrandId: run.house_brand_id,
     sections: sections.map((s) => ({
       key: s.key,
       status: s.status,
@@ -432,6 +460,7 @@ export async function loadPipelineFacts(sql: Db, runId: string): Promise<Pipelin
       : null,
     render: checkFact(run.quality?.deterministic),
     rubric: checkFact(run.quality?.rubric),
+    listing: checkFact(run.quality?.listing),
     offers: run.offers,
   };
 }
@@ -493,6 +522,7 @@ export interface PipelineHooks {
   launch(request: RunRequest, idempotencyKey: string): Promise<void>;
   render(a: { productId: string; pipelineRunId: string; idempotencyKey: string }): Promise<void>;
   rubric(a: { productId: string; pipelineRunId: string; idempotencyKey: string }): Promise<void>;
+  publish(a: { productId: string; pipelineRunId: string; idempotencyKey: string }): Promise<void>;
 }
 
 export interface AdvanceDeps {
@@ -546,6 +576,15 @@ export async function advancePipeline(deps: AdvanceDeps, runId: string): Promise
             result.state = a.to;
             again = true;
             break;
+          case 'assign_brand':
+            await tx`update products set brand_id = ${a.brandId} where id = ${f.productId} and brand_id is null`;
+            await tx`
+              insert into decisions (id, made_by, kind, subject_type, subject_id, rationale_md, inputs)
+              values (${newId()}, 'system', 'brand_reused', 'product', ${f.productId},
+                      'Tienda de una sola marca (max_active_brands = 1, ADR-0012): se asigna la marca de la casa sin agente.',
+                      ${tx.json({ brand_id: a.brandId, max_active_brands: 1 } as never)})`;
+            again = true;
+            break;
           case 'offers':
             await createDefaultOffers(tx, f.productId, deps.pricing);
             again = true;
@@ -581,6 +620,7 @@ export async function advancePipeline(deps: AdvanceDeps, runId: string): Promise
           case 'launch':
           case 'render':
           case 'rubric':
+          case 'publish':
             await tx`
               update pipeline_runs set
                 steps = steps || jsonb_build_array(${journal(tx, { event: a.kind, key: a.idempotencyKey })}::jsonb)
@@ -596,7 +636,7 @@ export async function advancePipeline(deps: AdvanceDeps, runId: string): Promise
     if (status !== 'ok') return { ...result, skipped: status };
     for (const a of external) {
       if (a.kind === 'launch') await deps.hooks.launch(a.request, a.idempotencyKey);
-      else if (a.kind === 'render' || a.kind === 'rubric')
+      else if (a.kind === 'render' || a.kind === 'rubric' || a.kind === 'publish')
         await deps.hooks[a.kind]({
           productId: result.productId!,
           pipelineRunId: runId,
@@ -612,7 +652,8 @@ export async function advancePipeline(deps: AdvanceDeps, runId: string): Promise
 export async function livePipelines(sql: Db): Promise<string[]> {
   const rows = await sql<{ id: string }[]>`
     select id from pipeline_runs
-    where finished_at is null and state = any(${FACTORY_STATES as unknown as string[]})
+    where finished_at is null
+      and state = any(${FACTORY_STATES.filter((s) => s !== 'page_published') as string[]})
     order by created_at`;
   return rows.map((r) => r.id);
 }

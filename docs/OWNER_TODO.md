@@ -55,7 +55,14 @@ Webhook de Anthropic (#11) y dominio (#10): no hacen falta para cerrar las Etapa
 - [ ] **I. App «autonoma» en el Dev Dashboard de Shopify** con scopes `write_products`, `write_files`, `read_orders`, `read_publications`, `write_publications`; datos protegidos sólo nivel 1; instalada en Dumo. Secretos `SHOPIFY_CLIENT_ID` y `SHOPIFY_CLIENT_SECRET` en GitHub `staging`.
 - [ ] **J. Una Página de Facebook y un píxel para todo**, conectados a Shopify con el canal «Facebook e Instagram». Pasar los dos IDs (no son secretos).
 - [ ] **K. Mercado Pago activo como medio de pago en Shopify.**
-- [ ] **L. (después) Pegar el bloque del link de descarga** en Shopify → Configuración → Notificaciones → Confirmación de pedido. Claude lo pasa listo cuando esté el endpoint.
+- [ ] **L. Pegar el link de descarga en el email de confirmación** (una vez): Shopify → Configuración → Notificaciones → **Confirmación de pedido** → Editar código → pegar este bloque justo antes de la lista de productos y guardar. Después hacé un pedido de prueba y abrí el link (si no muestra los archivos, avisá).
+
+  ```liquid
+  {% assign autonoma_oid = order.id | default: id %}
+  {% assign autonoma_num = order.order_number | default: order_number %}
+  <p style="margin:16px 0"><a href="https://ops-api-production-0213bc43.up.railway.app/d/{{ autonoma_oid }}?n={{ autonoma_num }}" style="background:#1f4e5f;color:#fff;padding:12px 18px;border-radius:8px;text-decoration:none;display:inline-block">Descargá tus archivos</a></p>
+  <p style="font-size:13px;color:#555">Si el pago todavía no se acreditó, el enlace te avisa: volvé a abrirlo en unos minutos.</p>
+  ```
 
 ## 💲 Costos a decidir (recomendación de Claude, 2026-12-09)
 

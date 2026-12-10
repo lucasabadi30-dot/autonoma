@@ -43,6 +43,54 @@ export const TAX_RULE_PLACEHOLDERS = [
   },
 ] as const;
 
+/** ADR-0012: single Shopify store; every product reuses this brand (one Page, one pixel). */
+export const HOUSE_BRAND = {
+  slug: 'dumo',
+  name: 'Dumo',
+  identity: {
+    name: 'Dumo',
+    slug: 'dumo',
+    tagline: 'Guías y planillas prácticas para el día a día',
+    palette: {
+      primary: '#1f4e5f',
+      secondary: '#e8f1f2',
+      accent: '#c8553d',
+      background: '#fbfaf7',
+      text: '#1d2327',
+      success: '#2e7d4f',
+      warning: '#b26a00',
+      danger: '#b3261e',
+    },
+    fonts: { heading: 'Montserrat', body: 'Inter' },
+    radius_px: 10,
+    mark: { shape: 'rounded-square', initials: 'D' },
+    photo_style: 'Fotos reales de escritorios, cuadernos y celulares; luz natural, sin caras.',
+    voice: {
+      adjectives: ['clara', 'práctica', 'cercana'],
+      forbidden_words: ['millonario', 'garantizado', 'milagro'],
+      sample: 'Empezá por lo que te ocupa más tiempo: el resto lo ordenamos después.',
+    },
+    do: ['Ejemplos con precios en pesos', 'Pasos cortos y concretos'],
+    dont: ['Prometer resultados garantizados', 'Mostrar testimonios'],
+  },
+  tasks: [
+    {
+      kind: 'brand_facebook_page',
+      title: 'ID de la Página de Facebook única (Dumo)',
+      instructions_md:
+        'Una sola Página para todos los productos (ADR-0012). Creala en el porfolio dumo.ar si no existe, asignala al usuario del sistema «autonoma-staging» y pegá acá su **ID** (número).',
+      field: { key: 'meta_page_id', label: 'ID de la Página de Facebook' },
+    },
+    {
+      kind: 'brand_meta_pixel',
+      title: 'ID del píxel único (Dumo)',
+      instructions_md:
+        'Un solo píxel/conjunto de datos, conectado a Shopify con el canal **Facebook e Instagram** (lo instala en la tienda, con la API de conversiones). Pegá acá su **ID** (número).',
+      field: { key: 'meta_pixel_id', label: 'ID del píxel / conjunto de datos' },
+    },
+  ],
+} as const;
+
 export async function seed(sql: Sql): Promise<void> {
   const { defaults } = loadConfig();
   await sql.begin(async (tx) => {
@@ -63,6 +111,30 @@ export async function seed(sql: Sql): Promise<void> {
                where not exists (
                  select 1 from budget_policies where scope = 'global' and scope_id is null and period = ${period}
                )`;
+    }
+    if (defaults.cadence.max_active_brands === 1) {
+      const id = newId();
+      const [b] = await tx<{ id: string }[]>`
+        insert into brands (id, slug, name, status, subdomain, identity, legal_entity)
+        values (${id}, ${HOUSE_BRAND.slug}, ${HOUSE_BRAND.name}, 'pending_owner_assets', null,
+                ${tx.json(HOUSE_BRAND.identity as never)},
+                ${tx.json({ store: 'shopify', seller: 'OWNER_TODO 16' } as never)})
+        on conflict (slug) do update set slug = excluded.slug
+        returning id`;
+      for (const t of HOUSE_BRAND.tasks) {
+        const field = {
+          ...t.field,
+          pattern: '^[0-9]{5,25}$',
+          hint: 'sólo números',
+          required: true,
+        };
+        await tx`
+          insert into human_tasks (id, kind, title, instructions_md, blocking_entity_type,
+                                   blocking_entity_id, dedupe_key, fields)
+          values (${newId()}, ${t.kind}, ${t.title}, ${t.instructions_md}, 'brand', ${b!.id},
+                  ${`brand:${b!.id}:${t.kind.replace('brand_', '')}`}, ${tx.json([field] as never)})
+          on conflict (dedupe_key) where dedupe_key is not null do nothing`;
+      }
     }
   });
 }

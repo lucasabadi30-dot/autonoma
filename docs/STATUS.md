@@ -76,6 +76,22 @@
 
 Etapa 1 **cerrada** con tag `stage-1-done` (local: la sesión no puede pushear tags).
 
+## Etapas 6–7 — replanteadas: venta por Shopify (ADR-0012) — 2026-12-10
+
+- **Hecho (verificado local)**:
+  - una sola marca, Dumo, asignada en código;
+  - paso `page_published`: publica en la tienda Dumo y en el catálogo de Facebook & Instagram con `productSet`, con variante con bono no preseleccionada y descripción sin LLM;
+  - página de descarga `/d/:orderId` en ops-api, que verifica en Shopify que la orden esté pagada y genera URLs firmadas de 600 s;
+  - migración 0010 (`download_events.external_order`).
+- **Pruebas**:
+  - planner (publicar, reintentar, fallar, asignar marca única);
+  - descripción (escape, sin prueba social, descargos);
+  - descarga con Postgres real (formato, orden ajena, pendiente, cancelada, sin bono y con bono, tope de enlaces).
+- **Falta**:
+  - credenciales de Shopify, Página y píxel, y bloque del email (OWNER_TODO I–L);
+  - primer pedido de prueba;
+  - políticas legales en Shopify.
+
 ## Etapa 5 — en curso — 2026-12-09
 
 Diseño y desvíos en **ADR-0011** (regla 13.1 en código, kit sin navegador, subdominios de `dumoshop.com` con DNS a mano, ARCA descartado).

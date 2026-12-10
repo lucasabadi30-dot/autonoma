@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { batchSections, planPipeline, type PipelineFacts, type SectionFact } from './pipeline.js';
+import {
+  batchSections,
+  DEFAULT_PLAN_OPTIONS,
+  planPipeline,
+  type PipelineFacts,
+  type SectionFact,
+} from './pipeline.js';
 
 const sec = (key: string, status: SectionFact['status'] = 'pending', targetWords = 900) => ({
   key,
@@ -156,7 +162,7 @@ describe('product pipeline planner (§9.1)', () => {
       kind: 'transition',
       to: 'offer_set',
     });
-    expect(planPipeline(facts({ state: 'offer_set' }))[0]!.kind).toBe('idle');
+    expect(planPipeline(facts({ state: 'page_published' }))[0]!.kind).toBe('idle');
   });
 
   it('skips the fact-checker for sections without [[CHECK]] markers', () => {
@@ -169,6 +175,24 @@ describe('product pipeline planner (§9.1)', () => {
     ]);
     const [a] = planPipeline(facts({ state: 'content_written', sections: [sections[1]!] }));
     expect(a).toMatchObject({ request: { agent: 'fact-checker' } });
+  });
+
+  it('publishes the finished product in Shopify, retries, and fails after the attempts', () => {
+    const at = (listing?: { passed: boolean | null; attempts: number }) =>
+      planPipeline(facts({ state: 'offer_set', offers: 2, ...(listing ? { listing } : {}) }));
+    expect(at()).toEqual([{ kind: 'publish', idempotencyKey: 'pl-run-1-publish-a0' }]);
+    expect(at({ passed: false, attempts: 1 })[0]).toMatchObject({ kind: 'publish' });
+    expect(at({ passed: false, attempts: 3 })[0]).toMatchObject({ kind: 'fail' });
+    expect(at({ passed: true, attempts: 1 })).toEqual([
+      { kind: 'transition', to: 'page_published' },
+    ]);
+  });
+
+  it('assigns the house brand in code when the store has a single brand', () => {
+    const one = { ...DEFAULT_PLAN_OPTIONS, maxActiveBrands: 1 };
+    const f = facts({ hasBrand: false, houseBrandId: 'b-house' });
+    expect(planPipeline(f, one)).toEqual([{ kind: 'assign_brand', brandId: 'b-house' }]);
+    expect(planPipeline(f)[0]).toMatchObject({ kind: 'launch' });
   });
 
   it('runs the brand-designer in parallel with the content and holds the render for it', () => {

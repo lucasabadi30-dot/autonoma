@@ -81,6 +81,9 @@ importers:
       '@autonoma/integration-research':
         specifier: workspace:*
         version: link:../../packages/integrations/research
+      '@autonoma/integration-shopify':
+        specifier: workspace:*
+        version: link:../../packages/integrations/shopify
       '@autonoma/integration-storage':
         specifier: workspace:*
         version: link:../../packages/integrations/storage
@@ -164,6 +167,9 @@ importers:
       '@autonoma/integration-anthropic':
         specifier: workspace:*
         version: link:../../packages/integrations/anthropic
+      '@autonoma/integration-shopify':
+        specifier: workspace:*
+        version: link:../../packages/integrations/shopify
       '@autonoma/integration-storage':
         specifier: workspace:*
         version: link:../../packages/integrations/storage
@@ -316,6 +322,8 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
 
+  packages/integrations/shopify: {}
+
   packages/integrations/storage:
     dependencies:
       '@supabase/supabase-js':
@@ -330,6 +338,9 @@ importers:
       '@autonoma/config':
         specifier: workspace:*
         version: link:../config
+      '@autonoma/integration-shopify':
+        specifier: workspace:*
+        version: link:../integrations/shopify
       '@autonoma/integration-storage':
         specifier: workspace:*
         version: link:../integrations/storage

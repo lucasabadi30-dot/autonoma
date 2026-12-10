@@ -18,6 +18,7 @@
     "@autonoma/config": "workspace:*",
     "@autonoma/db": "workspace:*",
     "@autonoma/integration-anthropic": "workspace:*",
+    "@autonoma/integration-shopify": "workspace:*",
     "@autonoma/integration-storage": "workspace:*",
     "@autonoma/product-build": "workspace:*",
     "@autonoma/product-qa": "workspace:*",

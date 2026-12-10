@@ -9,6 +9,7 @@ import { defaultServices, type ToolServices } from './ops/services.js';
 import type { ToolDef } from './ops/types.js';
 import { BUILD } from './version.js';
 import { handleAnthropicWebhook, type AnthropicWebhookDeps } from './webhooks/anthropic.js';
+import { page, shopifyDownload, type DownloadDeps } from './delivery/shopify-download.js';
 
 export interface AppDeps {
   /** Returns true when the database answers; omitted when no DB is configured. */
@@ -23,6 +24,8 @@ export interface AppDeps {
   };
   /** Managed Agents webhooks. Omitted → 503 (the signing key is not configured). */
   anthropicWebhook?: AnthropicWebhookDeps;
+  /** Download page linked from Shopify's order email (ADR-0012). Omitted → 503. */
+  delivery?: DownloadDeps;
 }
 
 const DB_TIMEOUT_MS = 2_000;
@@ -94,6 +97,23 @@ export function createApp(deps: AppDeps = {}) {
     });
     const res = await handleAnthropicWebhook(deps.anthropicWebhook, body, headers);
     return c.json(res.body, res.status);
+  });
+
+  app.get('/d/:orderId', async (c) => {
+    c.header('cache-control', 'no-store');
+    c.header('x-robots-tag', 'noindex');
+    c.header('referrer-policy', 'no-referrer');
+    if (!deps.delivery)
+      return c.html(
+        page('Descargas en mantenimiento', '<p>Probá de nuevo en unos minutos.</p>'),
+        503,
+      );
+    const ip = c.req.header('x-forwarded-for')?.split(',')[0]?.trim() || null;
+    const res = await shopifyDownload(deps.delivery, c.req.param('orderId'), c.req.query('n'), {
+      ip: ip && /^[0-9a-f.:]{3,45}$/i.test(ip) ? ip : null,
+      userAgent: c.req.header('user-agent') ?? null,
+    });
+    return c.html(res.html, res.status);
   });
 
   app.notFound((c) => c.json({ error: 'not_found' }, 404));

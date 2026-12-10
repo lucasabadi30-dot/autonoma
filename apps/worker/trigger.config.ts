@@ -66,6 +66,9 @@ const SECRET_VARS = [
   'ANTHROPIC_API_KEY',
   'OPS_API_TOKEN_SALT',
   'SUPABASE_SECRET_KEY',
+  // ADR-0012: Shopify Dev Dashboard app (client credentials grant).
+  'SHOPIFY_CLIENT_ID',
+  'SHOPIFY_CLIENT_SECRET',
 ];
 
 function workerEnvFromCi(): { name: string; value: string; isSecret?: boolean }[] {

@@ -4,6 +4,7 @@ import {
   boolean,
   check,
   date,
+  index,
   inet,
   integer,
   jsonb,
@@ -141,14 +142,24 @@ export const deliveries = pgTable(
   ],
 );
 
-export const downloadEvents = pgTable('download_events', {
-  id: idPk(),
-  deliveryId: uuid('delivery_id').references(() => deliveries.id),
-  assetId: uuid('asset_id').references(() => assets.id),
-  ip: inet('ip'),
-  userAgent: text('user_agent'),
-  ...timestamps,
-});
+export const downloadEvents = pgTable(
+  'download_events',
+  {
+    id: idPk(),
+    deliveryId: uuid('delivery_id').references(() => deliveries.id),
+    assetId: uuid('asset_id').references(() => assets.id),
+    /** ADR-0012: `shopify:<order id>` for downloads from Shopify orders. */
+    externalOrder: text('external_order'),
+    ip: inet('ip'),
+    userAgent: text('user_agent'),
+    ...timestamps,
+  },
+  (t) => [
+    index('download_events_external_order_idx')
+      .on(t.externalOrder)
+      .where(sql`${t.externalOrder} is not null`),
+  ],
+);
 
 export const refunds = pgTable('refunds', {
   id: idPk(),

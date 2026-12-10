@@ -2,7 +2,15 @@ import { logger, schedules, task, tasks } from '@trigger.dev/sdk';
 import { advancePipeline, livePipelines, type AdvanceDeps } from '@autonoma/agents';
 import { loadConfig } from '@autonoma/config';
 import { assetStoreFromEnv } from '@autonoma/integration-storage';
-import { buildProduct, rateProduct, recordBuild, recordRubric } from '@autonoma/product-build';
+import { shopifyFromEnv } from '@autonoma/integration-shopify';
+import {
+  buildProduct,
+  publishListing,
+  rateProduct,
+  recordBuild,
+  recordListing,
+  recordRubric,
+} from '@autonoma/product-build';
 import { inspectPdf } from '@autonoma/product-qa';
 import { SCHEDULE_TZ } from '@autonoma/shared';
 import { buildEbookHtml, launchBrowser, printPdf } from '@autonoma/template-ebook';
@@ -32,6 +40,7 @@ function advanceDeps(): AdvanceDeps {
       maxParallelSessions: 2,
       maxAttempts: 2,
       maxComplianceRounds: 2,
+      maxActiveBrands: appConfig().defaults.cadence.max_active_brands,
     },
     hooks: {
       launch: async (request, idempotencyKey) => {
@@ -54,6 +63,12 @@ function advanceDeps(): AdvanceDeps {
       },
       rubric: async (a) => {
         await productRubric.trigger(
+          { productId: a.productId, pipelineRunId: a.pipelineRunId },
+          { idempotencyKey: a.idempotencyKey, idempotencyKeyTTL: KEY_TTL },
+        );
+      },
+      publish: async (a) => {
+        await productPublish.trigger(
           { productId: a.productId, pipelineRunId: a.pipelineRunId },
           { idempotencyKey: a.idempotencyKey, idempotencyKeyTTL: KEY_TTL },
         );
@@ -162,6 +177,39 @@ export const productRubric = task({
     } catch (e) {
       await recordRubric(rt.deps.sql, productId, { error: String(e) });
       logger.error('product rubric failed', { productId, error: String(e) });
+    }
+    await productPipelineAdvance.trigger({ pipelineRunId });
+    return { productId };
+  },
+});
+
+/** ADR-0012: publish the finished product in the Shopify store (and its Meta catalog). */
+export const productPublish = task({
+  id: 'product-publish',
+  maxDuration: 300,
+  retry: { maxAttempts: 1 },
+  run: async (payload: z.infer<typeof ProductPayload>) => {
+    const { productId, pipelineRunId } = ProductPayload.parse(payload);
+    const rt = agentRuntime();
+    const shopify = shopifyFromEnv(process.env);
+    if (!shopify) {
+      // Not an attempt: the owner has not loaded the app credentials yet (OWNER_TODO I).
+      await recordListing(rt.deps.sql, productId, {
+        skipped: 'waiting for SHOPIFY_CLIENT_ID/SECRET',
+      });
+      logger.warn('Shopify not configured; listing postponed', { productId });
+      return { skipped: 'no_shopify' };
+    }
+    try {
+      const listing = await publishListing(
+        { sql: rt.deps.sql, shopify, product: appConfig().product },
+        productId,
+      );
+      await recordListing(rt.deps.sql, productId, { listing });
+      logger.info('product listed in Shopify', { productId, url: listing.onlineStoreUrl });
+    } catch (e) {
+      await recordListing(rt.deps.sql, productId, { error: String(e) });
+      logger.error('Shopify listing failed', { productId, error: String(e) });
     }
     await productPipelineAdvance.trigger({ pipelineRunId });
     return { productId };

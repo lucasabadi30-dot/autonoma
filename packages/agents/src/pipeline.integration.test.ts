@@ -24,6 +24,7 @@ run('product pipeline (real Postgres)', () => {
     },
     render: async (a) => void other.push({ kind: 'render', key: a.idempotencyKey }),
     rubric: async (a) => void other.push({ kind: 'rubric', key: a.idempotencyKey }),
+    publish: async (a) => void other.push({ kind: 'publish', key: a.idempotencyKey }),
   };
   const deps = (): AdvanceDeps => ({
     sql: db.sql,
@@ -210,7 +211,7 @@ run('product pipeline (real Postgres)', () => {
       'transition:product_qa_passed',
       'offers',
       'transition:offer_set',
-      'idle',
+      'publish',
     ]);
     expect(await state(runId)).toEqual({ state: 'offer_set', status: 'ready' });
     const [cost] = await db.sql<{ c: { total_usd_micros: number; agent_sessions: number } }[]>`

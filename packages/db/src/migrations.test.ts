@@ -136,6 +136,12 @@ run('migrations (real Postgres)', () => {
     expect(budgets.every((b) => b.cap_cents === 0n)).toBe(true);
     const [ks] = await sql<{ engaged: boolean }[]>`select engaged from kill_switch`;
     expect(ks?.engaged).toBe(false);
+    const brands = await sql<{ slug: string }[]>`select slug from brands`;
+    expect(brands.map((b) => b.slug)).toEqual(['dumo']);
+    const tasks = await sql`select 1 from human_tasks where dedupe_key like 'brand:%'`;
+    expect(tasks).toHaveLength(2);
+    await sql`delete from human_tasks`;
+    await sql`delete from brands`;
   });
 
   it('is fully reversible: down to zero leaves an empty schema, then up again', async () => {

@@ -20,6 +20,7 @@
   "dependencies": {
     "@anthropic-ai/sdk": "1.18.0",
     "@autonoma/config": "workspace:*",
+    "@autonoma/integration-shopify": "workspace:*",
     "@autonoma/integration-storage": "workspace:*",
     "@autonoma/product-qa": "workspace:*",
     "@autonoma/product-spec": "workspace:*",
